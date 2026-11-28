@@ -547,6 +547,11 @@
           "type": "registry:ui"
         },
         {
+          "path": "src/recruit/zoned-time.ts",
+          "target": "components/recruit-ui/recruit/zoned-time.ts",
+          "type": "registry:ui"
+        },
+        {
           "path": "LICENSE",
           "target": "components/recruit-ui/LICENSE",
           "type": "registry:file"

@@ -3,11 +3,11 @@
 
 
 
-var _chunk24HXMKK7cjs = require('../chunk-24HXMKK7.cjs');
+var _chunkNJXTXXXFcjs = require('../chunk-NJXTXXXF.cjs');
 require('../chunk-K4NZRRJK.cjs');
 
 
 
 
 
-exports.CandidateProfile = _chunk24HXMKK7cjs.CandidateProfile; exports.CandidateProfileBody = _chunk24HXMKK7cjs.CandidateProfileBody; exports.CandidateProfileFooter = _chunk24HXMKK7cjs.CandidateProfileFooter; exports.CandidateProfileHeader = _chunk24HXMKK7cjs.CandidateProfileHeader;
+exports.CandidateProfile = _chunkNJXTXXXFcjs.CandidateProfile; exports.CandidateProfileBody = _chunkNJXTXXXFcjs.CandidateProfileBody; exports.CandidateProfileFooter = _chunkNJXTXXXFcjs.CandidateProfileFooter; exports.CandidateProfileHeader = _chunkNJXTXXXFcjs.CandidateProfileHeader;

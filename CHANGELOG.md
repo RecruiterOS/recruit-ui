@@ -5,6 +5,52 @@ from a GitHub commit, so pin the commit that carries the version you want.
 Until 1.0, a minor release may change the public API; each such change is
 listed under **Breaking**, with what to do instead.
 
+## 0.39.0
+
+Gaps two test builds ran into. No breaking change: a host that passes
+nothing new sees what it saw, except a profile header's wide `aside`
+actions on a phone, which were drawn over the name.
+
+### Added
+
+- `InterviewScheduler` takes `entryTimeZone`, the IANA zone the form's date
+  and time are in, such as the recruiter's own. The fields show and take
+  that zone's clock and are labelled with it ("Time (Europe/London)"), a
+  booked interview shows in it first, and `onSchedule` and `onUpdate` still
+  receive a UTC instant. Without it the form is in UTC, as before, and
+  `timeZone` is still the second clock, now also shown beside an entry zone.
+  A time the zone's clocks skip is refused, under the fields and on save
+  (`labels.timeSkipped`). A time they show twice is booked as the first,
+  and the form says which (`labels.timeRepeated`); an interview already
+  booked for the second stays there while its time isn't changed.
+- `InterviewScheduler` takes `labels` (`InterviewSchedulerLabels`): every
+  fixed word, the headings, fields, buttons, statuses and errors.
+- `PlacementTermsBlock`'s `fee` is optional. Without one, as for an
+  in-house hire, no fee row is drawn.
+- `CandidatePipelineBoard` takes `defaultStage`: the stage a phone opens
+  on, where the board shows one at a time. Without it, or with a stage the
+  board doesn't have, it is the first column, as before. It is read once,
+  when the board first shows one stage at a time and is no longer
+  `loading`, so a host can name the first stage that holds anyone once its
+  people have loaded.
+
+### Fixed
+
+- `CandidatePipelineBoard`'s move button has an `aria-label` as well as its
+  `title`. It was named by the title alone, which a test driver or a screen
+  reader may not read as a name.
+- `CandidateProfileHeader` with `actionsPlacement="aside"` on a phone: a
+  wide control, such as a stage select, squeezed the identity until the
+  name's status sat under it. The row wraps: where the header can't leave
+  the identity 16rem beside its actions, they go under it. One icon button
+  stays beside the identity at any width, and nothing moves on a desktop.
+
+### Changed
+
+- `CandidatePipelineBoard`'s documentation says it draws any record, and a
+  test holds every fixed word to `labels` and `empty`: a board of deals
+  says nothing of candidates. No word or prop changed.
+
 ## 0.38.0
 
 `CandidateDecisionReasonSheet` is drawn as its design: no change to what it

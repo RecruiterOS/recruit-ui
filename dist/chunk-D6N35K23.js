@@ -39,6 +39,7 @@ function CandidateProfile({
     }
   );
 }
+var ASIDE_IDENTITY = "basis-[min(16rem,calc(100%-3.5rem))]";
 function ProfileIdentity({
   level,
   avatar,
@@ -116,8 +117,8 @@ function CandidateProfileHeader({
       ...props,
       children: /* @__PURE__ */ jsxs(Stack, { gap: "sm", children: [
         eyebrow != null ? /* @__PURE__ */ jsx(Text, { variant: "eyebrow", children: eyebrow }) : null,
-        aside ? /* @__PURE__ */ jsxs(Stack, { direction: "horizontal", gap: "sm", align: "start", children: [
-          /* @__PURE__ */ jsx(FlexItem, { grow: true, minWidth: "zero", children: identity }),
+        aside ? /* @__PURE__ */ jsxs(Stack, { direction: "horizontal", gap: "sm", align: "start", wrap: true, children: [
+          /* @__PURE__ */ jsx(FlexItem, { grow: true, minWidth: "zero", className: ASIDE_IDENTITY, children: identity }),
           /* @__PURE__ */ jsx(
             Stack,
             {

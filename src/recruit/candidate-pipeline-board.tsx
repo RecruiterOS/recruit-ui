@@ -18,7 +18,7 @@ import { ResourceList } from "@epicbagel/saas-kit/primitives/resource-list";
 import { Stack } from "@epicbagel/saas-kit/primitives/stack";
 import { Text } from "@epicbagel/saas-kit/primitives/text";
 import { ArrowRightLeft, SearchX, Users } from "lucide-react";
-import { useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactNode } from "react";
 
 import type { CandidateEmptyCopy } from "./candidate-empty-copy";
 import { CandidatePipelineCard } from "./candidate-pipeline-card";
@@ -42,7 +42,11 @@ export interface CandidatePipelineBoardColumn {
   tone?: CandidatePipelineBoardTone;
 }
 
-/** Host-owned wording for the board's fixed parts. */
+/**
+ * Host-owned wording for the board's fixed parts. The defaults speak of
+ * candidates; a board of anything else (roles, deals, companies) words every
+ * one of them here, and the blank slate of a board holding nothing in `empty`.
+ */
 export interface CandidatePipelineBoardLabels {
   /** A card's move menu: its tooltip and accessible name, from the person's name. */
   move: (name: string) => string;
@@ -172,6 +176,20 @@ export type CandidatePipelineBoardProps<T> = CandidatePipelineBoardToolbarProps<
     height?: CandidatePipelineBoardHeight;
     /** The column headings' level: 3 (the default), or 2 or 4 to fit the page's outline. */
     columnHeadingLevel?: 2 | 3 | 4;
+    /**
+     * The stage a phone opens on, where the board shows one stage at a time:
+     * the id of one of `columns`, such as the first that holds anyone. Left
+     * out, or not one of them, it is the first column. It is read once, when
+     * the board first shows one stage at a time and is no longer `loading`;
+     * from then on the stage is whichever tab the reader chose. Side by side,
+     * where every stage shows, it does nothing.
+     */
+    defaultStage?: string;
+    /**
+     * The board's own wording: the move menu, what a move announces and each
+     * blank slate. With `empty`, it is every fixed word, so a board of
+     * something other than candidates rewords them all.
+     */
     labels?: Partial<CandidatePipelineBoardLabels>;
   };
 
@@ -214,6 +232,9 @@ const MOVE_TRIGGER = [
   "group-hover/pipeline-card:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100",
   COARSE_POINTER_TOUCH_TARGET,
 ].join(" ");
+
+// A layout effect on the server only warns; nothing here runs there.
+const useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 const KIT_ID_PREFIX = "card:";
 const NO_ITEMS: readonly never[] = [];
@@ -307,6 +328,7 @@ export function CandidatePipelineBoard<T>({
   columnWidth = "wide",
   height = "viewport",
   columnHeadingLevel = 3,
+  defaultStage,
   labels,
   searchTerm,
   onSearchChange,
@@ -344,6 +366,25 @@ export function CandidatePipelineBoard<T>({
   // The card whose move menu takes focus once the card is drawn again, and
   // whether to scroll to it there.
   const focusAfterMove = useRef<{ id: string; reveal: boolean } | null>(null);
+
+  // The kit keeps the stage a phone shows to itself, and starts it on the
+  // first column it is given as it mounts. So to open on another, the kit's
+  // list is mounted afresh the first time the board shows one stage at a
+  // time, with that stage's column first, and given the columns in their own
+  // order in the same breath, before the browser paints: the tabs are never
+  // seen out of order, and the kit's choice of stage is the one asked for.
+  const [phoneOpening, setPhoneOpening] = useState<"pending" | "first" | "chosen">("pending");
+  const atPhoneOpening = phoneOpening === "pending" && isMobile && !loading;
+  const openingColumn =
+    atPhoneOpening && defaultStage !== undefined && defaultStage !== columns[0]?.id
+      ? columns.find((column) => column.id === defaultStage)
+      : undefined;
+  useBrowserLayoutEffect(() => {
+    if (atPhoneOpening) setPhoneOpening(openingColumn ? "chosen" : "first");
+  }, [atPhoneOpening, openingColumn]);
+  const kitColumns = openingColumn
+    ? [openingColumn, ...columns.filter((column) => column !== openingColumn)]
+    : columns;
 
   const cardId = (item: T) => String(getId(item));
   const shownStage = (item: T) => {
@@ -477,6 +518,7 @@ export function CandidatePipelineBoard<T>({
         {announcement ? <span key={announcement.count}>{announcement.words}</span> : null}
       </span>
       <ResourceList<T>
+        key={openingColumn || phoneOpening === "chosen" ? "opened" : "mounted"}
         title=""
         showTitle={false}
         variant="flush"
@@ -530,7 +572,7 @@ export function CandidatePipelineBoard<T>({
           )
         }
         boardConfig={{
-          columns: columns.map((column) => ({ id: column.id, label: column.title })),
+          columns: kitColumns.map((column) => ({ id: column.id, label: column.title })),
           getColumnId: shownStage,
           getItemId: kitId,
           columnWidth: COLUMN_WIDTH[columnWidth],
@@ -625,7 +667,11 @@ export function CandidatePipelineBoard<T>({
                         variant="outline"
                         size="icon-compact"
                         shrink
+                        // Named twice over: the title is the tooltip, and a name
+                        // only where nothing else gives one, which not every
+                        // screen reader or test driver reads.
                         title={text.move(getName(item))}
+                        aria-label={text.move(getName(item))}
                         className={MOVE_TRIGGER}
                       >
                         <Icon icon={ArrowRightLeft} size="sm" />

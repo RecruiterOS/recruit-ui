@@ -90,7 +90,9 @@ export interface CandidateProfileHeaderProps
    * Where `actions` sit. `name` (the default) puts them on the name line, at
    * its end, with the meta running under them. `aside` gives them a column
    * of their own beside the whole identity, top-aligned, so a control taller
-   * than the name's line doesn't push the meta away from the name.
+   * than the name's line doesn't push the meta away from the name. Where the
+   * header is too narrow to leave the identity 16rem beside them, as on a
+   * phone, actions wider than one icon button go under it.
    */
   actionsPlacement?: CandidateProfileHeaderActionsPlacement;
   /**
@@ -112,6 +114,14 @@ export interface CandidateProfileHeaderProps
 
 /** Where a CandidateProfileHeader puts its actions. */
 export type CandidateProfileHeaderActionsPlacement = "name" | "aside";
+
+// Beside its actions the identity keeps 16rem, and the actions go under it
+// where the header can't give it that: a stage select beside a name on a
+// phone left the name a few characters a line, its status pushed under the
+// select. One icon button (3.5rem, with the gap) stays beside it at any
+// width, as it always has: narrower than 19.5rem the identity asks for all
+// but that much of the row.
+const ASIDE_IDENTITY = "basis-[min(16rem,calc(100%-3.5rem))]";
 
 /** The heading level of a CandidateProfileHeader's name. */
 export type CandidateProfileHeaderTitleLevel = 1 | 2 | 3 | 4;
@@ -228,12 +238,13 @@ export function CandidateProfileHeader({
           <Text variant="eyebrow">{eyebrow}</Text>
         ) : null}
         {aside ? (
-          <Stack direction="horizontal" gap="sm" align="start">
-            <FlexItem grow minWidth="zero">
+          <Stack direction="horizontal" gap="sm" align="start" wrap>
+            <FlexItem grow minWidth="zero" className={ASIDE_IDENTITY}>
               {identity}
             </FlexItem>
             {/* An action cluster like the kit ContactHeader's, beside the
-                identity: a row that keeps its width, at the kit's nearest gap. */}
+                identity: a row that keeps its width, at the kit's nearest gap.
+                Where the identity can't keep its own, it wraps under it. */}
             <Stack
               data-slot="candidate-profile-header-actions"
               direction="horizontal"
