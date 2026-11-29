@@ -2,3 +2,4 @@ node_modules/
 coverage/
 *.tsbuildinfo
 *.tgz
+browser/styles.generated.css
