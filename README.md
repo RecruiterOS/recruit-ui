@@ -75,6 +75,27 @@ The candidate notes exports delegate to `@epicbagel/saas-kit/primitives/notes` (
 
 All candidate identity, media, assessment, actions, contact, and destination values enter through explicit display slots and callbacks. A component whose root is the kit's Button, Badge or Card keeps the kit's own `data-slot` there, because theme stylesheets select on it (so `CandidateNoteCard`, `CandidateShortlistNote` and `ClientSearchCallButton` add none, and `CandidateGradeBadge` names its grade in `data-grade` instead: the letter, or `ungraded`); other components mark their root (for the card list, its grid; for the contact and stage menus, the menu surface; for the current-company popover, the popover surface beside the label's own; for the stage select, its trigger; for the activity timeline, its root and each period's section; for the shortlist, its section; for the job brief card, its section, its version's badges, each list's wrapper and each further section; for the pipeline board, its root, each column's heading, each card's wrapper and a move menu's surface; for a brief's changes, the group; for the document panel, list and row, their own roots, and for the kind select, its trigger; for the outreach draft list, its section and each card; for the add-to-job popover, the popover surface; for the presentation recorder, its root; for the channel actions, the labelled group; for the action menu and the signal menu built on it, the menu surface, `candidate-action-menu`; for the detail tabs, the tab root; for a client's search page, its root, with the view in `data-view`, and each of its conversation, question, live search, next actions and delivery, where a section on the kit's Card marks the `section` around the card; for a candidate's shared profile, its root, with `data-anonymised` and `data-archived` where they apply, and each of its switcher, archived notice, sections, answer and notes, where the header keeps the profile header's `candidate-profile-header` and a host's own `CandidateSharedProfileSection` may pass its own) with a `data-slot` of their own. A dialog keeps the kit's `data-slot` on its content (the decision reason sheet marks its own layout inside it, `candidate-decision-reason-sheet`, and its bottom bar; a client's search page marks the body of its brief and progress panels there, `client-search-brief-panel` and `client-search-progress-panel`, and its call prompt's layout, `client-search-call-prompt`; the share dialog marks its body, `candidate-share-dialog`, with the view in `data-view`, its summary beside the title, and its reason, link, audience, visibility and note), and `CandidateStageActions`, which renders its controls without a wrapper, marks only its menu. The call cards' root is the kit's `CallCard`, which accepts a `className` but no other attributes, so they add no `data-slot`; `CandidateCallList` marks its section. `CareerHistoryItem.dateRange` accepts host-formatted date text; raw dates are formatted as absolute calendar dates when that slot is omitted.
 
+
+## In a page with no build step
+
+A page Claude hosts, or any page without a bundler, can load Recruit UI as one
+ES module from a CDN, with React, the kit and the styles inside. The styles
+are added to the page when it loads.
+
+```html
+<div id="root"></div>
+<script type="module">
+  import { React, createRoot, CandidateInlineCard } from
+    "https://cdn.jsdelivr.net/npm/@recruiteros/recruit-ui@VERSION/dist/browser/recruit-ui.js";
+  const h = React.createElement;
+  createRoot(document.getElementById("root")).render(
+    h(CandidateInlineCard, { name: "Priya Shah", headline: "Senior AE at Northwind" }),
+  );
+</script>
+```
+
+Use the `React` it exports, not another copy. It is about 400 KB compressed.
+
 ## Registry setup
 
 This repository is a native GitHub source registry.
