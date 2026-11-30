@@ -6,7 +6,7 @@ Recruit UI is an open-source shadcn registry containing production-quality recru
 
 The installable package and shadcn registry are generated from the same workflow files in `src/`. Both depend on `@epicbagel/saas-kit` (MIT) for the UI primitives the workflows compose: layout, typography, buttons, badges, dialogs and drawers. Recruit UI contains no copy of them.
 
-- Package consumers currently pin `@recruiteros/recruit-ui` to an immutable GitHub commit and import from the root, `core`, or direct `recruit` subpaths. `@epicbagel/saas-kit` and `lucide-react` are peer dependencies: install them alongside, so the application and every library that renders a primitive share one copy of the kit, and with it one Dialog and Tooltip context, and one copy of the icon set.
+- Package consumers install the GitHub release tarball or pin a release commit. Import components from the root, `core`, or direct `recruit` subpaths. Install the peer dependencies alongside Recruit UI so the application and its components share one copy of the kit, its Dialog and Tooltip context, and the icon set.
 - Registry consumers install source under `components/recruit-ui`. The `recruit-workflows` item supplies the candidate workflows and installs `@epicbagel/saas-kit` as an npm dependency; the `recruit-tokens` item supplies the theme variables they read.
 
 Workflow registry entries point directly at the canonical files in `src/`, and those files import the kit by package name, so a registry install needs no extra path alias. Static payloads in `dist/registry` are optional build artifacts. None is a separately maintained implementation.
@@ -14,10 +14,10 @@ Workflow registry entries point directly at the canonical files in `src/`, and t
 ## Package setup
 
 ```bash
-pnpm add github:RecruiterOS/recruit-ui#FULL_COMMIT_SHA @epicbagel/saas-kit lucide-react react react-dom
+pnpm add https://github.com/RecruiterOS/recruit-ui/releases/download/v0.39.0/recruiteros-recruit-ui-0.39.0.tgz @epicbagel/saas-kit@^1.41.0 "lucide-react@>=0.400.0 <2" react@19 react-dom@19
 ```
 
-Use the full commit SHA from the first public release; do not depend on a moving branch. A protected, immutable release tag may be used after one exists. The package is not published to npm; install it from GitHub as shown above. `@epicbagel/saas-kit` and `lucide-react` must satisfy the `peerDependencies` ranges in `package.json`; any `lucide-react` from 0.400 up to, but not including, 2.0 works.
+The release tarball also works with `npm install`. For a Git-based install, pin `github:RecruiterOS/recruit-ui#FULL_COMMIT_SHA` to the commit for the release. The supported peer versions are listed in `package.json`.
 
 The components use semantic Tailwind classes compatible with a standard shadcn theme. Tailwind v4 package consumers import the kit's source registration, so the classes its primitives use are generated, and add the built package to their stylesheet scan:
 
@@ -86,7 +86,7 @@ are added to the page when it loads.
 <div id="root"></div>
 <script type="module">
   import { React, createRoot, CandidateInlineCard } from
-    "https://cdn.jsdelivr.net/npm/@recruiteros/recruit-ui@VERSION/dist/browser/recruit-ui.js";
+    "https://cdn.jsdelivr.net/gh/RecruiterOS/recruit-ui@v0.39.0/dist/browser/recruit-ui.js";
   const h = React.createElement;
   createRoot(document.getElementById("root")).render(
     h(CandidateInlineCard, { name: "Priya Shah", headline: "Senior AE at Northwind" }),

@@ -5,6 +5,12 @@ from a GitHub commit, so pin the commit that carries the version you want.
 Until 1.0, a minor release may change the public API; each such change is
 listed under **Breaking**, with what to do instead.
 
+## 0.39.0
+
+- Adds a standalone browser module with React, Recruit UI and the component styles bundled together.
+- Adds shared cards for record review, CRM prospects and shortlist previews.
+- Provides an installable package tarball on GitHub Releases.
+
 ## 0.38.0
 
 `CandidateDecisionReasonSheet` is drawn as its design: no change to what it
