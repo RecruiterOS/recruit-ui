@@ -39,6 +39,7 @@ function CandidateProfile({
     }
   );
 }
+var ASIDE_IDENTITY = "basis-[min(16rem,calc(100%-3.5rem))]";
 function ProfileIdentity({
   level,
   avatar,
@@ -116,8 +117,8 @@ function CandidateProfileHeader({
       ...props,
       children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _stack.Stack, { gap: "sm", children: [
         eyebrow != null ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { variant: "eyebrow", children: eyebrow }) : null,
-        aside ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _stack.Stack, { direction: "horizontal", gap: "sm", align: "start", children: [
-          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _flexitem.FlexItem, { grow: true, minWidth: "zero", children: identity }),
+        aside ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _stack.Stack, { direction: "horizontal", gap: "sm", align: "start", wrap: true, children: [
+          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _flexitem.FlexItem, { grow: true, minWidth: "zero", className: ASIDE_IDENTITY, children: identity }),
           /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
             _stack.Stack,
             {

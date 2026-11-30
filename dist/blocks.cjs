@@ -2,7 +2,7 @@
 "use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _nullishCoalesce(lhs, rhsFn) { if (lhs != null) { return lhs; } else { return rhsFn(); } } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }"use client";
 
 
-var _chunk24HXMKK7cjs = require('./chunk-24HXMKK7.cjs');
+var _chunkNJXTXXXFcjs = require('./chunk-NJXTXXXF.cjs');
 
 
 var _chunkX6GX3U3Xcjs = require('./chunk-X6GX3U3X.cjs');
@@ -38,7 +38,7 @@ function WorkflowCandidateHeader({ name, media, role, eyebrow }) {
   const banner = media.bannerUrl;
   const cover = banner && banner !== failedBanner ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _image.Image, { src: banner, alt: "", fit: "cover", onError: () => setFailedBanner(banner) }) : void 0;
   return /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-    _chunk24HXMKK7cjs.CandidateProfileHeader,
+    _chunkNJXTXXXFcjs.CandidateProfileHeader,
     {
       name,
       avatar: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _personavatar.PersonAvatar, { name, photoUrl: media.photoUrl, size: 48, decorative: true }),
@@ -51,8 +51,94 @@ function WorkflowCandidateHeader({ name, media, role, eyebrow }) {
   );
 }
 
+// src/recruit/zoned-time.ts
+var DAY = 24 * 60 * 60 * 1e3;
+var LAST_INSTANT = 864e13;
+var clocks = /* @__PURE__ */ new Map();
+function clock(timeZone) {
+  let format = clocks.get(timeZone);
+  if (!format) {
+    format = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      calendar: "gregory",
+      numberingSystem: "latn",
+      hourCycle: "h23",
+      era: "short",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit"
+    });
+    clocks.set(timeZone, format);
+  }
+  return format;
+}
+function zoneOffset(timeZone, instant2) {
+  if (timeZone === "UTC") return 0;
+  const part = {};
+  for (const { type, value } of clock(timeZone).formatToParts(instant2)) part[type] = value;
+  const year = part.era === "BC" ? 1 - Number(part.year) : Number(part.year);
+  const wall = /* @__PURE__ */ new Date(0);
+  wall.setUTCFullYear(year, Number(part.month) - 1, Number(part.day));
+  wall.setUTCHours(Number(part.hour), Number(part.minute), Number(part.second), 0);
+  return wall.getTime() - Math.floor(instant2 / 1e3) * 1e3;
+}
+function zonedStamp(timeZone, instant2) {
+  return new Date(instant2.getTime() + zoneOffset(timeZone, instant2.getTime())).toISOString();
+}
+function zonedInstant(timeZone, date, time, keep) {
+  const wall = Date.parse(`${date}T${time}Z`);
+  if (!Number.isFinite(wall)) return { kind: "invalid", instant: null };
+  if (timeZone === "UTC") return { kind: "exact", instant: new Date(wall) };
+  if (Math.abs(wall) > LAST_INSTANT - DAY) return { kind: "invalid", instant: null };
+  const offsets = /* @__PURE__ */ new Set([zoneOffset(timeZone, wall - DAY), zoneOffset(timeZone, wall + DAY)]);
+  const instants = [...offsets].map((offset) => wall - offset).filter((instant2) => zoneOffset(timeZone, instant2) === wall - instant2).sort((a, b) => a - b);
+  if (instants.length === 0) return { kind: "skipped", instant: null };
+  if (instants.length === 1) return { kind: "exact", instant: new Date(instants[0]) };
+  const second = _optionalChain([keep, 'optionalAccess', _ => _.getTime, 'call', _2 => _2()]) === instants[1];
+  return {
+    kind: "repeated",
+    instant: new Date(instants[second ? 1 : 0]),
+    which: second ? "second" : "first"
+  };
+}
+
 // src/recruit/interview-scheduler.tsx
 
+var DEFAULT_LABELS = {
+  scheduleTitle: "Schedule an interview",
+  schedule: "Schedule interview",
+  edit: "Edit interview",
+  save: "Save changes",
+  recordFeedback: "Record feedback",
+  feedbackTitle: "Interview feedback",
+  complete: "Complete interview",
+  cancel: "Cancel interview",
+  cancelTitle: "Cancel this interview?",
+  cancelDescription: (candidate) => `Mark this appointment as cancelled on ${candidate}\u2019s application.`,
+  confirmCancel: "Confirm cancellation",
+  back: "Go back",
+  saving: "Saving\u2026",
+  name: "Interview name",
+  date: (zone) => `Date (${zone})`,
+  time: (zone) => `Time (${zone})`,
+  interviewer: "Interviewer",
+  locationField: "Location or meeting link",
+  location: "Location",
+  feedback: "Feedback",
+  feedbackFrom: (interviewer) => `Feedback from ${interviewer || "the interviewer"}`,
+  scheduled: "Scheduled",
+  completed: "Completed",
+  cancelled: "Cancelled",
+  missingDetails: "Enter an interview name, date and time.",
+  missingFeedback: "Enter feedback before completing the interview.",
+  notEditable: "You can no longer edit this appointment.",
+  failed: "Couldn\u2019t save the interview. Try again.",
+  timeSkipped: (time, zone) => `${time} doesn\u2019t exist on that date in ${zone}: the clocks go forward over it. Choose another time.`,
+  timeRepeated: (booked, which) => `That time happens twice on that date, as the clocks go back. This is the ${which}: ${booked}.`
+};
 function instant(value) {
   if (!value) return void 0;
   const date = new Date(value);
@@ -70,18 +156,21 @@ function formatTime(date, locale, timeZone) {
     timeZoneName: "short"
   }).format(date);
 }
-function InterviewTimeFields({ id, stamp, locale, timeZone, timeZoneLabel }) {
+var zoneName = (timeZone) => timeZone.replaceAll("_", " ");
+function InterviewTimeFields({ id, booked, locale, entryZone, timeZone, timeZoneLabel, text }) {
+  const [stamp] = _react.useState.call(void 0, () => booked ? zonedStamp(entryZone, booked) : "");
   const [day, setDay] = _react.useState.call(void 0, stamp.slice(0, 10));
   const [time, setTime] = _react.useState.call(void 0, stamp.slice(11, stamp.endsWith(":00.000Z") ? 16 : -1));
-  const local = instant(day + "T" + time + "Z");
+  const when = zonedInstant(entryZone, day, time, booked);
+  const local = when.instant;
   return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _stack.Stack, { gap: "sm", children: [
     /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _field.FieldGrid, { columns: 2, children: [
       /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _field.Field, { children: [
-        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _field.FieldLabel, { htmlFor: id + "-date", children: "Date (UTC)" }),
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _field.FieldLabel, { htmlFor: id + "-date", children: text.date(zoneName(entryZone)) }),
         /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _input.Input, { id: id + "-date", name: "date", type: "date", required: true, value: day, onChange: (event) => setDay(event.target.value) })
       ] }),
       /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _field.Field, { children: [
-        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _field.FieldLabel, { htmlFor: id + "-time", children: "Time (UTC)" }),
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _field.FieldLabel, { htmlFor: id + "-time", children: text.time(zoneName(entryZone)) }),
         /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
           _input.Input,
           {
@@ -96,29 +185,33 @@ function InterviewTimeFields({ id, stamp, locale, timeZone, timeZoneLabel }) {
         )
       ] })
     ] }),
-    local && timeZone !== "UTC" && /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _text.Text, { size: "sm", tone: "muted", "aria-live": "polite", children: [
+    when.kind === "skipped" && /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { size: "sm", tone: "destructive", "aria-live": "polite", children: text.timeSkipped(time, zoneName(entryZone)) }),
+    when.kind === "repeated" && /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { size: "sm", tone: "muted", "aria-live": "polite", children: text.timeRepeated(formatTime(when.instant, locale, entryZone), when.which) }),
+    local && timeZone !== "UTC" && timeZone !== entryZone && /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _text.Text, { size: "sm", tone: "muted", "aria-live": "polite", children: [
       timeZoneLabel,
       " \xB7 ",
       formatTime(local, locale, timeZone)
     ] })
   ] });
 }
-var statusLabels = { SCHEDULED: "Scheduled", COMPLETED: "Completed", CANCELLED: "Cancelled" };
-function InterviewScheduler({ candidate, candidateMedia, role, appointment, defaults, timeZone = "UTC", timeZoneLabel = timeZone.replaceAll("_", " "), locale = "en-GB", onSchedule, onUpdate }) {
+var STATUS_LABEL = { SCHEDULED: "scheduled", COMPLETED: "completed", CANCELLED: "cancelled" };
+function InterviewScheduler({ candidate, candidateMedia, role, appointment, defaults, entryTimeZone, timeZone = "UTC", timeZoneLabel = zoneName(timeZone), locale = "en-GB", labels, onSchedule, onUpdate }) {
+  const text = { ...DEFAULT_LABELS, ...labels };
+  const entryZone = _nullishCoalesce(entryTimeZone, () => ( "UTC"));
   const id = _react.useId.call(void 0, );
   const heading = _react.useRef.call(void 0, null);
   const [edit, setEdit] = _react.useState.call(void 0, null);
   const [error, setError] = _react.useState.call(void 0, "");
   const busy = _react.useRef.call(void 0, false);
-  const original = _optionalChain([edit, 'optionalAccess', _ => _.original]);
+  const original = _optionalChain([edit, 'optionalAccess', _3 => _3.original]);
   const details = _nullishCoalesce(original, () => ( defaults));
-  const stamp = _nullishCoalesce(_optionalChain([instant, 'call', _2 => _2(_optionalChain([details, 'optionalAccess', _3 => _3.scheduledAt])), 'optionalAccess', _4 => _4.toISOString, 'call', _5 => _5()]), () => ( ""));
+  const booked = instant(_optionalChain([details, 'optionalAccess', _4 => _4.scheduledAt]));
   const viewing = !!appointment && !edit;
   const pickingTime = !viewing && (!edit || edit.mode === "details");
   function finish() {
     setEdit(null);
     setError("");
-    requestAnimationFrame(() => _optionalChain([heading, 'access', _6 => _6.current, 'optionalAccess', _7 => _7.focus, 'call', _8 => _8()]));
+    requestAnimationFrame(() => _optionalChain([heading, 'access', _5 => _5.current, 'optionalAccess', _6 => _6.focus, 'call', _7 => _7()]));
   }
   const { run, pendingArgs } = _chunkX6GX3U3Xcjs.useLatestCall.call(void 0, async (form) => {
     if (busy.current) return;
@@ -127,18 +220,19 @@ function InterviewScheduler({ candidate, candidateMedia, role, appointment, defa
     busy.current = true;
     setError("");
     try {
-      if (edit && !onUpdate) throw new Error("You can no longer edit this appointment.");
-      if (_optionalChain([edit, 'optionalAccess', _9 => _9.mode]) === "feedback") {
-        if (!value("feedback")) throw new Error("Enter feedback before completing the interview.");
+      if (edit && !onUpdate) throw new Error(text.notEditable);
+      if (_optionalChain([edit, 'optionalAccess', _8 => _8.mode]) === "feedback") {
+        if (!value("feedback")) throw new Error(text.missingFeedback);
         await onUpdate(edit.original, { status: "COMPLETED", feedback: value("feedback") });
-      } else if (_optionalChain([edit, 'optionalAccess', _10 => _10.mode]) === "cancel") {
+      } else if (_optionalChain([edit, 'optionalAccess', _9 => _9.mode]) === "cancel") {
         await onUpdate(edit.original, { status: "CANCELLED" });
       } else {
-        const date2 = instant(value("date") + "T" + value("time") + "Z");
-        if (!value("label") || !date2) throw new Error("Enter an interview name, date and time.");
+        const when = zonedInstant(entryZone, value("date"), value("time"), booked);
+        if (when.kind === "skipped") throw new Error(text.timeSkipped(value("time"), zoneName(entryZone)));
+        if (!value("label") || !when.instant) throw new Error(text.missingDetails);
         const next = {
           label: value("label"),
-          scheduledAt: date2.toISOString(),
+          scheduledAt: when.instant.toISOString(),
           interviewer: value("interviewer") || null,
           location: value("location") || null
         };
@@ -147,7 +241,7 @@ function InterviewScheduler({ candidate, candidateMedia, role, appointment, defa
       }
       finish();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Couldn\u2019t save the interview. Try again.");
+      setError(cause instanceof Error ? cause.message : text.failed);
     } finally {
       busy.current = false;
     }
@@ -162,8 +256,8 @@ function InterviewScheduler({ candidate, candidateMedia, role, appointment, defa
     event.preventDefault();
     if (!busy.current) run(event.currentTarget);
   }
-  const date = instant(_optionalChain([appointment, 'optionalAccess', _11 => _11.scheduledAt]));
-  const title = viewing ? appointment.label : _optionalChain([edit, 'optionalAccess', _12 => _12.mode]) === "feedback" ? "Interview feedback" : _optionalChain([edit, 'optionalAccess', _13 => _13.mode]) === "cancel" ? "Cancel this interview?" : edit ? "Edit interview" : "Schedule an interview";
+  const date = instant(_optionalChain([appointment, 'optionalAccess', _10 => _10.scheduledAt]));
+  const title = viewing ? appointment.label : _optionalChain([edit, 'optionalAccess', _11 => _11.mode]) === "feedback" ? text.feedbackTitle : _optionalChain([edit, 'optionalAccess', _12 => _12.mode]) === "cancel" ? text.cancelTitle : edit ? text.edit : text.scheduleTitle;
   return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _resourcecard.ResourceCard, { "data-slot": "interview-scheduler", children: [
     candidateMedia && /* @__PURE__ */ _jsxruntime.jsx.call(void 0, WorkflowCandidateHeader, { name: candidate, role, media: candidateMedia }),
     /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _panelsection.PanelSection, { border: candidateMedia ? "top" : "none", paddingX: "lg", paddingTop: "lg", paddingBottom: "lg", children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _stack.Stack, { direction: "horizontal", justify: "between", align: "start", wrap: true, gap: "sm", children: [
@@ -175,62 +269,73 @@ function InterviewScheduler({ candidate, candidateMedia, role, appointment, defa
           role
         ] })
       ] }),
-      appointment && /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _badge.Badge, { variant: "outline", children: statusLabels[appointment.status] })
+      appointment && /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _badge.Badge, { variant: "outline", children: text[STATUS_LABEL[appointment.status]] })
     ] }) }),
     viewing ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _jsxruntime.Fragment, { children: [
       /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _panelsection.PanelSection, { border: "top", paddingX: "lg", paddingTop: "lg", paddingBottom: "lg", children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _stack.Stack, { gap: "md", children: [
-        date && /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _stack.Stack, { gap: "xs", children: [
+        date && (entryTimeZone === void 0 ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _stack.Stack, { gap: "xs", children: [
           timeZone !== "UTC" && /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { size: "sm", tone: "muted", children: timeZoneLabel }),
           /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { weight: "semibold", children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "time", { dateTime: appointment.scheduledAt, children: formatTime(date, locale, timeZone) }) }),
           timeZone !== "UTC" && /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { size: "sm", tone: "muted", children: formatTime(date, locale, "UTC") })
-        ] }),
+        ] }) : /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _stack.Stack, { gap: "xs", children: [
+          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { weight: "semibold", children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "time", { dateTime: appointment.scheduledAt, children: formatTime(date, locale, entryZone) }) }),
+          timeZone !== "UTC" && timeZone !== entryZone && /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _text.Text, { size: "sm", tone: "muted", children: [
+            timeZoneLabel,
+            " \xB7 ",
+            formatTime(date, locale, timeZone)
+          ] })
+        ] })),
         /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _definitionlist.DefinitionList, { variant: "divided", children: [
-          appointment.interviewer && /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _definitionlist.DefinitionItem, { label: "Interviewer", children: appointment.interviewer }),
-          appointment.location && /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _definitionlist.DefinitionItem, { label: "Location", children: appointment.location }),
-          appointment.feedback && /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _definitionlist.DefinitionItem, { label: "Feedback", children: appointment.feedback })
+          appointment.interviewer && /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _definitionlist.DefinitionItem, { label: text.interviewer, children: appointment.interviewer }),
+          appointment.location && /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _definitionlist.DefinitionItem, { label: text.location, children: appointment.location }),
+          appointment.feedback && /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _definitionlist.DefinitionItem, { label: text.feedback, children: appointment.feedback })
         ] })
       ] }) }),
       onUpdate && appointment.status === "SCHEDULED" && /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _resourcecard.ResourceCardFooter, { align: "start", wrap: true, children: [
-        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _button.Button, { size: "sm", onClick: () => begin("feedback"), children: "Record feedback" }),
-        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _button.Button, { size: "sm", variant: "secondary", onClick: () => begin("details"), children: "Edit interview" }),
-        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _button.Button, { size: "sm", variant: "ghost", onClick: () => begin("cancel"), children: "Cancel interview" })
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _button.Button, { size: "sm", onClick: () => begin("feedback"), children: text.recordFeedback }),
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _button.Button, { size: "sm", variant: "secondary", onClick: () => begin("details"), children: text.edit }),
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _button.Button, { size: "sm", variant: "ghost", onClick: () => begin("cancel"), children: text.cancel })
       ] })
     ] }) : /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "form", { onSubmit: submit, "aria-busy": !!pendingArgs, children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "fieldset", { disabled: !!pendingArgs, className: "min-w-0", children: [
       /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _panelsection.PanelSection, { border: "top", paddingX: "lg", paddingTop: "lg", paddingBottom: "lg", children: [
         pickingTime ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _stack.Stack, { gap: "lg", children: [
           /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _field.Field, { children: [
-            /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _field.FieldLabel, { htmlFor: id + "-label", children: "Interview name" }),
-            /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _input.Input, { id: id + "-label", name: "label", required: true, defaultValue: _optionalChain([details, 'optionalAccess', _14 => _14.label]), autoFocus: !!edit })
+            /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _field.FieldLabel, { htmlFor: id + "-label", children: text.name }),
+            /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _input.Input, { id: id + "-label", name: "label", required: true, defaultValue: _optionalChain([details, 'optionalAccess', _13 => _13.label]), autoFocus: !!edit })
           ] }),
-          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, InterviewTimeFields, { id, stamp, locale, timeZone, timeZoneLabel }),
+          /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
+            InterviewTimeFields,
+            {
+              id,
+              booked,
+              locale,
+              entryZone,
+              timeZone,
+              timeZoneLabel,
+              text
+            }
+          ),
           /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _field.FieldGrid, { columns: 2, children: [
             /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _field.Field, { children: [
-              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _field.FieldLabel, { htmlFor: id + "-who", children: "Interviewer" }),
-              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _input.Input, { id: id + "-who", name: "interviewer", defaultValue: _nullishCoalesce(_optionalChain([details, 'optionalAccess', _15 => _15.interviewer]), () => ( "")) })
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _field.FieldLabel, { htmlFor: id + "-who", children: text.interviewer }),
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _input.Input, { id: id + "-who", name: "interviewer", defaultValue: _nullishCoalesce(_optionalChain([details, 'optionalAccess', _14 => _14.interviewer]), () => ( "")) })
             ] }),
             /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _field.Field, { children: [
-              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _field.FieldLabel, { htmlFor: id + "-where", children: "Location or meeting link" }),
-              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _input.Input, { id: id + "-where", name: "location", defaultValue: _nullishCoalesce(_optionalChain([details, 'optionalAccess', _16 => _16.location]), () => ( "")) })
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _field.FieldLabel, { htmlFor: id + "-where", children: text.locationField }),
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _input.Input, { id: id + "-where", name: "location", defaultValue: _nullishCoalesce(_optionalChain([details, 'optionalAccess', _15 => _15.location]), () => ( "")) })
             ] })
           ] })
-        ] }) : _optionalChain([edit, 'optionalAccess', _17 => _17.mode]) === "feedback" ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _field.Field, { children: [
-          /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _field.FieldLabel, { htmlFor: id + "-feedback", children: [
-            "Feedback from ",
-            _optionalChain([original, 'optionalAccess', _18 => _18.interviewer]) || "the interviewer"
-          ] }),
-          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _textarea.Textarea, { id: id + "-feedback", name: "feedback", required: true, autoFocus: true, defaultValue: _nullishCoalesce(_optionalChain([original, 'optionalAccess', _19 => _19.feedback]), () => ( "")) })
-        ] }) : /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _text.Text, { children: [
-          "Mark this appointment as cancelled on ",
-          candidate,
-          "\u2019s application."
-        ] }),
+        ] }) : _optionalChain([edit, 'optionalAccess', _16 => _16.mode]) === "feedback" ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _field.Field, { children: [
+          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _field.FieldLabel, { htmlFor: id + "-feedback", children: text.feedbackFrom(_nullishCoalesce(_optionalChain([original, 'optionalAccess', _17 => _17.interviewer]), () => ( null))) }),
+          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _textarea.Textarea, { id: id + "-feedback", name: "feedback", required: true, autoFocus: true, defaultValue: _nullishCoalesce(_optionalChain([original, 'optionalAccess', _18 => _18.feedback]), () => ( "")) })
+        ] }) : /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { children: text.cancelDescription(candidate) }),
         error && /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _alert.Alert, { variant: "destructive", marginTop: "md", children: error })
       ] }),
       /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _panelsection.PanelSection, { border: "top", paddingX: "lg", paddingTop: "md", paddingBottom: "md", children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _stack.Stack, { direction: "horizontal", justify: "end", wrap: true, gap: "sm", children: [
-        edit && /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _button.Button, { type: "button", size: "sm", variant: "secondary", autoFocus: edit.mode === "cancel", onClick: finish, children: "Go back" }),
-        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _button.Button, { type: "submit", size: "sm", disabled: !!pendingArgs, children: pendingArgs ? "Saving\u2026" : !edit ? "Schedule interview" : edit.mode === "feedback" ? "Complete interview" : edit.mode === "cancel" ? "Confirm cancellation" : "Save changes" })
+        edit && /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _button.Button, { type: "button", size: "sm", variant: "secondary", autoFocus: edit.mode === "cancel", onClick: finish, children: text.back }),
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _button.Button, { type: "submit", size: "sm", disabled: !!pendingArgs, children: pendingArgs ? text.saving : !edit ? text.schedule : edit.mode === "feedback" ? text.complete : edit.mode === "cancel" ? text.confirmCancel : text.save })
       ] }) })
-    ] }) }, _nullishCoalesce(_optionalChain([edit, 'optionalAccess', _20 => _20.mode]), () => ( "create")))
+    ] }) }, _nullishCoalesce(_optionalChain([edit, 'optionalAccess', _19 => _19.mode]), () => ( "create")))
   ] });
 }
 
@@ -276,7 +381,7 @@ function PlacementTermsBlock({ candidate, candidateMedia, role, salary, fee, sta
     ] }) }),
     /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _panelsection.PanelSection, { border: "top", paddingX: "lg", children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _definitionlist.DefinitionList, { variant: "divided", children: [
       /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _definitionlist.DefinitionItem, { label: "Annual salary", children: salary }),
-      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _definitionlist.DefinitionItem, { label: "Agency fee", children: fee }),
+      fee && /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _definitionlist.DefinitionItem, { label: "Agency fee", children: fee }),
       startDate && /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _definitionlist.DefinitionItem, { label: "Start date", children: startDate })
     ] }) })
   ] });

@@ -3,7 +3,7 @@ import {
   CandidateProfileBody,
   CandidateProfileFooter,
   CandidateProfileHeader
-} from "../chunk-BQ4XXGLP.js";
+} from "../chunk-D6N35K23.js";
 import "../chunk-WJ22QD5G.js";
 export {
   CandidateProfile,

@@ -100,6 +100,7 @@
     "src/recruit/shared-profile-attributes.ts",
     "src/recruit/sourcing-trace.tsx",
     "src/recruit/touch-targets.ts",
-    "src/recruit/workflow-candidate-header.tsx"
+    "src/recruit/workflow-candidate-header.tsx",
+    "src/recruit/zoned-time.ts"
   ]
 }

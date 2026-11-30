@@ -48,7 +48,9 @@ interface CandidateProfileHeaderProps extends HTMLAttributes<HTMLDivElement> {
      * Where `actions` sit. `name` (the default) puts them on the name line, at
      * its end, with the meta running under them. `aside` gives them a column
      * of their own beside the whole identity, top-aligned, so a control taller
-     * than the name's line doesn't push the meta away from the name.
+     * than the name's line doesn't push the meta away from the name. Where the
+     * header is too narrow to leave the identity 16rem beside them, as on a
+     * phone, actions wider than one icon button go under it.
      */
     actionsPlacement?: CandidateProfileHeaderActionsPlacement;
     /**

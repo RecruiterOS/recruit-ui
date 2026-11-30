@@ -211,7 +211,10 @@ describe("candidate pipeline board", () => {
 
     const trigger = moveButton("Imogen Example");
     expect(trigger).toHaveAttribute("aria-haspopup", "menu");
+    // Named for the person twice over: a tooltip, and a label for anything that doesn't read one as a name.
     expect(trigger).toHaveAttribute("title", "Move Imogen Example to another stage");
+    expect(trigger).toHaveAttribute("aria-label", "Move Imogen Example to another stage");
+    expect(screen.getByLabelText("Move Imogen Example to another stage")).toBe(trigger);
     // Hidden, over the card's corner, only where a mouse can hover: there it
     // shows on hover, on focus and while open. Anywhere else it is always
     // shown, and a finger's size on a touchscreen.
@@ -511,6 +514,62 @@ describe("candidate pipeline board", () => {
   });
 });
 
+describe("candidate pipeline board of something other than candidates", () => {
+  // A board of fictional deals: every fixed word is the host's.
+  const labels: BoardProps["labels"] = {
+    move: (name) => `Move the ${name} deal`,
+    moveTo: (stage) => `To ${stage}`,
+    moved: (name, stage) => `The ${name} deal is now ${stage}.`,
+    moveFailed: (name, stage) => `The ${name} deal is not ${stage}.`,
+    columnEmpty: (stage) => `No deals are ${stage}`,
+    columnEmptyDescription: "Move a deal here when it gets this far.",
+    columnNoMatches: "No deals found",
+    columnNoMatchesDescription: (stage) => `No ${stage} deal matches this view.`,
+    noMatches: "No deals match this view",
+    noMatchesDescription: "Clear the search to see every deal.",
+  };
+  const deals = (overrides: Partial<BoardProps> = {}) =>
+    board({ labels, empty: { title: "No deals yet", description: "Add a deal to start." }, ...overrides });
+  const said = () => document.body.textContent + [...document.querySelectorAll("[title], [aria-label], [placeholder]")]
+    .map((element) => ["title", "aria-label", "placeholder"].map((name) => element.getAttribute(name)).join(" "))
+    .join(" ");
+
+  it("says nothing of candidates, people or pipelines in any state", async () => {
+    const user = userEvent.setup();
+    const save = deferred();
+    const { rerender } = render(deals({ onMove: () => save.promise }));
+    const states: string[] = [];
+    const keep = () => states.push(said());
+
+    // Cards, an empty stage, a move menu, a move and its failure.
+    expect(within(column("offer")).getByRole("heading", { name: "No deals are Offer" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Move the Tomas Example deal" }));
+    keep();
+    await user.click(await screen.findByRole("menuitem", { name: "To Offer" }));
+    expect(announced()).toBe("The Tomas Example deal is now Offer.");
+    keep();
+    await act(async () => save.reject(new Error("offline")));
+    expect(announced()).toBe("The Tomas Example deal is not Offer.");
+    keep();
+
+    // Narrowed to nothing in a stage, then on the whole board; then holding nothing at all.
+    rerender(deals({ searchTerm: "mei", onSearchChange: vi.fn(), searchPlaceholder: "Search deals" }));
+    expect(within(column("offer")).getByRole("heading", { name: "No deals found" })).toBeInTheDocument();
+    keep();
+    rerender(deals({ items: [], searchTerm: "mei", onSearchChange: vi.fn(), searchPlaceholder: "Search deals" }));
+    expect(screen.getByRole("heading", { name: "No deals match this view" })).toBeInTheDocument();
+    keep();
+    rerender(deals({ items: [] }));
+    expect(screen.getByRole("heading", { name: "No deals yet" })).toBeInTheDocument();
+    keep();
+    rerender(deals({ items: [], loading: true }));
+    keep();
+
+    expect(states).toHaveLength(7);
+    for (const state of states) expect(state).not.toMatch(/candidate|nobody|people|person|pipeline|they /i);
+  });
+});
+
 describe("candidate pipeline board on a phone", () => {
   const width = window.innerWidth;
 
@@ -544,5 +603,62 @@ describe("candidate pipeline board on a phone", () => {
     await user.click(tab("Interview"));
     expect(screen.getByText("Imogen Example")).toBeInTheDocument();
     expect(screen.getByText("Tomas Example")).toBeInTheDocument();
+  });
+
+  const phone = () => Object.defineProperty(window, "innerWidth", { configurable: true, writable: true, value: 390 });
+  const tab = (stage: string) => screen.getByRole("button", { name: new RegExp(`^${stage}`) });
+  /** The kit's stage tabs, as they read in order. */
+  const tabs = () =>
+    screen.getAllByRole("button").map((button) => button.textContent!).filter((words) => /^(Screened|Interview|Offer)/.test(words));
+
+  it("opens on the stage the host names, with the tabs in the pipeline's order", async () => {
+    phone();
+    const user = userEvent.setup();
+    const { rerender } = render(board({ defaultStage: "interview" }));
+
+    expect(screen.getByText("Tomas Example")).toBeInTheDocument();
+    expect(screen.queryByText("Imogen Example")).toBeNull();
+    expect(tabs()).toEqual(["Screened2", "Interview1", "Offer"]);
+
+    // From there the stage is the reader's: a tab opens it, and a later default doesn't take it back.
+    await user.click(tab("Screened"));
+    expect(screen.getByText("Imogen Example")).toBeInTheDocument();
+    rerender(board({ defaultStage: "offer" }));
+    expect(screen.getByText("Imogen Example")).toBeInTheDocument();
+    expect(tabs()).toEqual(["Screened2", "Interview1", "Offer"]);
+  });
+
+  it("opens on the first stage when the host names none, or one it doesn't have", () => {
+    phone();
+    const { rerender, unmount } = render(board());
+    expect(screen.getByText("Imogen Example")).toBeInTheDocument();
+    // Named only after the board has opened: it stays where it is.
+    rerender(board({ defaultStage: "interview" }));
+    expect(screen.getByText("Imogen Example")).toBeInTheDocument();
+    unmount();
+
+    render(board({ defaultStage: "fictional-stage" }));
+    expect(screen.getByText("Imogen Example")).toBeInTheDocument();
+    expect(tabs()).toEqual(["Screened2", "Interview1", "Offer"]);
+  });
+
+  it("waits for the people to load before it reads the stage to open on", () => {
+    phone();
+    // A host that opens on the first stage holding anyone can't say which until they load.
+    const { rerender } = render(board({ items: undefined, loading: true }));
+    rerender(board({ items: PEOPLE.slice(2), defaultStage: "interview" }));
+    expect(screen.getByText("Tomas Example")).toBeInTheDocument();
+    expect(tabs()).toEqual(["Screened", "Interview1", "Offer"]);
+  });
+});
+
+describe("candidate pipeline board side by side", () => {
+  it("shows every stage in order whatever stage a phone would open on", () => {
+    const { container } = render(board({ defaultStage: "offer" }));
+    const stages = [...container.querySelectorAll("[data-slot='candidate-pipeline-board-column']")].map((heading) =>
+      heading.getAttribute("data-stage"),
+    );
+    expect(stages).toEqual(["screened", "interview", "offer"]);
+    expect(namesIn("screened")).toEqual(["Imogen Example", "Mei Example"]);
   });
 });

@@ -104,7 +104,7 @@ import {
 } from "../chunk-3PLNO5JF.js";
 import {
   CandidateSharedProfile
-} from "../chunk-WAO6E6NL.js";
+} from "../chunk-U2R3Q5K6.js";
 import {
   CandidateSharedProfileAnswer,
   CandidateSharedProfileFit,
@@ -115,7 +115,7 @@ import {
   CandidateSharedProfileSwitcher,
   CandidateSharedProfileVoiceNote,
   candidateSharedProfileLabels
-} from "../chunk-LHQUXWAX.js";
+} from "../chunk-IITZLDIN.js";
 import {
   CurrentCompanyLabel
 } from "../chunk-XTAH2XJR.js";
@@ -165,7 +165,7 @@ import {
 } from "../chunk-3OWWB6XI.js";
 import {
   CandidatePipelineBoard
-} from "../chunk-3QCOUB3X.js";
+} from "../chunk-BUDFO5AO.js";
 import {
   CandidatePipelineCard
 } from "../chunk-ORH7GKTA.js";
@@ -265,7 +265,7 @@ import {
   CandidateProfileBody,
   CandidateProfileFooter,
   CandidateProfileHeader
-} from "../chunk-BQ4XXGLP.js";
+} from "../chunk-D6N35K23.js";
 import "../chunk-WMD6M2IP.js";
 import {
   CandidateCoverHeader,

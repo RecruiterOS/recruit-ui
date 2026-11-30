@@ -19,7 +19,11 @@ interface CandidatePipelineBoardColumn {
     /** The count's tone, such as `success` for a stage of hires. Defaults to `default`. */
     tone?: CandidatePipelineBoardTone;
 }
-/** Host-owned wording for the board's fixed parts. */
+/**
+ * Host-owned wording for the board's fixed parts. The defaults speak of
+ * candidates; a board of anything else (roles, deals, companies) words every
+ * one of them here, and the blank slate of a board holding nothing in `empty`.
+ */
 interface CandidatePipelineBoardLabels {
     /** A card's move menu: its tooltip and accessible name, from the person's name. */
     move: (name: string) => string;
@@ -111,6 +115,20 @@ type CandidatePipelineBoardProps<T> = CandidatePipelineBoardToolbarProps<T> & Om
     height?: CandidatePipelineBoardHeight;
     /** The column headings' level: 3 (the default), or 2 or 4 to fit the page's outline. */
     columnHeadingLevel?: 2 | 3 | 4;
+    /**
+     * The stage a phone opens on, where the board shows one stage at a time:
+     * the id of one of `columns`, such as the first that holds anyone. Left
+     * out, or not one of them, it is the first column. It is read once, when
+     * the board first shows one stage at a time and is no longer `loading`;
+     * from then on the stage is whichever tab the reader chose. Side by side,
+     * where every stage shows, it does nothing.
+     */
+    defaultStage?: string;
+    /**
+     * The board's own wording: the move menu, what a move announces and each
+     * blank slate. With `empty`, it is every fixed word, so a board of
+     * something other than candidates rewords them all.
+     */
     labels?: Partial<CandidatePipelineBoardLabels>;
 };
 /**
@@ -147,6 +165,6 @@ type CandidatePipelineBoardProps<T> = CandidatePipelineBoardToolbarProps<T> & Om
  * (`data-moving` while its move saves) and a move menu's surface
  * `data-slot="candidate-pipeline-board-menu"`.
  */
-declare function CandidatePipelineBoard<T>({ columns, items, getId, getStage, getName, renderCard, onSelect, onMove, loading, error, empty, narrowed, columnWidth, height, columnHeadingLevel, labels, searchTerm, onSearchChange, searchPlaceholder, filterSchema, filters, onFiltersChange, quickFilters, quickFiltersAppearance, quickFiltersShowLabel, sortOptions, sortValue, onSortChange, actions, filterActions, toolbarSize, className, ...props }: CandidatePipelineBoardProps<T>): react.JSX.Element;
+declare function CandidatePipelineBoard<T>({ columns, items, getId, getStage, getName, renderCard, onSelect, onMove, loading, error, empty, narrowed, columnWidth, height, columnHeadingLevel, defaultStage, labels, searchTerm, onSearchChange, searchPlaceholder, filterSchema, filters, onFiltersChange, quickFilters, quickFiltersAppearance, quickFiltersShowLabel, sortOptions, sortValue, onSortChange, actions, filterActions, toolbarSize, className, ...props }: CandidatePipelineBoardProps<T>): react.JSX.Element;
 
 export { CandidatePipelineBoard, type CandidatePipelineBoardColumn, type CandidatePipelineBoardColumnWidth, type CandidatePipelineBoardHeight, type CandidatePipelineBoardLabels, type CandidatePipelineBoardProps, type CandidatePipelineBoardTone, type CandidatePipelineBoardToolbarProps };

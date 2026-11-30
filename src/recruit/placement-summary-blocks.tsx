@@ -61,7 +61,8 @@ export interface PlacementTermsBlockProps {
   role: string;
   /** Amounts already formatted in the offer currency. */
   salary: string;
-  fee: string;
+  /** The agency's fee. Left out, as for an in-house hire, no fee row is drawn. */
+  fee?: string;
   startDate?: string;
 }
 
@@ -79,7 +80,7 @@ export function PlacementTermsBlock({ candidate, candidateMedia, role, salary, f
       <PanelSection border="top" paddingX="lg">
         <DefinitionList variant="divided">
           <DefinitionItem label="Annual salary">{salary}</DefinitionItem>
-          <DefinitionItem label="Agency fee">{fee}</DefinitionItem>
+          {fee && <DefinitionItem label="Agency fee">{fee}</DefinitionItem>}
           {startDate && <DefinitionItem label="Start date">{startDate}</DefinitionItem>}
         </DefinitionList>
       </PanelSection>
