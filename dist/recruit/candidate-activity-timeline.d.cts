@@ -24,6 +24,11 @@ interface CandidateActivityDetailItem extends CandidateActivityItemBase {
     body?: ReactNode;
     /** The toggle's text while the body is hidden, such as how long it is. */
     bodyLabel?: ReactNode;
+    /**
+     * Controls under the title (and the body's toggle), such as
+     * `RecordActivityUndo` on a row the recruiter logged by hand.
+     */
+    actions?: ReactNode;
     href?: never;
     onSelect?: never;
 }
@@ -39,11 +44,12 @@ interface CandidateActivityLinkItem extends CandidateActivityItemBase {
     onSelect?: (event: MouseEvent<HTMLElement>) => void;
     body?: never;
     bodyLabel?: never;
+    actions?: never;
 }
 /**
  * One thing that happened with a person. A row either holds a `body` behind a
- * toggle or opens something (`href` or `onSelect`), never both, so a control
- * never sits inside another.
+ * toggle and its own `actions`, or opens something (`href` or `onSelect`),
+ * never both, so a control never sits inside another.
  */
 type CandidateActivityItem = CandidateActivityDetailItem | CandidateActivityLinkItem;
 /** The items in one period, such as "Today" or "This month", newest first. */
@@ -77,8 +83,9 @@ interface CandidateActivityTimelineProps extends Omit<HTMLAttributes<HTMLElement
  * A person's history, grouped by period: each period under its own heading,
  * each item a kit TimelineRow with a glyph, a title, a line of context and a
  * timestamp. A row can hold a longer body (a transcript, an email) behind a
- * toggle, or open something. A skeleton shows while it loads, and the kit's
- * empty state when nothing has happened.
+ * toggle and controls of its own (`actions`, such as Undo on a row the
+ * recruiter logged by hand), or open something. A skeleton shows while it
+ * loads, and the kit's empty state when nothing has happened.
  *
  * The host owns which records count as activity, how they are grouped and
  * worded, and what a row opens. The root is marked

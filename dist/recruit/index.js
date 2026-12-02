@@ -1,5 +1,32 @@
 "use client";
-import "../chunk-OJ6HOGSH.js";
+import "../chunk-VLGFRZXP.js";
+import {
+  LeadDecisionControl,
+  LeadMoveToClient,
+  leadDecisionOptions
+} from "../chunk-TPXQ7FVU.js";
+import {
+  LeadContactChannels,
+  LeadHeader
+} from "../chunk-7ZPJC5LZ.js";
+import {
+  MatchedCallCard
+} from "../chunk-7LO4BH5R.js";
+import {
+  ClientProspectCard,
+  ShortlistPreviewCard
+} from "../chunk-PKKH3NTY.js";
+import {
+  RecordActivityUndo,
+  RecordQuickActions
+} from "../chunk-MN7P7ZKI.js";
+import {
+  RecordNoticeList
+} from "../chunk-ZS27GPAU.js";
+import {
+  RecordTaskList,
+  recordTaskSnoozeOptions
+} from "../chunk-PTWWZK6R.js";
 import {
   JobBriefChanges
 } from "../chunk-E7ENIJVS.js";
@@ -10,39 +37,19 @@ import {
   JobSummaryCard
 } from "../chunk-2M2W64JH.js";
 import {
-  MatchedCallCard
-} from "../chunk-7LO4BH5R.js";
+  LeadCard,
+  leadBoardEmpty,
+  leadBoardLabels
+} from "../chunk-HHWXPVBI.js";
 import {
-  ClientProspectCard,
-  ShortlistPreviewCard
-} from "../chunk-PKKH3NTY.js";
+  RecordNextStep
+} from "../chunk-EHJANRD7.js";
 import {
   ClientSearchPage
-} from "../chunk-2SCVG352.js";
-import {
-  CurrentCompanyPopover
-} from "../chunk-QXRY3PXD.js";
-import {
-  DocumentList,
-  DocumentListItem,
-  DocumentUploadPanel,
-  formatFileSize
-} from "../chunk-GZ572PJH.js";
-import {
-  CandidateSignalList
-} from "../chunk-5NTFYUS6.js";
-import {
-  CandidateSignalMenu
-} from "../chunk-PKH6IZ3T.js";
-import {
-  CandidateStageActions
-} from "../chunk-A4CA7P4F.js";
-import {
-  CandidateSuggestedRolesPanel
-} from "../chunk-VYIPKB27.js";
+} from "../chunk-OAIED6KS.js";
 import {
   ClientSearchConversation
-} from "../chunk-3GBN2Y43.js";
+} from "../chunk-RMEDGBET.js";
 import {
   ClientSearchBriefPanel,
   ClientSearchCallButton,
@@ -53,19 +60,13 @@ import {
   ClientSearchProgressPanel,
   ClientSearchQuestion,
   clientSearchLabels
-} from "../chunk-OLQ64BJK.js";
-import {
-  JobSearchProgress
-} from "../chunk-TPB2PWPX.js";
+} from "../chunk-OKAQ4PUW.js";
 import {
   SourcingTrace,
   sourcingStepShownStatus,
   sourcingTraceLabels,
   sourcingTraceSummary
 } from "../chunk-JVTDFZNJ.js";
-import {
-  clientSearchThread
-} from "../chunk-5OU6GGD4.js";
 import {
   JobBriefCard
 } from "../chunk-UEPDO3XM.js";
@@ -81,8 +82,44 @@ import {
   jobBriefView
 } from "../chunk-5F2DPU3C.js";
 import {
+  JobSearchProgress
+} from "../chunk-TPB2PWPX.js";
+import {
+  clientSearchThread
+} from "../chunk-5OU6GGD4.js";
+import {
+  CurrentCompanyPopover
+} from "../chunk-QXRY3PXD.js";
+import {
+  DocumentList,
+  DocumentListItem,
+  DocumentUploadPanel,
+  formatFileSize
+} from "../chunk-GZ572PJH.js";
+import {
+  CandidateSharedProfile
+} from "../chunk-ZYP5ZZ67.js";
+import {
+  CandidateShortlistNote
+} from "../chunk-BF6GDZLT.js";
+import {
   CandidateShortlist
 } from "../chunk-J6AD2LEO.js";
+import {
+  CandidateSignalList
+} from "../chunk-5NTFYUS6.js";
+import {
+  CandidateSignalMenu
+} from "../chunk-PKH6IZ3T.js";
+import {
+  CandidateStageActions
+} from "../chunk-A4CA7P4F.js";
+import {
+  CandidateSuggestedRolesPanel
+} from "../chunk-VYIPKB27.js";
+import {
+  CandidateRelationshipCard
+} from "../chunk-LL2XCMR7.js";
 import {
   CandidateReviewCard,
   RecordReviewCard
@@ -103,9 +140,6 @@ import {
   CandidateSharedProfileButton
 } from "../chunk-3PLNO5JF.js";
 import {
-  CandidateSharedProfile
-} from "../chunk-WAO6E6NL.js";
-import {
   CandidateSharedProfileAnswer,
   CandidateSharedProfileFit,
   CandidateSharedProfileHeader,
@@ -115,16 +149,13 @@ import {
   CandidateSharedProfileSwitcher,
   CandidateSharedProfileVoiceNote,
   candidateSharedProfileLabels
-} from "../chunk-LHQUXWAX.js";
-import {
-  CurrentCompanyLabel
-} from "../chunk-XTAH2XJR.js";
+} from "../chunk-ZSI7DDFF.js";
 import {
   useCandidateVoiceNote
 } from "../chunk-S6VNT7YQ.js";
 import {
-  CandidateShortlistNote
-} from "../chunk-BF6GDZLT.js";
+  CurrentCompanyLabel
+} from "../chunk-XTAH2XJR.js";
 import {
   CandidatePresentationRecorder,
   supportedRecordingMimeType
@@ -139,8 +170,12 @@ import {
   CandidateQuote
 } from "../chunk-2TU6TCNM.js";
 import {
-  CandidateRelationshipCard
-} from "../chunk-LL2XCMR7.js";
+  CandidateRankBadge
+} from "../chunk-YUV6KO7Z.js";
+import {
+  CandidateHeaderActions,
+  CandidateIconAction
+} from "../chunk-6DUL7U2Q.js";
 import {
   CandidateInlineCard
 } from "../chunk-4DUAZ46V.js";
@@ -165,11 +200,16 @@ import {
 } from "../chunk-3OWWB6XI.js";
 import {
   CandidatePipelineBoard
-} from "../chunk-3QCOUB3X.js";
+} from "../chunk-7R5SCNDH.js";
 import {
   CandidatePipelineCard
-} from "../chunk-ORH7GKTA.js";
+} from "../chunk-ULQJ4EHP.js";
 import "../chunk-NBZS6VTO.js";
+import {
+  CandidateDecisionOutcomeChoice,
+  CandidateDecisionReasonSheet
+} from "../chunk-P6SGLWSO.js";
+import "../chunk-TR6R7XYB.js";
 import {
   CandidateDecisionSummary
 } from "../chunk-D64PSRTR.js";
@@ -202,9 +242,9 @@ import {
   normalizeCandidateGrade
 } from "../chunk-VKM75OFW.js";
 import {
-  CandidateHeaderActions,
-  CandidateIconAction
-} from "../chunk-6DUL7U2Q.js";
+  CandidateChannelActions
+} from "../chunk-AXIHZVR6.js";
+import "../chunk-YKEE5RQG.js";
 import {
   CandidateClientDecision
 } from "../chunk-SEM4JFXM.js";
@@ -229,10 +269,8 @@ import {
   CandidateDecisionReasonDialog
 } from "../chunk-JNUWDHFV.js";
 import {
-  CandidateDecisionOutcomeChoice,
-  CandidateDecisionReasonSheet
-} from "../chunk-P6SGLWSO.js";
-import "../chunk-TR6R7XYB.js";
+  CandidateAddToJobPopover
+} from "../chunk-AYW6BEG5.js";
 import {
   CandidateAssessment
 } from "../chunk-WRIYWX2V.js";
@@ -257,10 +295,6 @@ import {
   CareerDateRange
 } from "../chunk-6AK4I7KG.js";
 import {
-  CandidateChannelActions
-} from "../chunk-AXIHZVR6.js";
-import "../chunk-YKEE5RQG.js";
-import {
   CandidateProfile,
   CandidateProfileBody,
   CandidateProfileFooter,
@@ -281,6 +315,9 @@ import {
 } from "../chunk-VOKP2HLR.js";
 import "../chunk-KCKE3KQE.js";
 import {
+  AutomationStatusList
+} from "../chunk-TXHXJAHZ.js";
+import {
   normalizeCallParticipants,
   normalizeCallSegments
 } from "../chunk-G7FUKJ2Q.js";
@@ -290,11 +327,9 @@ import {
 import "../chunk-5BOS2LCM.js";
 import {
   CandidateActivityTimeline
-} from "../chunk-PHBBIDTW.js";
-import {
-  CandidateAddToJobPopover
-} from "../chunk-AYW6BEG5.js";
+} from "../chunk-AUCAJS7S.js";
 export {
+  AutomationStatusList,
   CallReconcileCard,
   CandidateActionMenu,
   CandidateActivityTimeline,
@@ -350,6 +385,7 @@ export {
   CandidateProfileHeader,
   CandidateProfileLinkButton,
   CandidateQuote,
+  CandidateRankBadge,
   CandidateRelationshipCard,
   CandidateReviewActionRow,
   CandidateReviewCard,
@@ -397,8 +433,18 @@ export {
   JobClientBadge,
   JobSearchProgress,
   JobSummaryCard,
+  LeadCard,
+  LeadContactChannels,
+  LeadDecisionControl,
+  LeadHeader,
+  LeadMoveToClient,
   MatchedCallCard,
+  RecordActivityUndo,
+  RecordNextStep,
+  RecordNoticeList,
+  RecordQuickActions,
   RecordReviewCard,
+  RecordTaskList,
   ShortlistPreviewCard,
   SourcingTrace,
   candidateCoverSeed,
@@ -422,10 +468,14 @@ export {
   jobBriefVersionLabel,
   jobBriefVersionLabels,
   jobBriefView,
+  leadBoardEmpty,
+  leadBoardLabels,
+  leadDecisionOptions,
   normalizeCallParticipants,
   normalizeCallSegments,
   normalizeCandidateGrade,
   outreachDraftCopyText,
+  recordTaskSnoozeOptions,
   sourcingStepShownStatus,
   sourcingTraceLabels,
   sourcingTraceSummary,

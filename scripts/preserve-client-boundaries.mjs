@@ -66,6 +66,14 @@ const clientEntryBases = [
   "recruit/job-search-progress",
   "recruit/job-summary-card",
   "recruit/matched-call-card",
+  "recruit/automation-status-list",
+  "recruit/lead-card",
+  "recruit/lead-decision",
+  "recruit/lead-header",
+  "recruit/record-activity-actions",
+  "recruit/record-next-step",
+  "recruit/record-notice-list",
+  "recruit/record-task-list",
   "recruit/sourcing-trace",
 ];
 const clientEntries = clientEntryBases.flatMap((entry) => [
