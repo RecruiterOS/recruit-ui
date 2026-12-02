@@ -22,6 +22,11 @@ interface CandidatePipelineCardProps extends Omit<HTMLAttributes<HTMLElement>, "
     coverSeed?: CandidateCoverSeed;
     /** Small badges in a row under the identity, such as a grade or a decision. */
     badges?: ReactNode;
+    /**
+     * A line at the card's foot, under the badges, such as the next step
+     * (`RecordNextStep`). The card is a button, so it holds text only.
+     */
+    footer?: ReactNode;
     /** Controls at the top right, such as a preview link. */
     actions?: ReactNode;
     /** Called when the card is activated, but not from a nested control. */
@@ -35,6 +40,6 @@ interface CandidatePipelineCardProps extends Omit<HTMLAttributes<HTMLElement>, "
  * wrapper around itself, so a board can make it draggable directly. The root
  * is the kit InteractiveCard, marked `data-slot="candidate-pipeline-card"`.
  */
-declare function CandidatePipelineCard({ name, headline, company, cover, coverSeed, badges, actions, onSelect, ...props }: CandidatePipelineCardProps): react.JSX.Element;
+declare function CandidatePipelineCard({ name, headline, company, cover, coverSeed, badges, footer, actions, onSelect, ...props }: CandidatePipelineCardProps): react.JSX.Element;
 
 export { CandidatePipelineCard, type CandidatePipelineCardProps };
