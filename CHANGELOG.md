@@ -5,6 +5,29 @@ from a GitHub commit, so pin the commit that carries the version you want.
 Until 1.0, a minor release may change the public API; each such change is
 listed under **Breaking**, with what to do instead.
 
+## 0.41.0
+
+A client's search page can review each delivery in a view of its own, as
+Kith's chat does. No breaking change: the page draws its deliveries as before
+unless asked.
+
+### Added
+
+- `ClientSearchPage`'s `deliveryView`: `cards` (the default, a card for each
+  person under the delivery's heading, as before) or `review`. With `review`,
+  each delivery is one compact `CandidateShortlistCard` (its people's faces,
+  how many are answered, and "Review 3 people", "Continue review (2 left)" or
+  "Open shortlist"), with how its run searched under it. The button opens the
+  delivery in the page's place; its way back returns to the page, with focus
+  on that button.
+- `ClientSearchDeliveryReview`: one delivery reviewed a person at a time in
+  `CandidateShortlistReview`, with the same card and Yes or No as
+  `ClientSearchDelivery`. It opens on the first person still to answer, moves
+  on to the next as each answer saves, offers "Decide later"
+  (`labels.decideLater`) to move on without one, and ends on
+  `CandidateShortlistReviewSummary`.
+- `ClientSearchPerson.photoUrl`, for the faces on a delivery's compact card.
+
 ## 0.40.0
 
 Reviewing a shortlist in a view of its own, rather than card under card in a

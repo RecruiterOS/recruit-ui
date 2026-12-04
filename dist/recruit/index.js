@@ -18,21 +18,22 @@ import {
 } from "../chunk-7LO4BH5R.js";
 import {
   ClientSearchPage
-} from "../chunk-WAVLOFUO.js";
+} from "../chunk-3ZT4V7OO.js";
 import {
   ClientSearchConversation
-} from "../chunk-Z2GUIE3C.js";
+} from "../chunk-COHQ5WFI.js";
 import {
   ClientSearchBriefPanel,
   ClientSearchCallButton,
   ClientSearchCallPrompt,
   ClientSearchDelivery,
+  ClientSearchDeliveryReview,
   ClientSearchLive,
   ClientSearchNextActions,
   ClientSearchProgressPanel,
   ClientSearchQuestion,
   clientSearchLabels
-} from "../chunk-QDAQMR27.js";
+} from "../chunk-6BLIR5RD.js";
 import {
   SourcingTrace,
   sourcingStepShownStatus,
@@ -400,6 +401,7 @@ export {
   ClientSearchCallPrompt,
   ClientSearchConversation,
   ClientSearchDelivery,
+  ClientSearchDeliveryReview,
   ClientSearchLive,
   ClientSearchNextActions,
   ClientSearchPage,

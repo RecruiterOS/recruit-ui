@@ -6,10 +6,12 @@ import { CandidateCoverSeed } from './candidate-cover-header.js';
 import { CandidateDecisionChoice } from './candidate-decision-buttons.js';
 import { C as CandidateEmptyCopy } from '../candidate-empty-copy-CZmg2ZoX.js';
 import { CandidateReviewFact } from './candidate-review-card.js';
+import { CandidateShortlistReviewLabels, CandidateShortlistReviewSummaryLabels } from './candidate-shortlist-review.js';
 import { JobBriefContent, JobBriefViewOptions } from './job-brief-view.js';
 import { JobSearchStep, JobSearchProgressLabels } from './job-search-progress.js';
 import { SourcingTraceStep, SourcingTraceLabels } from './sourcing-trace.js';
 import './candidate-decision-reason-sheet.js';
+import './candidate-shortlist-card.js';
 
 /**
  * The fixed words of a client's search page, and of each section of it. A
@@ -55,6 +57,8 @@ interface ClientSearchLabels {
     deliveryEmpty: CandidateEmptyCopy;
     /** Over a person's evidence. */
     evidence: ReactNode;
+    /** In a delivery's review, moving on from a person without answering. */
+    decideLater: string;
     /** The call prompt's title. */
     callPromptTitle: ReactNode;
     /** The call prompt's words, over its control. */
@@ -206,6 +210,12 @@ interface ClientSearchPerson {
     /** Their face, usually the kit's PersonAvatar. 44px reads best. */
     avatar?: ReactNode;
     /**
+     * Their photo's address, for the stack of faces on a delivery's compact
+     * card (`deliveryView="review"` on the page). Left out, the card shows
+     * their initials.
+     */
+    photoUrl?: string | null;
+    /**
      * A banner over the card, as `CandidateReviewCard` takes it: left out, the
      * kit's stock banner stands in, and `null` draws none. Either is capped at
      * 96px, since a delivery's cards run the width of the page.
@@ -279,6 +289,36 @@ interface ClientSearchDeliveryProps extends Omit<HTMLAttributes<HTMLElement>, "c
  * the cards, the decision rows and the trace inside keep their own.
  */
 declare function ClientSearchDelivery({ title, description, people, runSteps, agentName, onDecide, reasonOptional, reasonSuggestions, readOnly, markdownComponents, labels, decisionLabels, traceLabels, ...props }: ClientSearchDeliveryProps): react.JSX.Element;
+interface ClientSearchDeliveryReviewProps extends Omit<ClientSearchDeliveryProps, "title" | "description" | "runSteps" | "agentName" | "markdownComponents" | "traceLabels"> {
+    /** The delivery's name: the review's heading. */
+    title: ReactNode;
+    /** Under the title, such as the search the delivery is for. */
+    subtitle?: ReactNode;
+    /** Leaves the review, back to where it opened from. */
+    onBack: () => void;
+    /** The heading's level: 1 where the review is the page's main content (the default), else 2 or 3. */
+    titleLevel?: 1 | 2 | 3;
+    /** The review header's words, as `CandidateShortlistReview` takes them. */
+    reviewLabels?: Partial<CandidateShortlistReviewLabels>;
+    /** The summary's words, as `CandidateShortlistReviewSummary` takes them. */
+    summaryLabels?: Partial<CandidateShortlistReviewSummaryLabels>;
+}
+/**
+ * One delivery, reviewed a person at a time in a view of its own
+ * (`CandidateShortlistReview`): the people as a list beside the chosen
+ * person's card, the same card and Yes or No `ClientSearchDelivery` draws.
+ * It opens on the first person still to answer; once an answer has saved it
+ * moves on to the next, and with nobody left it ends on a summary of the Yes
+ * and the No with each reason (`CandidateShortlistReviewSummary`). A reader
+ * who moved to someone else while an answer saved stays where they are.
+ *
+ * Who is on show is the review's own; the answers are the host's, saved
+ * through `onDecide` and passed back in `people`. It fills its container's
+ * height, so give it a container with a height of its own.
+ *
+ * The root is marked `data-slot="client-search-delivery-review"`.
+ */
+declare function ClientSearchDeliveryReview({ title, subtitle, people, onBack, onDecide, reasonOptional, reasonSuggestions, readOnly, titleLevel, labels, decisionLabels, reviewLabels, summaryLabels, ...props }: ClientSearchDeliveryReviewProps): react.JSX.Element;
 /** How the reader books a call with whoever runs the search: a link, a callback, or both. */
 interface ClientSearchCall {
     /** Where a call is booked, such as a booking page or a `mailto:` address. Makes the control a link. */
@@ -362,4 +402,4 @@ interface ClientSearchProgressPanelProps {
  */
 declare function ClientSearchProgressPanel({ steps, labels, progressLabels }: ClientSearchProgressPanelProps): react.JSX.Element;
 
-export { type ClientSearchAction, ClientSearchBriefPanel, type ClientSearchBriefPanelProps, type ClientSearchCall, ClientSearchCallButton, type ClientSearchCallButtonProps, ClientSearchCallPrompt, type ClientSearchCallPromptProps, ClientSearchDelivery, type ClientSearchDeliveryProps, type ClientSearchLabels, ClientSearchLive, type ClientSearchLiveProps, ClientSearchNextActions, type ClientSearchNextActionsProps, type ClientSearchPerson, ClientSearchProgressPanel, type ClientSearchProgressPanelProps, ClientSearchQuestion, type ClientSearchQuestionProps, type ClientSearchTitleLevel, clientSearchLabels };
+export { type ClientSearchAction, ClientSearchBriefPanel, type ClientSearchBriefPanelProps, type ClientSearchCall, ClientSearchCallButton, type ClientSearchCallButtonProps, ClientSearchCallPrompt, type ClientSearchCallPromptProps, ClientSearchDelivery, type ClientSearchDeliveryProps, ClientSearchDeliveryReview, type ClientSearchDeliveryReviewProps, type ClientSearchLabels, ClientSearchLive, type ClientSearchLiveProps, ClientSearchNextActions, type ClientSearchNextActionsProps, type ClientSearchPerson, ClientSearchProgressPanel, type ClientSearchProgressPanelProps, ClientSearchQuestion, type ClientSearchQuestionProps, type ClientSearchTitleLevel, clientSearchLabels };

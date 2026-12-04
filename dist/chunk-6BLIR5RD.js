@@ -11,11 +11,19 @@ import {
   JobSearchProgress
 } from "./chunk-TPB2PWPX.js";
 import {
+  CandidateShortlistQueue,
+  CandidateShortlistReview,
+  CandidateShortlistReviewSummary
+} from "./chunk-ML76STBM.js";
+import {
   CandidateShortlist
 } from "./chunk-J6AD2LEO.js";
 import {
   CandidateReviewCard
 } from "./chunk-46LWWQYQ.js";
+import {
+  candidateShortlistProgress
+} from "./chunk-27QXQZKH.js";
 import {
   CandidateClientDecision
 } from "./chunk-SEM4JFXM.js";
@@ -40,7 +48,7 @@ import {
 import { Stack } from "@epicbagel/saas-kit/primitives/stack";
 import { Suggestion, Suggestions } from "@epicbagel/saas-kit/primitives/suggestion";
 import { Text } from "@epicbagel/saas-kit/primitives/text";
-import { useId, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 var clientSearchLabels = Object.freeze({
   now: (step) => /* @__PURE__ */ jsxs(Fragment, { children: [
@@ -64,6 +72,7 @@ var clientSearchLabels = Object.freeze({
   deliveryDescription: "Each card says why we picked them. Tell us Yes or No, and why: the next card gets sharper.",
   deliveryEmpty: Object.freeze({ title: "No candidates shortlisted yet" }),
   evidence: "Why we picked them",
+  decideLater: "Decide later",
   callPromptTitle: "Book a call to keep the search going",
   callPromptDescription: "Your first shortlist is yours to review. To have us go and find more people, talk to us first and we will set the search up with you.",
   replyPlaceholder: "Answer, give feedback, or add detail",
@@ -289,36 +298,15 @@ function ClientSearchDelivery({
         count: people.length,
         empty: text.deliveryEmpty,
         children: people.map((person) => /* @__PURE__ */ jsx(
-          CandidateReviewCard,
+          ClientSearchPersonCard,
           {
-            name: person.name,
-            avatar: person.avatar,
-            cover: person.cover,
-            coverSeed: person.coverSeed,
-            coverSize: "compact",
-            headline: person.headline,
-            headerActions: person.headerActions,
-            facts: person.facts,
-            insight: person.evidence && person.evidence.length > 0 ? {
-              label: text.evidence,
-              // The card sets them in one paragraph, a line each.
-              value: person.evidence.map((line, index) => /* @__PURE__ */ jsx(Text, { as: "span", variant: "inherit", display: "block", children: line }, index))
-            } : void 0,
-            actions: /* @__PURE__ */ jsx(
-              CandidateClientDecision,
-              {
-                candidateName: person.name,
-                decision: person.decision,
-                reason: person.reason,
-                readOnly: readOnly || !onDecide,
-                reasonOptional,
-                suggestions: reasonSuggestions,
-                labels: decisionLabels,
-                onDecide: async (decision, reason) => {
-                  await onDecide?.(person, decision, reason);
-                }
-              }
-            )
+            person,
+            onDecide,
+            reasonOptional,
+            reasonSuggestions,
+            readOnly,
+            labels,
+            decisionLabels
           },
           person.id
         ))
@@ -334,6 +322,167 @@ function ClientSearchDelivery({
       }
     ) : null
   ] });
+}
+function ClientSearchPersonCard({
+  person,
+  onDecide,
+  onDecided,
+  reasonOptional = false,
+  reasonSuggestions,
+  readOnly = false,
+  labels,
+  decisionLabels
+}) {
+  const text = { ...clientSearchLabels, ...labels };
+  return /* @__PURE__ */ jsx(
+    CandidateReviewCard,
+    {
+      name: person.name,
+      avatar: person.avatar,
+      cover: person.cover,
+      coverSeed: person.coverSeed,
+      coverSize: "compact",
+      headline: person.headline,
+      headerActions: person.headerActions,
+      facts: person.facts,
+      insight: person.evidence && person.evidence.length > 0 ? {
+        label: text.evidence,
+        // The card sets them in one paragraph, a line each.
+        value: person.evidence.map((line, index) => /* @__PURE__ */ jsx(Text, { as: "span", variant: "inherit", display: "block", children: line }, index))
+      } : void 0,
+      actions: /* @__PURE__ */ jsx(
+        CandidateClientDecision,
+        {
+          candidateName: person.name,
+          decision: person.decision,
+          reason: person.reason,
+          readOnly: readOnly || !onDecide,
+          reasonOptional,
+          suggestions: reasonSuggestions,
+          labels: decisionLabels,
+          onDecide: async (decision, reason) => {
+            await onDecide?.(person, decision, reason);
+            onDecided?.();
+          }
+        }
+      )
+    }
+  );
+}
+function nextUndecided(people, from, skip) {
+  for (let step = 1; step <= people.length; step += 1) {
+    const index = (from + step) % people.length;
+    const person = people[index];
+    if (person.id !== skip && !person.decision) return index;
+  }
+  return -1;
+}
+function ClientSearchDeliveryReview({
+  title,
+  subtitle,
+  people,
+  onBack,
+  onDecide,
+  reasonOptional = false,
+  reasonSuggestions,
+  readOnly = false,
+  titleLevel = 1,
+  labels,
+  decisionLabels,
+  reviewLabels,
+  summaryLabels,
+  ...props
+}) {
+  const text = { ...clientSearchLabels, ...labels };
+  const [view, setView] = useState(() => {
+    const first = people.findIndex((person) => !person.decision);
+    return first >= 0 ? { chosen: people[first].id, done: false } : { chosen: people[0]?.id ?? null, done: people.length > 0 };
+  });
+  const shown = useRef(people);
+  useLayoutEffect(() => {
+    shown.current = people;
+  });
+  const index = Math.max(0, people.findIndex((person) => person.id === view.chosen));
+  const current = people[index];
+  const done = view.done || !current;
+  const yes = people.filter((person) => person.decision === "yes");
+  const no = people.filter((person) => person.decision === "no");
+  const show = (id) => {
+    if (id) setView({ chosen: id, done: false });
+  };
+  const step = (by) => {
+    if (people.length === 0) return;
+    if (done) return show(people[by === 1 ? 0 : people.length - 1]?.id);
+    show(people[(index + by + people.length) % people.length]?.id);
+  };
+  const decided = (id) => {
+    const latest = shown.current;
+    const from = latest.findIndex((person) => person.id === id);
+    const next = from >= 0 ? nextUndecided(latest, from, id) : -1;
+    setView((now) => {
+      if (now.done || now.chosen !== id) return now;
+      return next >= 0 ? { chosen: latest[next].id, done: false } : { chosen: now.chosen, done: true };
+    });
+  };
+  const decideLater = () => {
+    const next = nextUndecided(people, index);
+    if (next >= 0) show(people[next].id);
+    else step(1);
+  };
+  return /* @__PURE__ */ jsx(Stack, { "data-slot": "client-search-delivery-review", grow: true, minHeight: "zero", height: "full", ...props, children: /* @__PURE__ */ jsx(
+    CandidateShortlistReview,
+    {
+      title,
+      subtitle,
+      titleLevel,
+      progress: candidateShortlistProgress(people.length, yes.length, no.length),
+      onBack,
+      onPrevious: people.length > 1 || done ? () => step(-1) : void 0,
+      onNext: people.length > 1 || done ? () => step(1) : void 0,
+      list: people.length > 0 ? /* @__PURE__ */ jsx(
+        CandidateShortlistQueue,
+        {
+          selectedId: done ? null : current?.id,
+          onSelect: show,
+          items: people.map((person) => ({
+            id: person.id,
+            name: person.name,
+            headline: person.headline,
+            avatar: person.avatar,
+            decision: person.decision ?? null
+          }))
+        }
+      ) : null,
+      detailKey: done ? "summary" : current?.id,
+      detailLabel: done ? void 0 : current?.name,
+      autoFocus: true,
+      footer: !done && current && !current.decision && !readOnly && onDecide && people.length > 1 ? /* @__PURE__ */ jsx(Stack, { direction: "horizontal", justify: "end", children: /* @__PURE__ */ jsx(Button, { variant: "quiet", size: "sm", onClick: decideLater, children: text.decideLater }) }) : null,
+      labels: reviewLabels,
+      children: done ? /* @__PURE__ */ jsx(
+        CandidateShortlistReviewSummary,
+        {
+          yes: yes.map((person) => ({ id: person.id, name: person.name, reason: person.reason ?? void 0 })),
+          no: no.map((person) => ({ id: person.id, name: person.name, reason: person.reason ?? void 0 })),
+          onBack,
+          onReviewAgain: people.length > 0 ? () => show(people[0].id) : void 0,
+          labels: summaryLabels
+        }
+      ) : /* @__PURE__ */ jsx(
+        ClientSearchPersonCard,
+        {
+          person: current,
+          onDecide,
+          onDecided: () => decided(current.id),
+          reasonOptional,
+          reasonSuggestions,
+          readOnly,
+          labels,
+          decisionLabels
+        },
+        current.id
+      )
+    }
+  ) });
 }
 function ClientSearchCallButton({
   call,
@@ -394,6 +543,7 @@ export {
   ClientSearchLive,
   ClientSearchNextActions,
   ClientSearchDelivery,
+  ClientSearchDeliveryReview,
   ClientSearchCallButton,
   ClientSearchCallPrompt,
   ClientSearchBriefPanel,
