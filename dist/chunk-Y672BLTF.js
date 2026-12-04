@@ -1,9 +1,9 @@
 import {
-  CurrentCompanyLabel
-} from "./chunk-XTAH2XJR.js";
-import {
   useCandidateVoiceNote
 } from "./chunk-S6VNT7YQ.js";
+import {
+  CurrentCompanyLabel
+} from "./chunk-XTAH2XJR.js";
 import {
   CandidateProfileLinkButton
 } from "./chunk-MQMPVZLZ.js";

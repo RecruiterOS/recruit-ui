@@ -382,8 +382,18 @@
           "type": "registry:ui"
         },
         {
+          "path": "src/recruit/candidate-shortlist-card.tsx",
+          "target": "components/recruit-ui/recruit/candidate-shortlist-card.tsx",
+          "type": "registry:ui"
+        },
+        {
           "path": "src/recruit/candidate-shortlist-note.tsx",
           "target": "components/recruit-ui/recruit/candidate-shortlist-note.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/recruit/candidate-shortlist-review.tsx",
+          "target": "components/recruit-ui/recruit/candidate-shortlist-review.tsx",
           "type": "registry:ui"
         },
         {

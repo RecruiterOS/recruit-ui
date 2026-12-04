@@ -1,7 +1,4 @@
 import {
-  JobSearchProgress
-} from "./chunk-TPB2PWPX.js";
-import {
   SourcingTrace
 } from "./chunk-JVTDFZNJ.js";
 import {
@@ -10,6 +7,9 @@ import {
 import {
   jobBriefView
 } from "./chunk-5F2DPU3C.js";
+import {
+  JobSearchProgress
+} from "./chunk-TPB2PWPX.js";
 import {
   CandidateShortlist
 } from "./chunk-J6AD2LEO.js";

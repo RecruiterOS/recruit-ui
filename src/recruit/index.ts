@@ -54,6 +54,8 @@ export * from "./candidate-shared-profile-button";
 export * from "./candidate-shared-profile-sections";
 export * from "./candidate-shortlist";
 export * from "./candidate-shortlist-note";
+export * from "./candidate-shortlist-card";
+export * from "./candidate-shortlist-review";
 export * from "./candidate-signal-list";
 export * from "./candidate-signal-menu";
 export * from "./candidate-stage-actions";

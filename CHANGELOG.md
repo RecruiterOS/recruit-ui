@@ -5,6 +5,32 @@ from a GitHub commit, so pin the commit that carries the version you want.
 Until 1.0, a minor release may change the public API; each such change is
 listed under **Breaking**, with what to do instead.
 
+## 0.40.0
+
+Reviewing a shortlist in a view of its own, rather than card under card in a
+thread. No breaking change.
+
+### Added
+
+- `CandidateShortlistCard`: a shortlist as one compact card for a thread.
+  Its title, how many people and how they are graded, a stack of their
+  faces with their first names, how far the review has got, and one button
+  that reads "Review 6 people", then "Continue review (4 left)", then
+  "Open shortlist". A `footer`, such as `CandidateDestinationStatus`, sits
+  under it.
+- `CandidateShortlistReview`: the view the card opens. A header with a way
+  back, the shortlist's name, "k of N decided" with a thin bar, and
+  previous and next; the people's list beside the detail the host draws.
+  Under 768px the list is hidden and previous and next move between people.
+  A new `detailKey` scrolls the detail to its top and keeps a keyboard in
+  it.
+- `CandidateShortlistQueue`: the people as rows for that list, each with
+  their face, headline, grade and Yes or No, the chosen one `aria-current`.
+- `CandidateShortlistReviewSummary`: the end of a review, the Yes and the
+  No with each person's reason, and the way back.
+- `candidateShortlistProgress` and `candidateShortlistReviewLabel`: a
+  shortlist's decided and left, and the card's button words from them.
+
 ## 0.39.0
 
 - Adds a standalone browser module with React, Recruit UI and the component styles bundled together.

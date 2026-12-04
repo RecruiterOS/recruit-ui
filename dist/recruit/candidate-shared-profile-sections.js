@@ -9,9 +9,9 @@ import {
   CandidateSharedProfileSwitcher,
   CandidateSharedProfileVoiceNote,
   candidateSharedProfileLabels
-} from "../chunk-LHQUXWAX.js";
-import "../chunk-XTAH2XJR.js";
+} from "../chunk-Y672BLTF.js";
 import "../chunk-S6VNT7YQ.js";
+import "../chunk-XTAH2XJR.js";
 import "../chunk-MQMPVZLZ.js";
 import "../chunk-LY3LKI5F.js";
 import "../chunk-P5VLMURO.js";
