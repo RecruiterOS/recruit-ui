@@ -1,6 +1,6 @@
 "use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _nullishCoalesce(lhs, rhsFn) { if (lhs != null) { return lhs; } else { return rhsFn(); } } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }
 
-var _chunk2BCGWSHAcjs = require('./chunk-2BCGWSHA.cjs');
+var _chunkPMKYEOAOcjs = require('./chunk-PMKYEOAO.cjs');
 
 
 
@@ -12,7 +12,7 @@ var _chunk2BCGWSHAcjs = require('./chunk-2BCGWSHA.cjs');
 
 
 
-var _chunkBBY2ARORcjs = require('./chunk-BBY2AROR.cjs');
+var _chunkFRHKMMQDcjs = require('./chunk-FRHKMMQD.cjs');
 
 
 var _chunkTAFMPPOTcjs = require('./chunk-TAFMPPOT.cjs');
@@ -24,7 +24,7 @@ var _chunk5DEY2CD6cjs = require('./chunk-5DEY2CD6.cjs');
 var _chunkCP5HCQPWcjs = require('./chunk-CP5HCQPW.cjs');
 
 
-var _chunkALS4TBBNcjs = require('./chunk-ALS4TBBN.cjs');
+var _chunkVRW3ET77cjs = require('./chunk-VRW3ET77.cjs');
 
 // src/recruit/client-search-page.tsx
 var _flexitem = require('@epicbagel/saas-kit/primitives/flex-item');
@@ -97,7 +97,7 @@ function ClientSearchPage({
   progressLabels,
   ...props
 }) {
-  const text = { ..._chunkBBY2ARORcjs.clientSearchLabels, ...labels };
+  const text = { ..._chunkFRHKMMQDcjs.clientSearchLabels, ...labels };
   const [busy, track] = useInFlight();
   const [promptState, setPromptState] = _react.useState.call(void 0, false);
   const promptOpen = _nullishCoalesce(callPromptOpen, () => ( promptState));
@@ -121,7 +121,7 @@ function ClientSearchPage({
     if (draft && bookable && step.state === "current" && step.action == null && present(text.callInstead)) {
       return {
         ...step,
-        action: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _chunkBBY2ARORcjs.ClientSearchCallButton, { call: bookable, variant: "outline", size: "sm", children: text.callInstead })
+        action: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _chunkFRHKMMQDcjs.ClientSearchCallButton, { call: bookable, variant: "outline", size: "sm", children: text.callInstead })
       };
     }
     return step;
@@ -158,7 +158,7 @@ function ClientSearchPage({
         minHeight: "zero",
         ...props,
         children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-          _chunkBBY2ARORcjs.ClientSearchDeliveryReview,
+          _chunkFRHKMMQDcjs.ClientSearchDeliveryReview,
           {
             title: reviewed.title,
             subtitle: title,
@@ -200,14 +200,14 @@ function ClientSearchPage({
             title,
             description,
             children: hasHeaderActions ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _jsxruntime.Fragment, { children: [
-              brief ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _chunkBBY2ARORcjs.ClientSearchBriefPanel, { brief, briefOptions, labels }) : null,
-              showsCall && bookable ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _chunkBBY2ARORcjs.ClientSearchCallButton, { call: bookable, variant: "outline", size: "sm", children: text.call }) : null,
-              steps.length > 0 ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _chunkBBY2ARORcjs.ClientSearchProgressPanel, { steps: progressSteps, labels, progressLabels }) : null
+              brief ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _chunkFRHKMMQDcjs.ClientSearchBriefPanel, { brief, briefOptions, labels }) : null,
+              showsCall && bookable ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _chunkFRHKMMQDcjs.ClientSearchCallButton, { call: bookable, variant: "outline", size: "sm", children: text.call }) : null,
+              steps.length > 0 ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _chunkFRHKMMQDcjs.ClientSearchProgressPanel, { steps: progressSteps, labels, progressLabels }) : null
             ] }) : null
           }
         ) }),
         draft ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-          _chunk2BCGWSHAcjs.ClientSearchConversation,
+          _chunkPMKYEOAOcjs.ClientSearchConversation,
           {
             thread,
             agentName,
@@ -240,7 +240,7 @@ function ClientSearchPage({
               tabIndex: 0,
               children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _pageshell.PageShell, { as: "div", width: "narrow", children: [
                 question ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-                  _chunkBBY2ARORcjs.ClientSearchQuestion,
+                  _chunkFRHKMMQDcjs.ClientSearchQuestion,
                   {
                     question,
                     agentName,
@@ -253,7 +253,7 @@ function ClientSearchPage({
                   }
                 ) : awaitingReply ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { tone: "muted", role: "status", children: text.reading }) : null,
                 searching || liveSteps && liveSteps.length > 0 ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-                  _chunkBBY2ARORcjs.ClientSearchLive,
+                  _chunkFRHKMMQDcjs.ClientSearchLive,
                   {
                     agentName,
                     steps: liveSteps,
@@ -264,7 +264,7 @@ function ClientSearchPage({
                   }
                 ) : null,
                 /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-                  _chunkBBY2ARORcjs.ClientSearchNextActions,
+                  _chunkFRHKMMQDcjs.ClientSearchNextActions,
                   {
                     actions,
                     onAction: ask,
@@ -276,7 +276,7 @@ function ClientSearchPage({
                 [...deliveries].reverse().map(
                   (delivery) => deliveryView === "review" ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _stack.Stack, { gap: "md", "data-slot": "client-search-delivery", children: [
                     /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-                      _chunkALS4TBBNcjs.CandidateShortlistCard,
+                      _chunkVRW3ET77cjs.CandidateShortlistCard,
                       {
                         title: delivery.title,
                         description: present(delivery.description) ? delivery.description : text.deliveryDescription,
@@ -303,7 +303,7 @@ function ClientSearchPage({
                       }
                     ) : null
                   ] }, delivery.id) : /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-                    _chunkBBY2ARORcjs.ClientSearchDelivery,
+                    _chunkFRHKMMQDcjs.ClientSearchDelivery,
                     {
                       title: delivery.title,
                       description: delivery.description,
@@ -338,7 +338,7 @@ function ClientSearchPage({
           )
         ),
         draft || readOnly ? null : /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-          _chunkBBY2ARORcjs.ClientSearchCallPrompt,
+          _chunkFRHKMMQDcjs.ClientSearchCallPrompt,
           {
             open: promptOpen,
             onOpenChange: setPromptOpen,

@@ -1,6 +1,7 @@
 "use client";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@epicbagel/saas-kit/primitives/avatar";
+import { Badge } from "@epicbagel/saas-kit/primitives/badge";
 import { Button } from "@epicbagel/saas-kit/primitives/button";
 import { Card } from "@epicbagel/saas-kit/primitives/card";
 import { EmptyState } from "@epicbagel/saas-kit/primitives/empty-state";
@@ -11,8 +12,8 @@ import { initials } from "@epicbagel/saas-kit/primitives/person-avatar";
 import { Progress } from "@epicbagel/saas-kit/primitives/progress";
 import { Stack } from "@epicbagel/saas-kit/primitives/stack";
 import { Text } from "@epicbagel/saas-kit/primitives/text";
-import { ArrowRight, UsersRound } from "lucide-react";
-import { useId, type HTMLAttributes, type ReactNode, type Ref } from "react";
+import { ArrowRight, Check, UsersRound, X } from "lucide-react";
+import { Fragment, useId, type HTMLAttributes, type ReactNode, type Ref } from "react";
 
 import type { CandidateEmptyCopy } from "./candidate-empty-copy";
 
@@ -54,14 +55,21 @@ function joinNames(names: readonly string[], more: number) {
 
 /** The words on a CandidateShortlistCard and the review that opens from it. */
 export interface CandidateShortlistCardLabels {
-  /** How many people the shortlist holds: "6 people". */
-  people: (count: number) => string;
-  /** One grade's count: "3 A". */
-  grade: (count: number, grade: string) => string;
   /** The first names under the avatars, with how many more there are than it names. */
   names: (firstNames: readonly string[], more: number) => string;
-  /** Where the review stands: "2 of 6 decided: 1 yes, 1 no". */
+  /** Where the review stands: "2 of 6 decided". The Yes and No counts sit beside it. */
   progress: (progress: CandidateShortlistProgress) => string;
+  /** The Yes count's badge, which is also what a screen reader says: "3 yes". */
+  yes: (count: number) => string;
+  /** The No count's badge: "1 no". */
+  no: (count: number) => string;
+  /** The faces' group, by its accessible name, when they can be picked. */
+  faces: string;
+  /** A face's button, by its accessible name: "Review Alex Morgan". */
+  selectPerson: (name: string) => string;
+  /** The "+N" face's button, which opens the review as the main button does. */
+  others: (count: number) => string;
+
   /** The progress bar's accessible name. */
   progressBar: string;
   /** The button while nobody is decided: "Review 6 people". */
@@ -73,14 +81,17 @@ export interface CandidateShortlistCardLabels {
 }
 
 export const candidateShortlistCardLabels: CandidateShortlistCardLabels = {
-  people: peopleCount,
-  grade: (count, grade) => `${count} ${grade}`,
   names: joinNames,
-  progress: ({ total, yes, no, decided }) => {
+  progress: ({ total, decided }) => {
     if (decided === 0) return "None decided yet";
-    const where = decided === total ? `All ${total} decided` : `${decided} of ${total} decided`;
-    return `${where}: ${yes} yes, ${no} no`;
+    return decided === total ? `All ${total} decided` : `${decided} of ${total} decided`;
   },
+  yes: (count) => `${count} yes`,
+  no: (count) => `${count} no`,
+  faces: "People in this shortlist",
+  selectPerson: (name) => `Review ${name}`,
+  others: (count) => `Review all, ${count} more`,
+
   progressBar: "Decided",
   review: (total) => `Review ${peopleCount(total)}`,
   continue: (left) => `Continue review (${left} left)`,
@@ -108,13 +119,6 @@ export interface CandidateShortlistCardPerson {
   photoUrl?: string | null;
 }
 
-/** How many people hold one grade. */
-export interface CandidateShortlistGradeCount {
-  /** The grade as the host shows it, such as "A". */
-  grade: string;
-  count: number;
-}
-
 export interface CandidateShortlistCardProps
   extends Omit<HTMLAttributes<HTMLElement>, "title" | "children"> {
   /** The shortlist's name, the card's heading. It names the section. */
@@ -127,8 +131,6 @@ export interface CandidateShortlistCardProps
   status?: ReactNode;
   /** The shortlist's people, in its order. None shows the blank slate in place of the rest. */
   people: readonly CandidateShortlistCardPerson[];
-  /** How many hold each grade, in the order to show them. A grade nobody holds is left out. */
-  grades?: readonly CandidateShortlistGradeCount[];
   /** How many have a Yes and how many a No. Left out, nobody is decided yet. */
   decisions?: { yes: number; no: number };
   /**
@@ -137,6 +139,13 @@ export interface CandidateShortlistCardProps
    * out, there is no button.
    */
   onReview?: () => void;
+  /**
+   * Opens the review at one person. Given it, each face is a button, named
+   * "Review Alex Morgan" with the full name as its tooltip, and the "+N"
+   * face opens the review as `onReview` does. Left out, the faces are
+   * decoration.
+   */
+  onSelectPerson?: (id: string) => void;
   /** Replaces the button's derived words. */
   reviewLabel?: ReactNode;
   /** The button, for a host that moves focus back to it, such as on returning from the review. */
@@ -155,10 +164,10 @@ export interface CandidateShortlistCardProps
 
 /**
  * A shortlist as one compact card, for a thread or a feed: the title over
- * how many people it holds and how they are graded, a stack of their faces
- * with their first names, how far the review has got, and one button that
- * opens the review the host draws elsewhere (`CandidateShortlistReview`).
- * The people themselves aren't drawn here.
+ * why these people, a stack of their faces with
+ * their first names, how far the review has got with the Yes and No counts
+ * as badges, and one button that opens the review the host draws elsewhere
+ * (`CandidateShortlistReview`). The people themselves aren't drawn here.
  *
  * The root is a `section` named by its title and marked
  * `data-slot="candidate-shortlist-card"`; the card inside it is the kit's
@@ -170,9 +179,9 @@ export function CandidateShortlistCard({
   description,
   status,
   people,
-  grades = [],
   decisions,
   onReview,
+  onSelectPerson,
   reviewLabel,
   reviewRef,
   footer,
@@ -188,7 +197,6 @@ export function CandidateShortlistCard({
   const shown = people.slice(0, Math.max(1, maxAvatars));
   const more = people.length - shown.length;
   const firstNames = shown.map((person) => person.firstName?.trim() || person.name.trim().split(/\s+/)[0] || person.name);
-  const counted = grades.filter((entry) => entry.count > 0);
   const percent = progress.total > 0 ? Math.round((progress.decided / progress.total) * 100) : 0;
   const isEmpty = people.length === 0;
 
@@ -207,16 +215,6 @@ export function CandidateShortlistCard({
             <Stack gap="xs" minWidth="zero">
               {eyebrow ? <Text variant="eyebrow">{eyebrow}</Text> : null}
               <Heading id={titleId} level={2} as={`h${titleLevel}`}>{title}</Heading>
-              {isEmpty ? null : (
-                <Text variant="small" tone="muted" data-slot="candidate-shortlist-card-counts">
-                  {labels.people(people.length)}
-                  {counted.map((entry) => (
-                    <Text key={entry.grade} as="span" variant="inherit">
-                      {` · ${labels.grade(entry.count, entry.grade)}`}
-                    </Text>
-                  ))}
-                </Text>
-              )}
               {description ? <Text variant="muted">{description}</Text> : null}
             </Stack>
             {status != null && status !== false ? <FlexItem shrink={false}>{status}</FlexItem> : null}
@@ -233,24 +231,66 @@ export function CandidateShortlistCard({
           ) : (
             <>
               <Stack direction="horizontal" gap="compact" align="center" wrap>
-                {/* The faces are decoration: the names beside them say who is here. */}
-                <Stack direction="horizontal" gap="none" overlap="sm" aria-hidden="true" data-slot="candidate-shortlist-card-avatars">
+                {/* Decoration, unless they can be picked: the names beside them say who is here. */}
+                <Stack
+                  direction="horizontal"
+                  gap="none"
+                  overlap="sm"
+                  aria-hidden={onSelectPerson ? undefined : "true"}
+                  role={onSelectPerson ? "group" : undefined}
+                  aria-label={onSelectPerson ? labels.faces : undefined}
+                  data-slot="candidate-shortlist-card-avatars"
+                >
                   {/* The kit's bordered avatar, so each face stands clear of the one it overlaps. */}
-                  {shown.map((person) => (
-                    <Avatar key={person.id} size="sm" border surface="muted">
-                      {person.photoUrl ? <AvatarImage src={person.photoUrl} alt="" /> : null}
-                      <AvatarFallback>
-                        <Text as="span" variant="inherit" size="xs" weight="medium">{initials(person.name)}</Text>
-                      </AvatarFallback>
-                    </Avatar>
-                  ))}
-                  {more > 0 ? (
-                    <Avatar size="sm" border surface="muted">
-                      <AvatarFallback>
-                        <Text as="span" variant="inherit" size="xs" weight="medium">+{more}</Text>
-                      </AvatarFallback>
-                    </Avatar>
-                  ) : null}
+                  {shown.map((person) => {
+                    const face = (
+                      <Avatar size="sm" border surface="muted">
+                        {person.photoUrl ? <AvatarImage src={person.photoUrl} alt="" /> : null}
+                        <AvatarFallback>
+                          <Text as="span" variant="inherit" size="xs" weight="medium">{initials(person.name)}</Text>
+                        </AvatarFallback>
+                      </Avatar>
+                    );
+                    // Each face the kit's round, bare button, positioned so each paints over the one before.
+                    return onSelectPerson ? (
+                      <Button
+                        key={person.id}
+                        type="button"
+                        variant="ghost"
+                        size="bare"
+                        shape="circle"
+                        position="relative"
+                        aria-label={labels.selectPerson(person.name)}
+                        title={person.name}
+                        onClick={() => onSelectPerson(person.id)}
+                      >
+                        {face}
+                      </Button>
+                    ) : <Fragment key={person.id}>{face}</Fragment>;
+                  })}
+                  {more > 0 ? (() => {
+                    const face = (
+                      <Avatar size="sm" border surface="muted">
+                        <AvatarFallback>
+                          <Text as="span" variant="inherit" size="xs" weight="medium">+{more}</Text>
+                        </AvatarFallback>
+                      </Avatar>
+                    );
+                    return onSelectPerson && onReview ? (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="bare"
+                        shape="circle"
+                        position="relative"
+                        aria-label={labels.others(more)}
+                        title={labels.others(more)}
+                        onClick={onReview}
+                      >
+                        {face}
+                      </Button>
+                    ) : face;
+                  })() : null}
                 </Stack>
                 <Text variant="small" tone="muted" minWidth="zero">
                   {labels.names(firstNames, more)}
@@ -265,7 +305,22 @@ export function CandidateShortlistCard({
                   aria-valuenow={percent}
                   aria-valuetext={labels.progress(progress)}
                 />
-                <Text variant="small" tone="muted">{labels.progress(progress)}</Text>
+                <Stack direction="horizontal" gap="sm" align="center" justify="between" wrap>
+                  <Text variant="small" tone="muted">{labels.progress(progress)}</Text>
+                  {progress.decided > 0 ? (
+                    // The queue's own Yes and No badges, the count in the words a screen reader says.
+                    <Stack direction="horizontal" gap="xs" align="center" data-slot="candidate-shortlist-card-decisions">
+                      <Badge as="span" variant="secondary" size="micro-compact" gap="xs" weight="semibold" shrink>
+                        <Icon icon={Check} size="xs" />
+                        {labels.yes(progress.yes)}
+                      </Badge>
+                      <Badge as="span" variant="outline" size="micro-compact" gap="xs" weight="semibold" shrink>
+                        <Icon icon={X} size="xs" />
+                        {labels.no(progress.no)}
+                      </Badge>
+                    </Stack>
+                  ) : null}
+                </Stack>
               </Stack>
 
               {onReview ? (

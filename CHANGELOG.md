@@ -5,6 +5,48 @@ from a GitHub commit, so pin the commit that carries the version you want.
 Until 1.0, a minor release may change the public API; each such change is
 listed under **Breaking**, with what to do instead.
 
+## 0.42.0
+
+The shortlist card and its review, from what a long real shortlist showed.
+
+### Breaking
+
+- `CandidateShortlistCard` draws no line of counts under its title any
+  more: `grades`, `CandidateShortlistGradeCount`, `labels.people` and
+  `labels.grade` are gone. Stop passing them.
+- `CandidateShortlistCard`'s `labels.progress` is the decided count alone
+  by default, "2 of 6 decided": the Yes and No counts are badges of their
+  own beside it, worded by `labels.yes` and `labels.no` ("1 yes", "1 no").
+
+### Added
+
+- `CandidateShortlistCard`'s `onSelectPerson` makes each face a button
+  that opens the review at that person ("Review Alex Morgan", the full name
+  as its tooltip); the "+N" face then opens the review as `onReview` does.
+  Without it the faces stay decoration.
+- `CandidateReviewActionRow`'s `trailing` puts one more control at the far
+  end of the same row, such as "Decide later" beside Yes and No.
+- `CandidateShortlistReview`'s `swipe`, on by default: on a phone, a
+  sideways swipe across the detail moves to the next person (left) or the
+  previous one (right), through `onNext` and `onPrevious`. It only
+  navigates, and never takes a touch that starts on a control, a pinch, a
+  vertical scroll, selected text, or one while a dialog is open. While it
+  is on, sideways moves across the detail are the page's (`touch-pan-y`),
+  so a browser's back gesture doesn't take a swipe; vertical scrolling
+  stays the browser's.
+
+### Changed
+
+- `CandidateShortlistReview`'s progress is an item of the header row,
+  where it gives way, the bar first, as the row narrows. It sat in a group
+  that some browsers sized without its bar, which then ran over the
+  previous and next buttons.
+- The review's detail is on the kit's muted surface, so the card on it
+  stands out. The header draws no rule of its own: the list and the
+  detail start with theirs.
+- A new person in the review comes in with the kit's soft rise, or none
+  where reduced motion is asked for.
+
 ## 0.41.0
 
 A client's search page can review each delivery in a view of its own, as

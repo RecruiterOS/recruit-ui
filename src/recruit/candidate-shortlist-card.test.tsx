@@ -37,8 +37,10 @@ describe("the review button's words", () => {
 
   it("word where the review stands", () => {
     expect(candidateShortlistCardLabels.progress(candidateShortlistProgress(6))).toBe("None decided yet");
-    expect(candidateShortlistCardLabels.progress(candidateShortlistProgress(6, 1, 1))).toBe("2 of 6 decided: 1 yes, 1 no");
-    expect(candidateShortlistCardLabels.progress(candidateShortlistProgress(6, 4, 2))).toBe("All 6 decided: 4 yes, 2 no");
+    expect(candidateShortlistCardLabels.progress(candidateShortlistProgress(6, 1, 1))).toBe("2 of 6 decided");
+    expect(candidateShortlistCardLabels.progress(candidateShortlistProgress(6, 4, 2))).toBe("All 6 decided");
+    expect(candidateShortlistCardLabels.yes(0)).toBe("0 yes");
+    expect(candidateShortlistCardLabels.no(1)).toBe("1 no");
     expect(candidateShortlistCardLabels.names(["Alex", "Sam", "Taylor"], 0)).toBe("Alex, Sam and Taylor");
     expect(candidateShortlistCardLabels.names(["Alex"], 0)).toBe("Alex");
     expect(candidateShortlistCardLabels.names(["Alex", "Sam"], 4)).toBe("Alex, Sam and 4 more");
@@ -46,14 +48,13 @@ describe("the review button's words", () => {
 });
 
 describe("CandidateShortlistCard", () => {
-  it("names the section by its title and shows counts, faces, names, progress and the button in order", async () => {
+  it("names the section by its title and shows the description, faces, names, progress and the button in order", async () => {
     const onReview = vi.fn();
     const { container } = render(
       <CandidateShortlistCard
         title="Example shortlist"
         description="Three fictional people."
         people={PEOPLE}
-        grades={[{ grade: "A", count: 2 }, { grade: "B", count: 1 }, { grade: "C", count: 0 }]}
         decisions={{ yes: 1, no: 0 }}
         onReview={onReview}
         footer={<p>Fictional destination</p>}
@@ -66,10 +67,10 @@ describe("CandidateShortlistCard", () => {
     // The kit's Card keeps its own slot inside the section.
     expect(section.querySelector("[data-slot='card']")).not.toBeNull();
 
-    const counts = section.querySelector("[data-slot='candidate-shortlist-card-counts']")!;
-    expect(counts.textContent).toBe("3 people · 2 A · 1 B");
-    // A grade nobody holds is left out.
-    expect(counts.textContent).not.toContain("C");
+    // No line of counts under the title: the description follows it.
+    expect(section.querySelector("[data-slot='candidate-shortlist-card-counts']")).toBeNull();
+    const description = screen.getByText("Three fictional people.");
+    expect(follows(description, heading)).toBe(true);
 
     // The faces are decoration (the kit's bordered avatars, initials without a
     // photo); the names line says who is here, first names only.
@@ -80,7 +81,11 @@ describe("CandidateShortlistCard", () => {
 
     const bar = screen.getByRole("progressbar", { name: "Decided" });
     expect(bar).toHaveAttribute("aria-valuenow", "33");
-    expect(bar).toHaveAttribute("aria-valuetext", "1 of 3 decided: 1 yes, 0 no");
+    expect(bar).toHaveAttribute("aria-valuetext", "1 of 3 decided");
+    // Beside the words, the Yes and No counts as the kit's badges, in words a screen reader says.
+    const decisions = section.querySelector("[data-slot='candidate-shortlist-card-decisions']")!;
+    expect(screen.getByText("1 of 3 decided").parentElement).toContainElement(decisions as HTMLElement);
+    expect([...decisions.children].map((badge) => badge.textContent)).toEqual(["1 yes", "0 no"]);
 
     const button = screen.getByRole("button", { name: "Continue review (2 left)" });
     expect(follows(names, heading)).toBe(true);
@@ -134,13 +139,56 @@ describe("CandidateShortlistCard", () => {
         titleLevel={3}
         onReview={() => undefined}
         reviewRef={ref}
-        labels={{ open: "See the fictional shortlist", people: (count) => `${count} fictional people` }}
+        labels={{ open: "See the fictional shortlist", yes: (count) => `${count} fictional yes` }}
       />,
     );
 
     expect(screen.getByRole("heading", { level: 3, name: "Example shortlist" })).toBeInTheDocument();
-    expect(screen.getByText("3 fictional people")).toBeInTheDocument();
-    expect(screen.getByText("All 3 decided: 2 yes, 1 no")).toBeInTheDocument();
+    expect(screen.getByText("2 fictional yes")).toBeInTheDocument();
+    expect(screen.getByText("All 3 decided")).toBeInTheDocument();
     expect(ref.current).toBe(screen.getByRole("button", { name: "See the fictional shortlist" }));
+  });
+
+  it("makes each face a button that opens the review at that person, and +N one that opens it as the main button does", async () => {
+    const onSelectPerson = vi.fn();
+    const onReview = vi.fn();
+    const many = Array.from({ length: 4 }, (_, index) => ({ id: `p${index}`, name: `Person${index} Example` }));
+    render(<CandidateShortlistCard title="Example shortlist" people={many} maxAvatars={3} onReview={onReview} onSelectPerson={onSelectPerson} />);
+
+    const group = screen.getByRole("group", { name: "People in this shortlist" });
+    expect(group).not.toHaveAttribute("aria-hidden");
+    const faces = within(group).getAllByRole("button");
+    expect(faces.map((face) => face.getAttribute("aria-label"))).toEqual([
+      "Review Person0 Example",
+      "Review Person1 Example",
+      "Review Person2 Example",
+      "Review all, 1 more",
+    ]);
+    // The full name is the tooltip.
+    expect(faces[1]).toHaveAttribute("title", "Person1 Example");
+
+    await userEvent.click(faces[1]!);
+    expect(onSelectPerson).toHaveBeenCalledOnce();
+    expect(onSelectPerson).toHaveBeenCalledWith("p1");
+    await userEvent.click(faces[3]!);
+    expect(onReview).toHaveBeenCalledOnce();
+
+    // A keyboard reaches each face in turn.
+    faces[0]!.focus();
+    await userEvent.tab();
+    expect(faces[1]).toHaveFocus();
+  });
+
+  it("keeps the faces decoration without onSelectPerson", () => {
+    const { container } = render(<CandidateShortlistCard title="Example shortlist" people={PEOPLE} onReview={() => undefined} />);
+    expect(container.querySelector("[data-slot='candidate-shortlist-card-avatars']")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.queryByRole("group")).toBeNull();
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+  });
+
+  it("shows no Yes or No badges while nobody is decided", () => {
+    const { container } = render(<CandidateShortlistCard title="Example shortlist" people={PEOPLE} />);
+    expect(screen.getByText("None decided yet")).toBeInTheDocument();
+    expect(container.querySelector("[data-slot='candidate-shortlist-card-decisions']")).toBeNull();
   });
 });

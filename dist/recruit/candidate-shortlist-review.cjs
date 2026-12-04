@@ -7,7 +7,8 @@
 
 
 
-var _chunkWLYQSMNVcjs = require('../chunk-WLYQSMNV.cjs');
+
+var _chunkHZ7FIQKYcjs = require('../chunk-HZ7FIQKY.cjs');
 
 
 
@@ -15,4 +16,5 @@ var _chunkWLYQSMNVcjs = require('../chunk-WLYQSMNV.cjs');
 
 
 
-exports.CandidateShortlistQueue = _chunkWLYQSMNVcjs.CandidateShortlistQueue; exports.CandidateShortlistReview = _chunkWLYQSMNVcjs.CandidateShortlistReview; exports.CandidateShortlistReviewSummary = _chunkWLYQSMNVcjs.CandidateShortlistReviewSummary; exports.candidateShortlistQueueLabels = _chunkWLYQSMNVcjs.candidateShortlistQueueLabels; exports.candidateShortlistReviewLabels = _chunkWLYQSMNVcjs.candidateShortlistReviewLabels; exports.candidateShortlistReviewSummaryLabels = _chunkWLYQSMNVcjs.candidateShortlistReviewSummaryLabels;
+
+exports.CandidateShortlistQueue = _chunkHZ7FIQKYcjs.CandidateShortlistQueue; exports.CandidateShortlistReview = _chunkHZ7FIQKYcjs.CandidateShortlistReview; exports.CandidateShortlistReviewSummary = _chunkHZ7FIQKYcjs.CandidateShortlistReviewSummary; exports.SHORTLIST_SWIPE_DISTANCE = _chunkHZ7FIQKYcjs.SHORTLIST_SWIPE_DISTANCE; exports.candidateShortlistQueueLabels = _chunkHZ7FIQKYcjs.candidateShortlistQueueLabels; exports.candidateShortlistReviewLabels = _chunkHZ7FIQKYcjs.candidateShortlistReviewLabels; exports.candidateShortlistReviewSummaryLabels = _chunkHZ7FIQKYcjs.candidateShortlistReviewSummaryLabels;

@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@epicbagel/saas-kit/lib/utils";
 import { Badge } from "@epicbagel/saas-kit/primitives/badge";
 import { Button } from "@epicbagel/saas-kit/primitives/button";
 import { Card } from "@epicbagel/saas-kit/primitives/card";
@@ -11,7 +12,6 @@ import { Inset } from "@epicbagel/saas-kit/primitives/inset";
 import { InteractiveCard } from "@epicbagel/saas-kit/primitives/interactive-card";
 import { List, ListItem } from "@epicbagel/saas-kit/primitives/list";
 import { Progress } from "@epicbagel/saas-kit/primitives/progress";
-import { Separator } from "@epicbagel/saas-kit/primitives/separator";
 import { Stack } from "@epicbagel/saas-kit/primitives/stack";
 import { Text } from "@epicbagel/saas-kit/primitives/text";
 import { useIsMobile } from "@epicbagel/saas-kit/hooks/use-mobile";
@@ -23,12 +23,78 @@ import {
   type HTMLAttributes,
   type Key,
   type ReactNode,
+  type RefObject,
+  type TouchEvent,
 } from "react";
 
 import type { CandidateShortlistProgress } from "./candidate-shortlist-card";
 
 // A layout effect in the browser; nothing on a server, where there is nothing to scroll or focus.
 const useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+/** How far a finger must travel sideways, in CSS pixels, for a swipe to count. */
+export const SHORTLIST_SWIPE_DISTANCE = 60;
+/** A swipe moves at least this many times further sideways than up or down. */
+const SWIPE_HORIZONTAL_RATIO = 2;
+/** A slower drag is reading, not swiping. */
+const SWIPE_MAX_MS = 800;
+/** A touch that starts on one of these is the control's, never a swipe. */
+const SWIPE_IGNORED =
+  'a, button, input, textarea, select, label, summary, [role="button"], [role="link"], [role="checkbox"], [role="switch"], [role="slider"], [contenteditable=""], [contenteditable="true"], [data-no-swipe]';
+/** Anything modal on top: the swipe is never theirs. */
+const OPEN_DIALOG = '[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"], [aria-modal="true"]';
+
+interface SwipeStart {
+  x: number;
+  y: number;
+  at: number;
+}
+
+/**
+ * Touch handlers that turn a clear sideways swipe on `area` into next
+ * (swiping left) or previous (swiping right). Only a single finger counts, it
+ * must travel `SHORTLIST_SWIPE_DISTANCE` and mostly sideways within a short
+ * time, and nothing happens while the page is zoomed, text is selected, a
+ * dialog is open, or when the touch starts on a control or outside the area
+ * (a portalled dialog's touches reach React's handlers too). Vertical
+ * scrolling is the browser's, untouched.
+ */
+function useSwipeNavigation(
+  area: RefObject<HTMLElement | null>,
+  { enabled, onNext, onPrevious }: { enabled: boolean; onNext?: () => void; onPrevious?: () => void },
+) {
+  const start = useRef<SwipeStart | null>(null);
+  if (!enabled) return {};
+  return {
+    onTouchStart(event: TouchEvent<HTMLElement>) {
+      const target = event.target as Element | null;
+      const touch = event.touches[0];
+      start.current = null;
+      if (event.touches.length !== 1 || !touch || !target) return;
+      if (!area.current?.contains(target) || target.closest(SWIPE_IGNORED)) return;
+      if (document.querySelector(OPEN_DIALOG)) return;
+      if ((window.visualViewport?.scale ?? 1) > 1) return;
+      start.current = { x: touch.clientX, y: touch.clientY, at: Date.now() };
+    },
+    onTouchEnd(event: TouchEvent<HTMLElement>) {
+      const from = start.current;
+      start.current = null;
+      const touch = event.changedTouches[0];
+      if (!from || !touch || event.touches.length > 0) return;
+      const dx = touch.clientX - from.x;
+      const dy = touch.clientY - from.y;
+      if (Math.abs(dx) < SHORTLIST_SWIPE_DISTANCE || Math.abs(dx) < SWIPE_HORIZONTAL_RATIO * Math.abs(dy)) return;
+      if (Date.now() - from.at > SWIPE_MAX_MS) return;
+      if (window.getSelection()?.toString()) return;
+      if (document.querySelector(OPEN_DIALOG)) return;
+      if (dx < 0) onNext?.();
+      else onPrevious?.();
+    },
+    onTouchCancel() {
+      start.current = null;
+    },
+  };
+}
 
 /** The words on a CandidateShortlistReview's header. */
 export interface CandidateShortlistReviewLabels {
@@ -95,6 +161,14 @@ export interface CandidateShortlistReviewProps
    * hidden), so a keyboard and a screen reader start in the review.
    */
   autoFocus?: boolean;
+  /**
+   * On a phone (under 768px), a sideways swipe across the detail moves
+   * between people: left to `onNext`, right to `onPrevious`. It only ever
+   * navigates. A touch that starts on a control, a pinch, a vertical
+   * scroll, selected text or an open dialog is never a swipe. On by default;
+   * the header's buttons stay the way to move without one.
+   */
+  swipe?: boolean;
   /** Overrides any of the header's words. */
   labels?: Partial<CandidateShortlistReviewLabels>;
 }
@@ -129,12 +203,15 @@ export function CandidateShortlistReview({
   detailKey,
   detailLabel,
   autoFocus = false,
+  swipe = true,
   labels: labelOverrides,
   ...props
 }: CandidateShortlistReviewProps) {
   const labels = { ...candidateShortlistReviewLabels, ...labelOverrides };
   const isMobile = useIsMobile();
   const detailRef = useRef<HTMLDivElement>(null);
+  const swiping = swipe && isMobile;
+  const swipeHandlers = useSwipeNavigation(detailRef, { enabled: swiping, onNext, onPrevious });
   const shownKey = useRef(detailKey);
   const percent = progress.total > 0 ? Math.round((progress.decided / progress.total) * 100) : 0;
   const progressText = labels.progress(progress);
@@ -163,12 +240,12 @@ export function CandidateShortlistReview({
       overflow="hidden"
       {...props}
     >
+      {/* No rule of its own: the panels under it start with theirs. */}
       <Stack
         data-slot="candidate-shortlist-review-header"
         direction="horizontal"
         gap="compact"
         align="center"
-        border="bottom"
         paddingX="md"
         paddingY="sm"
       >
@@ -192,18 +269,22 @@ export function CandidateShortlistReview({
           ) : null}
         </FlexItem>
         {isMobile ? null : (
-          <Stack direction="horizontal" gap="sm" align="center" shrink={false} data-slot="candidate-shortlist-review-progress">
-            <Text as="span" variant="small" tone="muted" whitespace="nowrap">{progressText}</Text>
-            <FlexItem basis="sm" shrink={false}>
-              <Progress
-                value={percent}
-                className="h-1"
-                aria-label={labels.progressBar}
-                aria-valuenow={percent}
-                aria-valuetext={progressText}
-              />
-            </FlexItem>
-          </Stack>
+          // Sized by the header row itself, so it never spills over the
+          // buttons; squeezed, the bar gives way first, then the words.
+          <FlexItem data-slot="candidate-shortlist-review-progress" basis="md" minWidth="zero" overflow="hidden">
+            <Stack direction="horizontal" gap="sm" align="center">
+              <Text as="span" variant="small" tone="muted" whitespace="nowrap" truncate>{progressText}</Text>
+              <FlexItem grow minWidth="zero">
+                <Progress
+                  value={percent}
+                  className="h-1"
+                  aria-label={labels.progressBar}
+                  aria-valuenow={percent}
+                  aria-valuetext={progressText}
+                />
+              </FlexItem>
+            </Stack>
+          </FlexItem>
         )}
         <Stack direction="horizontal" gap="xs" shrink={false}>
           <Button type="button" variant="outline" size="icon" aria-label={labels.previous} title={labels.previous} disabled={!onPrevious} onClick={onPrevious}>
@@ -217,33 +298,40 @@ export function CandidateShortlistReview({
 
       <Stack direction="horizontal" gap="none" grow minHeight="zero">
         {list != null && list !== false && !isMobile ? (
-          <>
-            <FlexItem data-slot="candidate-shortlist-review-list" basis="lg" shrink={false} overflow="y-auto">
+          // Its basis, whatever its rows hold: they truncate inside it.
+          <FlexItem data-slot="candidate-shortlist-review-list" basis="lg" shrink={false} minWidth="zero">
+            <Stack height="full" overflow="y-auto" border="top">
               {list}
-            </FlexItem>
-            <Separator orientation="vertical" />
-          </>
+            </Stack>
+          </FlexItem>
         ) : null}
-        <FlexItem
+        {/* The kit's muted surface, so the person's card stands out from it. */}
+        <Stack
           ref={detailRef}
           data-slot="candidate-shortlist-review-detail"
           role="region"
           aria-label={detailLabel}
           tabIndex={-1}
-          // A focus target for the person's card, not a control: no ring when it takes focus.
-          className="outline-none"
+          // A focus target for the person's card, not a control: no ring when it
+          // takes focus. While it swipes, sideways moves are the page's, so a
+          // browser's back gesture doesn't take a swipe; up and down still scroll.
+          className={cn("outline-none", swiping && "touch-pan-y")}
+          surface="muted"
+          gap="none"
           grow
           minWidth="zero"
           overflow="y-auto"
+          {...swipeHandlers}
         >
           <Inset space="md">
-            <Grid columns={1} gap="md" maxWidth="xl" centered>
+            {/* A new person comes in with the kit's soft rise, or with none for reduced motion. */}
+            <Grid key={detailKey} columns={1} gap="md" maxWidth="xl" centered className="motion-safe:animate-soft-rise">
               {alert}
               {children}
               {footer}
             </Grid>
           </Inset>
-        </FlexItem>
+        </Stack>
       </Stack>
     </Stack>
   );
