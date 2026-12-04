@@ -51,6 +51,8 @@ const clientEntryBases = [
   "recruit/candidate-shared-profile-button",
   "recruit/candidate-shared-profile-sections",
   "recruit/candidate-shortlist",
+  "recruit/candidate-shortlist-card",
+  "recruit/candidate-shortlist-review",
   "recruit/candidate-signal-list",
   "recruit/candidate-signal-menu",
   "recruit/candidate-stage-actions",
