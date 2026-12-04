@@ -8,6 +8,7 @@ function CandidateReviewActionRow({
   isolateClicks = false,
   layout = "inline",
   gap = "sm",
+  trailing,
   ...props
 }) {
   const onClick = isolateClicks ? (event) => event.stopPropagation() : void 0;
@@ -30,7 +31,7 @@ function CandidateReviewActionRow({
           onClick,
           children
         }
-      ) : /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
+      ) : /* @__PURE__ */ _jsxruntime.jsxs.call(void 0,
         _stack.Stack,
         {
           "data-slot": "candidate-review-action-row-controls",
@@ -41,7 +42,10 @@ function CandidateReviewActionRow({
           border: "top",
           paddingTop: "md",
           onClick,
-          children
+          children: [
+            children,
+            trailing != null && trailing !== false ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _stack.Stack, { "data-slot": "candidate-review-action-row-trailing", direction: "horizontal", marginStart: "auto", children: trailing }) : null
+          ]
         }
       )
     }

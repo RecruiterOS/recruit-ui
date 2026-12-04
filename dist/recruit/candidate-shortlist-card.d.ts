@@ -20,14 +20,20 @@ interface CandidateShortlistProgress {
 declare function candidateShortlistProgress(total: number, yes?: number, no?: number): CandidateShortlistProgress;
 /** The words on a CandidateShortlistCard and the review that opens from it. */
 interface CandidateShortlistCardLabels {
-    /** How many people the shortlist holds: "6 people". */
-    people: (count: number) => string;
-    /** One grade's count: "3 A". */
-    grade: (count: number, grade: string) => string;
     /** The first names under the avatars, with how many more there are than it names. */
     names: (firstNames: readonly string[], more: number) => string;
-    /** Where the review stands: "2 of 6 decided: 1 yes, 1 no". */
+    /** Where the review stands: "2 of 6 decided". The Yes and No counts sit beside it. */
     progress: (progress: CandidateShortlistProgress) => string;
+    /** The Yes count's badge, which is also what a screen reader says: "3 yes". */
+    yes: (count: number) => string;
+    /** The No count's badge: "1 no". */
+    no: (count: number) => string;
+    /** The faces' group, by its accessible name, when they can be picked. */
+    faces: string;
+    /** A face's button, by its accessible name: "Review Alex Morgan". */
+    selectPerson: (name: string) => string;
+    /** The "+N" face's button, which opens the review as the main button does. */
+    others: (count: number) => string;
     /** The progress bar's accessible name. */
     progressBar: string;
     /** The button while nobody is decided: "Review 6 people". */
@@ -51,12 +57,6 @@ interface CandidateShortlistCardPerson {
     /** Their photo, already resolved by the host; initials show without one. */
     photoUrl?: string | null;
 }
-/** How many people hold one grade. */
-interface CandidateShortlistGradeCount {
-    /** The grade as the host shows it, such as "A". */
-    grade: string;
-    count: number;
-}
 interface CandidateShortlistCardProps extends Omit<HTMLAttributes<HTMLElement>, "title" | "children"> {
     /** The shortlist's name, the card's heading. It names the section. */
     title: ReactNode;
@@ -68,8 +68,6 @@ interface CandidateShortlistCardProps extends Omit<HTMLAttributes<HTMLElement>, 
     status?: ReactNode;
     /** The shortlist's people, in its order. None shows the blank slate in place of the rest. */
     people: readonly CandidateShortlistCardPerson[];
-    /** How many hold each grade, in the order to show them. A grade nobody holds is left out. */
-    grades?: readonly CandidateShortlistGradeCount[];
     /** How many have a Yes and how many a No. Left out, nobody is decided yet. */
     decisions?: {
         yes: number;
@@ -81,6 +79,13 @@ interface CandidateShortlistCardProps extends Omit<HTMLAttributes<HTMLElement>, 
      * out, there is no button.
      */
     onReview?: () => void;
+    /**
+     * Opens the review at one person. Given it, each face is a button, named
+     * "Review Alex Morgan" with the full name as its tooltip, and the "+N"
+     * face opens the review as `onReview` does. Left out, the faces are
+     * decoration.
+     */
+    onSelectPerson?: (id: string) => void;
     /** Replaces the button's derived words. */
     reviewLabel?: ReactNode;
     /** The button, for a host that moves focus back to it, such as on returning from the review. */
@@ -98,15 +103,15 @@ interface CandidateShortlistCardProps extends Omit<HTMLAttributes<HTMLElement>, 
 }
 /**
  * A shortlist as one compact card, for a thread or a feed: the title over
- * how many people it holds and how they are graded, a stack of their faces
- * with their first names, how far the review has got, and one button that
- * opens the review the host draws elsewhere (`CandidateShortlistReview`).
- * The people themselves aren't drawn here.
+ * why these people, a stack of their faces with
+ * their first names, how far the review has got with the Yes and No counts
+ * as badges, and one button that opens the review the host draws elsewhere
+ * (`CandidateShortlistReview`). The people themselves aren't drawn here.
  *
  * The root is a `section` named by its title and marked
  * `data-slot="candidate-shortlist-card"`; the card inside it is the kit's
  * Card, which keeps its own `data-slot`. The footer sits under the card.
  */
-declare function CandidateShortlistCard({ title, eyebrow, description, status, people, grades, decisions, onReview, reviewLabel, reviewRef, footer, empty, maxAvatars, titleLevel, labels: labelOverrides, ...props }: CandidateShortlistCardProps): react.JSX.Element;
+declare function CandidateShortlistCard({ title, eyebrow, description, status, people, decisions, onReview, onSelectPerson, reviewLabel, reviewRef, footer, empty, maxAvatars, titleLevel, labels: labelOverrides, ...props }: CandidateShortlistCardProps): react.JSX.Element;
 
-export { CandidateShortlistCard, type CandidateShortlistCardLabels, type CandidateShortlistCardPerson, type CandidateShortlistCardProps, type CandidateShortlistGradeCount, type CandidateShortlistProgress, candidateShortlistCardLabels, candidateShortlistProgress, candidateShortlistReviewLabel };
+export { CandidateShortlistCard, type CandidateShortlistCardLabels, type CandidateShortlistCardPerson, type CandidateShortlistCardProps, type CandidateShortlistProgress, candidateShortlistCardLabels, candidateShortlistProgress, candidateShortlistReviewLabel };

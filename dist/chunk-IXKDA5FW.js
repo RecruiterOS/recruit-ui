@@ -1,6 +1,6 @@
 import {
   ClientSearchConversation
-} from "./chunk-COHQ5WFI.js";
+} from "./chunk-FEXMHS3W.js";
 import {
   ClientSearchBriefPanel,
   ClientSearchCallButton,
@@ -12,7 +12,7 @@ import {
   ClientSearchProgressPanel,
   ClientSearchQuestion,
   clientSearchLabels
-} from "./chunk-6BLIR5RD.js";
+} from "./chunk-ZOTCLVNA.js";
 import {
   SourcingTrace
 } from "./chunk-JVTDFZNJ.js";
@@ -24,7 +24,7 @@ import {
 } from "./chunk-5F2DPU3C.js";
 import {
   CandidateShortlistCard
-} from "./chunk-27QXQZKH.js";
+} from "./chunk-7IDGU2NG.js";
 
 // src/recruit/client-search-page.tsx
 import { FlexItem } from "@epicbagel/saas-kit/primitives/flex-item";

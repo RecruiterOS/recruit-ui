@@ -20,6 +20,12 @@ interface CandidateReviewActionRowProps extends Omit<HTMLAttributes<HTMLElement>
     layout?: "inline" | "split";
     /** Space between inline controls. `xs` packs a row of quiet buttons. */
     gap?: "xs" | "sm";
+    /**
+     * One more control at the end of an inline row, pushed to its far side,
+     * such as a quiet "Decide later" beside Yes and No. It wraps with the rest
+     * when the row runs out of room. Not drawn in the `split` layout.
+     */
+    trailing?: ReactNode;
 }
 /**
  * The action row at the foot of a review card: a keyline, then the controls
@@ -33,6 +39,6 @@ interface CandidateReviewActionRowProps extends Omit<HTMLAttributes<HTMLElement>
  * `data-slot="candidate-review-action-row"`, and the inline controls
  * `data-slot="candidate-review-action-row-controls"`.
  */
-declare function CandidateReviewActionRow({ children, isolateClicks, layout, gap, ...props }: CandidateReviewActionRowProps): react.JSX.Element;
+declare function CandidateReviewActionRow({ children, isolateClicks, layout, gap, trailing, ...props }: CandidateReviewActionRowProps): react.JSX.Element;
 
 export { CandidateReviewActionRow, type CandidateReviewActionRowProps };

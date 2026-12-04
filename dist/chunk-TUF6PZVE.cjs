@@ -20,7 +20,7 @@ var _chunkL2JVZDKScjs = require('./chunk-L2JVZDKS.cjs');
 var _chunkYBUOBNBZcjs = require('./chunk-YBUOBNBZ.cjs');
 
 
-var _chunkBXMVVGJNcjs = require('./chunk-BXMVVGJN.cjs');
+var _chunkYIGWZJFEcjs = require('./chunk-YIGWZJFE.cjs');
 
 
 var _chunkLIC3YNUNcjs = require('./chunk-LIC3YNUN.cjs');
@@ -401,7 +401,7 @@ function CandidateSharedProfileAnswer({
           }
         ),
         /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-          _chunkBXMVVGJNcjs.CandidateClientDecision,
+          _chunkYIGWZJFEcjs.CandidateClientDecision,
           {
             padding: "none",
             candidateName,

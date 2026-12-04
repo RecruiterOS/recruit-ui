@@ -1,4 +1,5 @@
 // src/recruit/candidate-shortlist-review.tsx
+import { cn } from "@epicbagel/saas-kit/lib/utils";
 import { Badge } from "@epicbagel/saas-kit/primitives/badge";
 import { Button } from "@epicbagel/saas-kit/primitives/button";
 import { Card } from "@epicbagel/saas-kit/primitives/card";
@@ -10,7 +11,6 @@ import { Inset } from "@epicbagel/saas-kit/primitives/inset";
 import { InteractiveCard } from "@epicbagel/saas-kit/primitives/interactive-card";
 import { List, ListItem } from "@epicbagel/saas-kit/primitives/list";
 import { Progress } from "@epicbagel/saas-kit/primitives/progress";
-import { Separator } from "@epicbagel/saas-kit/primitives/separator";
 import { Stack } from "@epicbagel/saas-kit/primitives/stack";
 import { Text } from "@epicbagel/saas-kit/primitives/text";
 import { useIsMobile } from "@epicbagel/saas-kit/hooks/use-mobile";
@@ -20,8 +20,46 @@ import {
   useLayoutEffect,
   useRef
 } from "react";
-import { Fragment, jsx, jsxs } from "react/jsx-runtime";
+import { jsx, jsxs } from "react/jsx-runtime";
 var useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+var SHORTLIST_SWIPE_DISTANCE = 60;
+var SWIPE_HORIZONTAL_RATIO = 2;
+var SWIPE_MAX_MS = 800;
+var SWIPE_IGNORED = 'a, button, input, textarea, select, label, summary, [role="button"], [role="link"], [role="checkbox"], [role="switch"], [role="slider"], [contenteditable=""], [contenteditable="true"], [data-no-swipe]';
+var OPEN_DIALOG = '[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"], [aria-modal="true"]';
+function useSwipeNavigation(area, { enabled, onNext, onPrevious }) {
+  const start = useRef(null);
+  if (!enabled) return {};
+  return {
+    onTouchStart(event) {
+      const target = event.target;
+      const touch = event.touches[0];
+      start.current = null;
+      if (event.touches.length !== 1 || !touch || !target) return;
+      if (!area.current?.contains(target) || target.closest(SWIPE_IGNORED)) return;
+      if (document.querySelector(OPEN_DIALOG)) return;
+      if ((window.visualViewport?.scale ?? 1) > 1) return;
+      start.current = { x: touch.clientX, y: touch.clientY, at: Date.now() };
+    },
+    onTouchEnd(event) {
+      const from = start.current;
+      start.current = null;
+      const touch = event.changedTouches[0];
+      if (!from || !touch || event.touches.length > 0) return;
+      const dx = touch.clientX - from.x;
+      const dy = touch.clientY - from.y;
+      if (Math.abs(dx) < SHORTLIST_SWIPE_DISTANCE || Math.abs(dx) < SWIPE_HORIZONTAL_RATIO * Math.abs(dy)) return;
+      if (Date.now() - from.at > SWIPE_MAX_MS) return;
+      if (window.getSelection()?.toString()) return;
+      if (document.querySelector(OPEN_DIALOG)) return;
+      if (dx < 0) onNext?.();
+      else onPrevious?.();
+    },
+    onTouchCancel() {
+      start.current = null;
+    }
+  };
+}
 var candidateShortlistReviewLabels = {
   back: "Back",
   previous: "Previous person",
@@ -44,12 +82,15 @@ function CandidateShortlistReview({
   detailKey,
   detailLabel,
   autoFocus = false,
+  swipe = true,
   labels: labelOverrides,
   ...props
 }) {
   const labels = { ...candidateShortlistReviewLabels, ...labelOverrides };
   const isMobile = useIsMobile();
   const detailRef = useRef(null);
+  const swiping = swipe && isMobile;
+  const swipeHandlers = useSwipeNavigation(detailRef, { enabled: swiping, onNext, onPrevious });
   const shownKey = useRef(detailKey);
   const percent = progress.total > 0 ? Math.round(progress.decided / progress.total * 100) : 0;
   const progressText = labels.progress(progress);
@@ -82,7 +123,6 @@ function CandidateShortlistReview({
             direction: "horizontal",
             gap: "compact",
             align: "center",
-            border: "bottom",
             paddingX: "md",
             paddingY: "sm",
             children: [
@@ -97,19 +137,23 @@ function CandidateShortlistReview({
                 /* @__PURE__ */ jsx(Heading, { level: 3, as: `h${titleLevel}`, truncate: true, children: title }),
                 isMobile ? /* @__PURE__ */ jsx(Text, { variant: "small", tone: "muted", truncate: true, children: progressText }) : subtitle != null && subtitle !== false ? /* @__PURE__ */ jsx(Text, { variant: "small", tone: "muted", truncate: true, children: subtitle }) : null
               ] }),
-              isMobile ? null : /* @__PURE__ */ jsxs(Stack, { direction: "horizontal", gap: "sm", align: "center", shrink: false, "data-slot": "candidate-shortlist-review-progress", children: [
-                /* @__PURE__ */ jsx(Text, { as: "span", variant: "small", tone: "muted", whitespace: "nowrap", children: progressText }),
-                /* @__PURE__ */ jsx(FlexItem, { basis: "sm", shrink: false, children: /* @__PURE__ */ jsx(
-                  Progress,
-                  {
-                    value: percent,
-                    className: "h-1",
-                    "aria-label": labels.progressBar,
-                    "aria-valuenow": percent,
-                    "aria-valuetext": progressText
-                  }
-                ) })
-              ] }),
+              isMobile ? null : (
+                // Sized by the header row itself, so it never spills over the
+                // buttons; squeezed, the bar gives way first, then the words.
+                /* @__PURE__ */ jsx(FlexItem, { "data-slot": "candidate-shortlist-review-progress", basis: "md", minWidth: "zero", overflow: "hidden", children: /* @__PURE__ */ jsxs(Stack, { direction: "horizontal", gap: "sm", align: "center", children: [
+                  /* @__PURE__ */ jsx(Text, { as: "span", variant: "small", tone: "muted", whitespace: "nowrap", truncate: true, children: progressText }),
+                  /* @__PURE__ */ jsx(FlexItem, { grow: true, minWidth: "zero", children: /* @__PURE__ */ jsx(
+                    Progress,
+                    {
+                      value: percent,
+                      className: "h-1",
+                      "aria-label": labels.progressBar,
+                      "aria-valuenow": percent,
+                      "aria-valuetext": progressText
+                    }
+                  ) })
+                ] }) })
+              ),
               /* @__PURE__ */ jsxs(Stack, { direction: "horizontal", gap: "xs", shrink: false, children: [
                 /* @__PURE__ */ jsx(Button, { type: "button", variant: "outline", size: "icon", "aria-label": labels.previous, title: labels.previous, disabled: !onPrevious, onClick: onPrevious, children: /* @__PURE__ */ jsx(Icon, { icon: ChevronLeft }) }),
                 /* @__PURE__ */ jsx(Button, { type: "button", variant: "outline", size: "icon", "aria-label": labels.next, title: labels.next, disabled: !onNext, onClick: onNext, children: /* @__PURE__ */ jsx(Icon, { icon: ChevronRight }) })
@@ -118,27 +162,30 @@ function CandidateShortlistReview({
           }
         ),
         /* @__PURE__ */ jsxs(Stack, { direction: "horizontal", gap: "none", grow: true, minHeight: "zero", children: [
-          list != null && list !== false && !isMobile ? /* @__PURE__ */ jsxs(Fragment, { children: [
-            /* @__PURE__ */ jsx(FlexItem, { "data-slot": "candidate-shortlist-review-list", basis: "lg", shrink: false, overflow: "y-auto", children: list }),
-            /* @__PURE__ */ jsx(Separator, { orientation: "vertical" })
-          ] }) : null,
+          list != null && list !== false && !isMobile ? (
+            // Its basis, whatever its rows hold: they truncate inside it.
+            /* @__PURE__ */ jsx(FlexItem, { "data-slot": "candidate-shortlist-review-list", basis: "lg", shrink: false, minWidth: "zero", children: /* @__PURE__ */ jsx(Stack, { height: "full", overflow: "y-auto", border: "top", children: list }) })
+          ) : null,
           /* @__PURE__ */ jsx(
-            FlexItem,
+            Stack,
             {
               ref: detailRef,
               "data-slot": "candidate-shortlist-review-detail",
               role: "region",
               "aria-label": detailLabel,
               tabIndex: -1,
-              className: "outline-none",
+              className: cn("outline-none", swiping && "touch-pan-y"),
+              surface: "muted",
+              gap: "none",
               grow: true,
               minWidth: "zero",
               overflow: "y-auto",
-              children: /* @__PURE__ */ jsx(Inset, { space: "md", children: /* @__PURE__ */ jsxs(Grid, { columns: 1, gap: "md", maxWidth: "xl", centered: true, children: [
+              ...swipeHandlers,
+              children: /* @__PURE__ */ jsx(Inset, { space: "md", children: /* @__PURE__ */ jsxs(Grid, { columns: 1, gap: "md", maxWidth: "xl", centered: true, className: "motion-safe:animate-soft-rise", children: [
                 alert,
                 children,
                 footer
-              ] }) })
+              ] }, detailKey) })
             }
           )
         ] })
@@ -238,6 +285,7 @@ function CandidateShortlistReviewSummary({
 }
 
 export {
+  SHORTLIST_SWIPE_DISTANCE,
   candidateShortlistReviewLabels,
   CandidateShortlistReview,
   candidateShortlistQueueLabels,

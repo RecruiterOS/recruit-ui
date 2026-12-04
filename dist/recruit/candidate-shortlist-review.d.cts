@@ -3,6 +3,8 @@ import { HTMLAttributes, ReactNode, Key } from 'react';
 import { CandidateShortlistProgress } from './candidate-shortlist-card.cjs';
 import '../candidate-empty-copy-CZmg2ZoX.cjs';
 
+/** How far a finger must travel sideways, in CSS pixels, for a swipe to count. */
+declare const SHORTLIST_SWIPE_DISTANCE = 60;
 /** The words on a CandidateShortlistReview's header. */
 interface CandidateShortlistReviewLabels {
     /** The way back to where the review opened from. */
@@ -59,6 +61,14 @@ interface CandidateShortlistReviewProps extends Omit<HTMLAttributes<HTMLElement>
      * hidden), so a keyboard and a screen reader start in the review.
      */
     autoFocus?: boolean;
+    /**
+     * On a phone (under 768px), a sideways swipe across the detail moves
+     * between people: left to `onNext`, right to `onPrevious`. It only ever
+     * navigates. A touch that starts on a control, a pinch, a vertical
+     * scroll, selected text or an open dialog is never a swipe. On by default;
+     * the header's buttons stay the way to move without one.
+     */
+    swipe?: boolean;
     /** Overrides any of the header's words. */
     labels?: Partial<CandidateShortlistReviewLabels>;
 }
@@ -77,7 +87,7 @@ interface CandidateShortlistReviewProps extends Omit<HTMLAttributes<HTMLElement>
  * decision and owns what back means. The root is marked
  * `data-slot="candidate-shortlist-review"`.
  */
-declare function CandidateShortlistReview({ title, subtitle, titleLevel, progress, onBack, onPrevious, onNext, list, alert, children, footer, detailKey, detailLabel, autoFocus, labels: labelOverrides, ...props }: CandidateShortlistReviewProps): react.JSX.Element;
+declare function CandidateShortlistReview({ title, subtitle, titleLevel, progress, onBack, onPrevious, onNext, list, alert, children, footer, detailKey, detailLabel, autoFocus, swipe, labels: labelOverrides, ...props }: CandidateShortlistReviewProps): react.JSX.Element;
 /** One person in a CandidateShortlistQueue. */
 interface CandidateShortlistQueueItem {
     /** A stable key, such as the person's id; `onSelect` is given it. */
@@ -159,4 +169,4 @@ interface CandidateShortlistReviewSummaryProps extends Omit<HTMLAttributes<HTMLE
  */
 declare function CandidateShortlistReviewSummary({ yes, no, onBack, onReviewAgain, titleLevel, labels: labelOverrides, ...props }: CandidateShortlistReviewSummaryProps): react.JSX.Element;
 
-export { CandidateShortlistQueue, type CandidateShortlistQueueItem, type CandidateShortlistQueueLabels, type CandidateShortlistQueueProps, CandidateShortlistReview, type CandidateShortlistReviewLabels, type CandidateShortlistReviewProps, CandidateShortlistReviewSummary, type CandidateShortlistReviewSummaryLabels, type CandidateShortlistReviewSummaryPerson, type CandidateShortlistReviewSummaryProps, candidateShortlistQueueLabels, candidateShortlistReviewLabels, candidateShortlistReviewSummaryLabels };
+export { CandidateShortlistQueue, type CandidateShortlistQueueItem, type CandidateShortlistQueueLabels, type CandidateShortlistQueueProps, CandidateShortlistReview, type CandidateShortlistReviewLabels, type CandidateShortlistReviewProps, CandidateShortlistReviewSummary, type CandidateShortlistReviewSummaryLabels, type CandidateShortlistReviewSummaryPerson, type CandidateShortlistReviewSummaryProps, SHORTLIST_SWIPE_DISTANCE, candidateShortlistQueueLabels, candidateShortlistReviewLabels, candidateShortlistReviewSummaryLabels };

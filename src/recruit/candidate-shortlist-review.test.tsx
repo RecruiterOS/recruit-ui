@@ -1,6 +1,6 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { candidateShortlistProgress } from "./candidate-shortlist-card";
 import {
@@ -51,6 +51,13 @@ describe("CandidateShortlistReview", () => {
     expect(within(header as HTMLElement).getAllByText("2 of 6 decided")).toHaveLength(1);
     const bar = within(header as HTMLElement).getByRole("progressbar", { name: "Decided" });
     expect(bar).toHaveAttribute("aria-valuenow", "33");
+    // The progress is one of the header row's own items, sized by the row and
+    // allowed to give way, so it never spills over the previous and next buttons.
+    const progress = header.querySelector("[data-slot='candidate-shortlist-review-progress']")!;
+    expect(progress.parentElement).toBe(header);
+    expect(progress).toContainElement(bar);
+    expect(progress).toHaveClass("min-w-0", "overflow-hidden");
+    expect(progress).not.toHaveClass("shrink-0");
 
     const back = within(header as HTMLElement).getByRole("button", { name: "Back to the example" });
     expect(follows(heading, back)).toBe(true);
@@ -60,6 +67,10 @@ describe("CandidateShortlistReview", () => {
 
     const detail = screen.getByRole("region", { name: "Alex Example" });
     expect(detail).toHaveAttribute("data-slot", "candidate-shortlist-review-detail");
+    // The kit's muted surface behind the card, and a new person comes in with
+    // the kit's soft rise, unless reduced motion is asked for.
+    expect(detail).toHaveClass("bg-muted/40");
+    expect(detail.firstElementChild?.firstElementChild).toHaveClass("motion-safe:animate-soft-rise");
     const alert = within(detail).getByRole("alert");
     const card = within(detail).getByText("Fictional card");
     const later = within(detail).getByRole("button", { name: "Decide later" });
@@ -152,6 +163,90 @@ describe("CandidateShortlistReview", () => {
     next.focus();
     rerender(view("Taylor"));
     expect(next).toHaveFocus();
+  });
+});
+
+describe("CandidateShortlistReview, swiped on a phone", () => {
+  let width = 0;
+  beforeEach(() => {
+    width = window.innerWidth;
+    window.innerWidth = 390;
+  });
+  afterEach(() => {
+    window.innerWidth = width;
+    vi.restoreAllMocks();
+    document.querySelectorAll("[data-test-dialog]").forEach((node) => node.remove());
+  });
+
+  function review(overrides: Partial<Parameters<typeof CandidateShortlistReview>[0]> = {}) {
+    const onNext = vi.fn();
+    const onPrevious = vi.fn();
+    render(
+      <CandidateShortlistReview title="Example shortlist" progress={candidateShortlistProgress(3)} onBack={() => undefined}
+        onNext={onNext} onPrevious={onPrevious} detailLabel="Alex Example" {...overrides}>
+        <p>Fictional card</p>
+        <button type="button">Fictional Yes</button>
+      </CandidateShortlistReview>,
+    );
+    return { onNext, onPrevious, detail: screen.getByRole("region", { name: "Alex Example" }) };
+  }
+
+  function swipe(target: Element, from: [number, number], to: [number, number], fingers = 1) {
+    const touches = Array.from({ length: fingers }, (_, index) => ({ clientX: from[0] + index * 40, clientY: from[1], identifier: index, target }));
+    fireEvent.touchStart(target, { touches, changedTouches: touches });
+    fireEvent.touchEnd(target, { touches: [], changedTouches: [{ clientX: to[0], clientY: to[1], identifier: 0, target }] });
+  }
+
+  it("moves to the next person on a swipe left and the previous on a swipe right", () => {
+    const { onNext, onPrevious, detail } = review();
+    // Sideways moves are the page's here, so a browser's back gesture can't take one; vertical scrolling stays native.
+    expect(detail).toHaveClass("touch-pan-y");
+    swipe(screen.getByText("Fictional card"), [300, 400], [180, 410]);
+    expect(onNext).toHaveBeenCalledOnce();
+    swipe(screen.getByText("Fictional card"), [100, 400], [260, 390]);
+    expect(onPrevious).toHaveBeenCalledOnce();
+    expect(detail).toBeInTheDocument();
+  });
+
+  it("leaves a short or mostly vertical move, a pinch and a touch on a control alone", () => {
+    const { onNext, onPrevious } = review();
+    const card = screen.getByText("Fictional card");
+    swipe(card, [300, 400], [270, 400]);
+    swipe(card, [300, 400], [220, 560]);
+    swipe(card, [300, 400], [150, 400], 2);
+    swipe(screen.getByRole("button", { name: "Fictional Yes" }), [300, 400], [150, 400]);
+    expect(onNext).not.toHaveBeenCalled();
+    expect(onPrevious).not.toHaveBeenCalled();
+  });
+
+  it("does nothing while a dialog is open or text is selected", () => {
+    const { onNext } = review();
+    const card = screen.getByText("Fictional card");
+    const dialog = document.createElement("div");
+    dialog.setAttribute("role", "dialog");
+    dialog.setAttribute("data-state", "open");
+    dialog.setAttribute("data-test-dialog", "");
+    document.body.append(dialog);
+    swipe(card, [300, 400], [150, 400]);
+    dialog.remove();
+
+    vi.spyOn(window, "getSelection").mockReturnValue({ toString: () => "Fictional" } as Selection);
+    swipe(card, [300, 400], [150, 400]);
+    expect(onNext).not.toHaveBeenCalled();
+  });
+
+  it("is off with swipe={false}", () => {
+    const { onNext } = review({ swipe: false });
+    swipe(screen.getByText("Fictional card"), [300, 400], [150, 400]);
+    expect(onNext).not.toHaveBeenCalled();
+  });
+
+  it("isn't there at a desktop's width", () => {
+    window.innerWidth = 1024;
+    const { onNext, detail } = review();
+    expect(detail).not.toHaveClass("touch-pan-y");
+    swipe(screen.getByText("Fictional card"), [300, 400], [150, 400]);
+    expect(onNext).not.toHaveBeenCalled();
   });
 });
 

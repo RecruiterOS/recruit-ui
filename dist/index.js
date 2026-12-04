@@ -18,10 +18,10 @@ import {
 } from "./chunk-7LO4BH5R.js";
 import {
   ClientSearchPage
-} from "./chunk-3ZT4V7OO.js";
+} from "./chunk-IXKDA5FW.js";
 import {
   ClientSearchConversation
-} from "./chunk-COHQ5WFI.js";
+} from "./chunk-FEXMHS3W.js";
 import {
   ClientSearchBriefPanel,
   ClientSearchCallButton,
@@ -33,7 +33,7 @@ import {
   ClientSearchProgressPanel,
   ClientSearchQuestion,
   clientSearchLabels
-} from "./chunk-6BLIR5RD.js";
+} from "./chunk-ZOTCLVNA.js";
 import {
   SourcingTrace,
   sourcingStepShownStatus,
@@ -76,10 +76,11 @@ import {
   CandidateShortlistQueue,
   CandidateShortlistReview,
   CandidateShortlistReviewSummary,
+  SHORTLIST_SWIPE_DISTANCE,
   candidateShortlistQueueLabels,
   candidateShortlistReviewLabels,
   candidateShortlistReviewSummaryLabels
-} from "./chunk-ML76STBM.js";
+} from "./chunk-F7QASOEP.js";
 import {
   CandidateShortlist
 } from "./chunk-J6AD2LEO.js";
@@ -116,7 +117,7 @@ import {
 } from "./chunk-3PLNO5JF.js";
 import {
   CandidateSharedProfile
-} from "./chunk-UXTL3YN4.js";
+} from "./chunk-NZLS4N4B.js";
 import {
   CandidateSharedProfileAnswer,
   CandidateSharedProfileFit,
@@ -127,7 +128,7 @@ import {
   CandidateSharedProfileSwitcher,
   CandidateSharedProfileVoiceNote,
   candidateSharedProfileLabels
-} from "./chunk-Y672BLTF.js";
+} from "./chunk-NJA346AJ.js";
 import {
   useCandidateVoiceNote
 } from "./chunk-S6VNT7YQ.js";
@@ -139,7 +140,7 @@ import {
   candidateShortlistCardLabels,
   candidateShortlistProgress,
   candidateShortlistReviewLabel
-} from "./chunk-27QXQZKH.js";
+} from "./chunk-7IDGU2NG.js";
 import {
   CandidatePresentationRecorder,
   supportedRecordingMimeType
@@ -222,10 +223,10 @@ import {
 } from "./chunk-6DUL7U2Q.js";
 import {
   CandidateClientDecision
-} from "./chunk-SEM4JFXM.js";
+} from "./chunk-RFN56L2I.js";
 import {
   CandidateReviewActionRow
-} from "./chunk-Z63PQB6T.js";
+} from "./chunk-M45GWMJ5.js";
 import {
   CandidateContactChannelsMenu
 } from "./chunk-LBAMUWXA.js";
@@ -423,6 +424,7 @@ export {
   JobSummaryCard,
   MatchedCallCard,
   RecordReviewCard,
+  SHORTLIST_SWIPE_DISTANCE,
   ShortlistPreviewCard,
   SourcingTrace,
   candidateCoverSeed,
