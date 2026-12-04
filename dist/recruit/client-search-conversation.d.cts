@@ -13,6 +13,8 @@ import './candidate-decision-reason-sheet.cjs';
 import './candidate-cover-header.cjs';
 import '../candidate-empty-copy-CZmg2ZoX.cjs';
 import './candidate-review-card.cjs';
+import './candidate-shortlist-review.cjs';
+import './candidate-shortlist-card.cjs';
 import './job-search-progress.cjs';
 
 /** One turn of a search's conversation, as it is shown. */

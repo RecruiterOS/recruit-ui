@@ -1,6 +1,6 @@
 "use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _nullishCoalesce(lhs, rhsFn) { if (lhs != null) { return lhs; } else { return rhsFn(); } } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }
 
-var _chunkF7CBBLW2cjs = require('./chunk-F7CBBLW2.cjs');
+var _chunk2BCGWSHAcjs = require('./chunk-2BCGWSHA.cjs');
 
 
 
@@ -11,7 +11,8 @@ var _chunkF7CBBLW2cjs = require('./chunk-F7CBBLW2.cjs');
 
 
 
-var _chunkX6R66BSXcjs = require('./chunk-X6R66BSX.cjs');
+
+var _chunkBBY2ARORcjs = require('./chunk-BBY2AROR.cjs');
 
 
 var _chunkTAFMPPOTcjs = require('./chunk-TAFMPPOT.cjs');
@@ -21,6 +22,9 @@ var _chunk5DEY2CD6cjs = require('./chunk-5DEY2CD6.cjs');
 
 
 var _chunkCP5HCQPWcjs = require('./chunk-CP5HCQPW.cjs');
+
+
+var _chunkALS4TBBNcjs = require('./chunk-ALS4TBBN.cjs');
 
 // src/recruit/client-search-page.tsx
 var _flexitem = require('@epicbagel/saas-kit/primitives/flex-item');
@@ -79,6 +83,7 @@ function ClientSearchPage({
   callPromptOpen,
   onCallPromptOpenChange,
   deliveries = NO_DELIVERIES,
+  deliveryView = "cards",
   otherRuns = NO_RUNS,
   onDecide,
   reasonOptional,
@@ -92,7 +97,7 @@ function ClientSearchPage({
   progressLabels,
   ...props
 }) {
-  const text = { ..._chunkX6R66BSXcjs.clientSearchLabels, ...labels };
+  const text = { ..._chunkBBY2ARORcjs.clientSearchLabels, ...labels };
   const [busy, track] = useInFlight();
   const [promptState, setPromptState] = _react.useState.call(void 0, false);
   const promptOpen = _nullishCoalesce(callPromptOpen, () => ( promptState));
@@ -116,7 +121,7 @@ function ClientSearchPage({
     if (draft && bookable && step.state === "current" && step.action == null && present(text.callInstead)) {
       return {
         ...step,
-        action: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _chunkX6R66BSXcjs.ClientSearchCallButton, { call: bookable, variant: "outline", size: "sm", children: text.callInstead })
+        action: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _chunkBBY2ARORcjs.ClientSearchCallButton, { call: bookable, variant: "outline", size: "sm", children: text.callInstead })
       };
     }
     return step;
@@ -129,8 +134,51 @@ function ClientSearchPage({
     }
     return track(_optionalChain([onAction, 'optionalCall', _2 => _2(action)]));
   } : void 0;
+  const [reviewing, setReviewing] = _react.useState.call(void 0, null);
+  const reviewButtons = _react.useRef.call(void 0, /* @__PURE__ */ new Map());
+  const returnTo = _react.useRef.call(void 0, null);
+  const reviewed = !draft && deliveryView === "review" ? deliveries.find((delivery) => delivery.id === reviewing) : void 0;
+  _react.useEffect.call(void 0, () => {
+    if (reviewed || returnTo.current === null) return;
+    _optionalChain([reviewButtons, 'access', _3 => _3.current, 'access', _4 => _4.get, 'call', _5 => _5(returnTo.current), 'optionalAccess', _6 => _6.focus, 'call', _7 => _7()]);
+    returnTo.current = null;
+  }, [reviewed]);
   const showsCall = bookable !== null && !draft;
   const hasHeaderActions = Boolean(brief) || showsCall || steps.length > 0;
+  if (reviewed) {
+    return /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
+      _stack.Stack,
+      {
+        "data-slot": "client-search-page",
+        "data-view": "review",
+        "data-read-only": readOnly || void 0,
+        gap: "none",
+        grow: true,
+        height: "full",
+        minHeight: "zero",
+        ...props,
+        children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
+          _chunkBBY2ARORcjs.ClientSearchDeliveryReview,
+          {
+            title: reviewed.title,
+            subtitle: title,
+            people: reviewed.people,
+            onBack: () => {
+              returnTo.current = reviewed.id;
+              setReviewing(null);
+            },
+            onDecide,
+            reasonOptional,
+            reasonSuggestions,
+            readOnly,
+            labels,
+            decisionLabels
+          },
+          reviewed.id
+        )
+      }
+    );
+  }
   return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0,
     _stack.Stack,
     {
@@ -152,14 +200,14 @@ function ClientSearchPage({
             title,
             description,
             children: hasHeaderActions ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _jsxruntime.Fragment, { children: [
-              brief ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _chunkX6R66BSXcjs.ClientSearchBriefPanel, { brief, briefOptions, labels }) : null,
-              showsCall && bookable ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _chunkX6R66BSXcjs.ClientSearchCallButton, { call: bookable, variant: "outline", size: "sm", children: text.call }) : null,
-              steps.length > 0 ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _chunkX6R66BSXcjs.ClientSearchProgressPanel, { steps: progressSteps, labels, progressLabels }) : null
+              brief ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _chunkBBY2ARORcjs.ClientSearchBriefPanel, { brief, briefOptions, labels }) : null,
+              showsCall && bookable ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _chunkBBY2ARORcjs.ClientSearchCallButton, { call: bookable, variant: "outline", size: "sm", children: text.call }) : null,
+              steps.length > 0 ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _chunkBBY2ARORcjs.ClientSearchProgressPanel, { steps: progressSteps, labels, progressLabels }) : null
             ] }) : null
           }
         ) }),
         draft ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-          _chunkF7CBBLW2cjs.ClientSearchConversation,
+          _chunk2BCGWSHAcjs.ClientSearchConversation,
           {
             thread,
             agentName,
@@ -192,7 +240,7 @@ function ClientSearchPage({
               tabIndex: 0,
               children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _pageshell.PageShell, { as: "div", width: "narrow", children: [
                 question ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-                  _chunkX6R66BSXcjs.ClientSearchQuestion,
+                  _chunkBBY2ARORcjs.ClientSearchQuestion,
                   {
                     question,
                     agentName,
@@ -205,7 +253,7 @@ function ClientSearchPage({
                   }
                 ) : awaitingReply ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { tone: "muted", role: "status", children: text.reading }) : null,
                 searching || liveSteps && liveSteps.length > 0 ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-                  _chunkX6R66BSXcjs.ClientSearchLive,
+                  _chunkBBY2ARORcjs.ClientSearchLive,
                   {
                     agentName,
                     steps: liveSteps,
@@ -216,7 +264,7 @@ function ClientSearchPage({
                   }
                 ) : null,
                 /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-                  _chunkX6R66BSXcjs.ClientSearchNextActions,
+                  _chunkBBY2ARORcjs.ClientSearchNextActions,
                   {
                     actions,
                     onAction: ask,
@@ -225,25 +273,55 @@ function ClientSearchPage({
                     labels
                   }
                 ),
-                [...deliveries].reverse().map((delivery) => /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-                  _chunkX6R66BSXcjs.ClientSearchDelivery,
-                  {
-                    title: delivery.title,
-                    description: delivery.description,
-                    people: delivery.people,
-                    runSteps: delivery.runSteps,
-                    agentName,
-                    onDecide,
-                    reasonOptional,
-                    reasonSuggestions,
-                    readOnly,
-                    markdownComponents,
-                    labels,
-                    decisionLabels,
-                    traceLabels
-                  },
-                  delivery.id
-                )),
+                [...deliveries].reverse().map(
+                  (delivery) => deliveryView === "review" ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _stack.Stack, { gap: "md", "data-slot": "client-search-delivery", children: [
+                    /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
+                      _chunkALS4TBBNcjs.CandidateShortlistCard,
+                      {
+                        title: delivery.title,
+                        description: present(delivery.description) ? delivery.description : text.deliveryDescription,
+                        people: delivery.people.map((person) => ({ id: person.id, name: person.name, photoUrl: person.photoUrl })),
+                        decisions: {
+                          yes: delivery.people.filter((person) => person.decision === "yes").length,
+                          no: delivery.people.filter((person) => person.decision === "no").length
+                        },
+                        onReview: () => setReviewing(delivery.id),
+                        reviewRef: (button) => {
+                          if (button) reviewButtons.current.set(delivery.id, button);
+                          else reviewButtons.current.delete(delivery.id);
+                        },
+                        empty: text.deliveryEmpty
+                      }
+                    ),
+                    delivery.runSteps && delivery.runSteps.length > 0 ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
+                      _chunkTAFMPPOTcjs.SourcingTrace,
+                      {
+                        steps: delivery.runSteps,
+                        agentName,
+                        labels: traceLabels,
+                        markdownComponents
+                      }
+                    ) : null
+                  ] }, delivery.id) : /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
+                    _chunkBBY2ARORcjs.ClientSearchDelivery,
+                    {
+                      title: delivery.title,
+                      description: delivery.description,
+                      people: delivery.people,
+                      runSteps: delivery.runSteps,
+                      agentName,
+                      onDecide,
+                      reasonOptional,
+                      reasonSuggestions,
+                      readOnly,
+                      markdownComponents,
+                      labels,
+                      decisionLabels,
+                      traceLabels
+                    },
+                    delivery.id
+                  )
+                ),
                 otherRuns.map((run) => /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
                   _chunkTAFMPPOTcjs.SourcingTrace,
                   {
@@ -260,7 +338,7 @@ function ClientSearchPage({
           )
         ),
         draft || readOnly ? null : /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-          _chunkX6R66BSXcjs.ClientSearchCallPrompt,
+          _chunkBBY2ARORcjs.ClientSearchCallPrompt,
           {
             open: promptOpen,
             onOpenChange: setPromptOpen,
