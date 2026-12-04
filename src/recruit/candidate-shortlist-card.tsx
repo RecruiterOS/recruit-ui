@@ -1,12 +1,13 @@
 "use client";
 
+import { Avatar, AvatarFallback, AvatarImage } from "@epicbagel/saas-kit/primitives/avatar";
 import { Button } from "@epicbagel/saas-kit/primitives/button";
 import { Card } from "@epicbagel/saas-kit/primitives/card";
 import { EmptyState } from "@epicbagel/saas-kit/primitives/empty-state";
 import { FlexItem } from "@epicbagel/saas-kit/primitives/flex-item";
 import { Heading } from "@epicbagel/saas-kit/primitives/heading";
 import { Icon } from "@epicbagel/saas-kit/primitives/icon";
-import { PersonAvatar } from "@epicbagel/saas-kit/primitives/person-avatar";
+import { initials } from "@epicbagel/saas-kit/primitives/person-avatar";
 import { Progress } from "@epicbagel/saas-kit/primitives/progress";
 import { Stack } from "@epicbagel/saas-kit/primitives/stack";
 import { Text } from "@epicbagel/saas-kit/primitives/text";
@@ -55,10 +56,8 @@ function joinNames(names: readonly string[], more: number) {
 export interface CandidateShortlistCardLabels {
   /** How many people the shortlist holds: "6 people". */
   people: (count: number) => string;
-  /** One grade's count as it shows: "3 A". */
+  /** One grade's count: "3 A". */
   grade: (count: number, grade: string) => string;
-  /** The same count as a screen reader says it: "3 graded A". */
-  gradeSpoken: (count: number, grade: string) => string;
   /** The first names under the avatars, with how many more there are than it names. */
   names: (firstNames: readonly string[], more: number) => string;
   /** Where the review stands: "2 of 6 decided: 1 yes, 1 no". */
@@ -76,7 +75,6 @@ export interface CandidateShortlistCardLabels {
 export const candidateShortlistCardLabels: CandidateShortlistCardLabels = {
   people: peopleCount,
   grade: (count, grade) => `${count} ${grade}`,
-  gradeSpoken: (count, grade) => `${count} graded ${grade}`,
   names: joinNames,
   progress: ({ total, yes, no, decided }) => {
     if (decided === 0) return "None decided yet";
@@ -213,11 +211,9 @@ export function CandidateShortlistCard({
                 <Text variant="small" tone="muted" data-slot="candidate-shortlist-card-counts">
                   {labels.people(people.length)}
                   {counted.map((entry) => (
-                    <span key={entry.grade}>
-                      {" · "}
-                      <span aria-hidden="true">{labels.grade(entry.count, entry.grade)}</span>
-                      <span className="sr-only">{labels.gradeSpoken(entry.count, entry.grade)}</span>
-                    </span>
+                    <Text key={entry.grade} as="span" variant="inherit">
+                      {` · ${labels.grade(entry.count, entry.grade)}`}
+                    </Text>
                   ))}
                 </Text>
               )}
@@ -239,26 +235,21 @@ export function CandidateShortlistCard({
               <Stack direction="horizontal" gap="compact" align="center" wrap>
                 {/* The faces are decoration: the names beside them say who is here. */}
                 <Stack direction="horizontal" gap="none" overlap="sm" aria-hidden="true" data-slot="candidate-shortlist-card-avatars">
+                  {/* The kit's bordered avatar, so each face stands clear of the one it overlaps. */}
                   {shown.map((person) => (
-                    <PersonAvatar
-                      key={person.id}
-                      name={person.name}
-                      photoUrl={person.photoUrl}
-                      size={36}
-                      className="ring-2 ring-card"
-                      fallbackClassName="text-xs"
-                      decorative
-                    />
+                    <Avatar key={person.id} size="sm" border surface="muted">
+                      {person.photoUrl ? <AvatarImage src={person.photoUrl} alt="" /> : null}
+                      <AvatarFallback>
+                        <Text as="span" variant="inherit" size="xs" weight="medium">{initials(person.name)}</Text>
+                      </AvatarFallback>
+                    </Avatar>
                   ))}
                   {more > 0 ? (
-                    <Text
-                      as="span"
-                      variant="small"
-                      weight="medium"
-                      className="relative inline-flex size-9 items-center justify-center rounded-full bg-muted ring-2 ring-card"
-                    >
-                      +{more}
-                    </Text>
+                    <Avatar size="sm" border surface="muted">
+                      <AvatarFallback>
+                        <Text as="span" variant="inherit" size="xs" weight="medium">+{more}</Text>
+                      </AvatarFallback>
+                    </Avatar>
                   ) : null}
                 </Stack>
                 <Text variant="small" tone="muted" minWidth="zero">

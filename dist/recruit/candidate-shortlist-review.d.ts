@@ -69,7 +69,9 @@ interface CandidateShortlistReviewProps extends Omit<HTMLAttributes<HTMLElement>
  * beside the detail the host draws, usually the chosen person's card. It
  * fills its container's height, the header staying put while the list and
  * the detail each scroll, so it needs a container with a height of its own.
- * Under 768px the list is hidden and the detail takes the whole width.
+ * Under 768px (the kit's `useIsMobile`) the list isn't drawn, the detail
+ * takes the whole width, the way back is its arrow alone and the line under
+ * the title says how many are decided.
  *
  * It holds no state: the host chooses who is shown, moves on after a
  * decision and owns what back means. The root is marked
@@ -107,9 +109,10 @@ interface CandidateShortlistQueueProps extends Omit<HTMLAttributes<HTMLElement>,
 }
 /**
  * The people of a shortlist as rows to pick from, for a review's list: each
- * row the person's face, name and headline, their grade, and Yes or No once
- * they have one. The chosen row is shaded and marked `aria-current`. Each
- * row is a button. The root is a `nav` named by `labels.list` and marked
+ * row the kit's InteractiveCard (a button) holding the person's face, name and
+ * headline, their grade, and Yes or No once they have one. The chosen row
+ * takes the card's selected border and is marked `aria-current`. The rows are
+ * a list in a `nav` named by `labels.list` and marked
  * `data-slot="candidate-shortlist-queue"`.
  */
 declare function CandidateShortlistQueue({ items, selectedId, onSelect, labels: labelOverrides, ...props }: CandidateShortlistQueueProps): react.JSX.Element;

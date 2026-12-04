@@ -47,17 +47,15 @@ describe("CandidateShortlistReview", () => {
     const header = root.querySelector("[data-slot='candidate-shortlist-review-header']")!;
     const heading = within(header as HTMLElement).getByRole("heading", { level: 1, name: "Example shortlist" });
     expect(within(header as HTMLElement).getByText("Fictional Engineer, Example City")).toBeInTheDocument();
-    // Desktop shows the words beside the bar; a phone shows them under the title.
-    expect(within(header as HTMLElement).getAllByText("2 of 6 decided")).toHaveLength(2);
+    // Beside the bar, at a desktop's width.
+    expect(within(header as HTMLElement).getAllByText("2 of 6 decided")).toHaveLength(1);
     const bar = within(header as HTMLElement).getByRole("progressbar", { name: "Decided" });
     expect(bar).toHaveAttribute("aria-valuenow", "33");
 
     const back = within(header as HTMLElement).getByRole("button", { name: "Back to the example" });
     expect(follows(heading, back)).toBe(true);
 
-    // The list is hidden under 768px; the detail takes the width there.
     const list = root.querySelector("[data-slot='candidate-shortlist-review-list']")!;
-    expect(list).toHaveClass("hidden", "md:flex");
     expect(list.textContent).toBe("Fictional list");
 
     const detail = screen.getByRole("region", { name: "Alex Example" });
@@ -74,6 +72,35 @@ describe("CandidateShortlistReview", () => {
     expect(onBack).toHaveBeenCalledOnce();
     expect(onPrevious).toHaveBeenCalledOnce();
     expect(onNext).toHaveBeenCalledOnce();
+  });
+
+  it("on a phone, draws no list, the way back as its arrow alone, and how many are decided under the title", () => {
+    const width = window.innerWidth;
+    window.innerWidth = 390;
+    try {
+      const { container } = render(
+        <CandidateShortlistReview
+          title="Example shortlist"
+          subtitle="Fictional Engineer, Example City"
+          progress={candidateShortlistProgress(6, 1, 1)}
+          onBack={() => undefined}
+          list={<p>Fictional list</p>}
+          labels={{ back: "Back to the example" }}
+        >
+          <p>Fictional card</p>
+        </CandidateShortlistReview>,
+      );
+
+      expect(container.querySelector("[data-slot='candidate-shortlist-review-list']")).toBeNull();
+      expect(screen.queryByText("Fictional list")).toBeNull();
+      expect(screen.getByRole("button", { name: "Back to the example" }).textContent).toBe("");
+      expect(screen.getByText("2 of 6 decided")).toBeInTheDocument();
+      expect(screen.queryByText("Fictional Engineer, Example City")).toBeNull();
+      expect(screen.queryByRole("progressbar")).toBeNull();
+      expect(screen.getByText("Fictional card")).toBeInTheDocument();
+    } finally {
+      window.innerWidth = width;
+    }
   });
 
   it("disables previous and next that the host doesn't wire, and draws no list it isn't given", () => {
@@ -134,6 +161,8 @@ describe("CandidateShortlistQueue", () => {
     render(<CandidateShortlistQueue items={ITEMS} selectedId="p3" onSelect={onSelect} />);
 
     const nav = screen.getByRole("navigation", { name: "People in this shortlist" });
+    // Each row is the kit's interactive card, a button, in a list.
+    expect(within(nav).getAllByRole("listitem")).toHaveLength(3);
     const rows = within(nav).getAllByRole("button");
     expect(rows.map((row) => row.textContent)).toEqual([
       "Alex ExampleFictional Engineer, Example LabsAYes",

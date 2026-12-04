@@ -4,7 +4,7 @@ import {
   candidateShortlistCardLabels,
   candidateShortlistProgress,
   candidateShortlistReviewLabel
-} from "../chunk-DKJNZWS3.js";
+} from "../chunk-27QXQZKH.js";
 export {
   CandidateShortlistCard,
   candidateShortlistCardLabels,

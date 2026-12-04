@@ -67,12 +67,15 @@ describe("CandidateShortlistCard", () => {
     expect(section.querySelector("[data-slot='card']")).not.toBeNull();
 
     const counts = section.querySelector("[data-slot='candidate-shortlist-card-counts']")!;
-    expect(counts.textContent).toBe("3 people · 2 A2 graded A · 1 B1 graded B");
+    expect(counts.textContent).toBe("3 people · 2 A · 1 B");
     // A grade nobody holds is left out.
     expect(counts.textContent).not.toContain("C");
 
-    // The faces are decoration; the names line says who is here, first names only.
-    expect(section.querySelector("[data-slot='candidate-shortlist-card-avatars']")).toHaveAttribute("aria-hidden", "true");
+    // The faces are decoration (the kit's bordered avatars, initials without a
+    // photo); the names line says who is here, first names only.
+    const faces = section.querySelector("[data-slot='candidate-shortlist-card-avatars']")!;
+    expect(faces).toHaveAttribute("aria-hidden", "true");
+    expect(faces.textContent).toBe("AESSTF");
     const names = screen.getByText("Alex, Sammy and Taylor");
 
     const bar = screen.getByRole("progressbar", { name: "Decided" });

@@ -5,10 +5,10 @@
 
 
 
-var _chunkJHSYOF24cjs = require('../chunk-JHSYOF24.cjs');
+var _chunkALS4TBBNcjs = require('../chunk-ALS4TBBN.cjs');
 
 
 
 
 
-exports.CandidateShortlistCard = _chunkJHSYOF24cjs.CandidateShortlistCard; exports.candidateShortlistCardLabels = _chunkJHSYOF24cjs.candidateShortlistCardLabels; exports.candidateShortlistProgress = _chunkJHSYOF24cjs.candidateShortlistProgress; exports.candidateShortlistReviewLabel = _chunkJHSYOF24cjs.candidateShortlistReviewLabel;
+exports.CandidateShortlistCard = _chunkALS4TBBNcjs.CandidateShortlistCard; exports.candidateShortlistCardLabels = _chunkALS4TBBNcjs.candidateShortlistCardLabels; exports.candidateShortlistProgress = _chunkALS4TBBNcjs.candidateShortlistProgress; exports.candidateShortlistReviewLabel = _chunkALS4TBBNcjs.candidateShortlistReviewLabel;

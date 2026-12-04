@@ -22,10 +22,8 @@ declare function candidateShortlistProgress(total: number, yes?: number, no?: nu
 interface CandidateShortlistCardLabels {
     /** How many people the shortlist holds: "6 people". */
     people: (count: number) => string;
-    /** One grade's count as it shows: "3 A". */
+    /** One grade's count: "3 A". */
     grade: (count: number, grade: string) => string;
-    /** The same count as a screen reader says it: "3 graded A". */
-    gradeSpoken: (count: number, grade: string) => string;
     /** The first names under the avatars, with how many more there are than it names. */
     names: (firstNames: readonly string[], more: number) => string;
     /** Where the review stands: "2 of 6 decided: 1 yes, 1 no". */

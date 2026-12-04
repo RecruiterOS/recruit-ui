@@ -78,7 +78,7 @@ import {
   candidateShortlistQueueLabels,
   candidateShortlistReviewLabels,
   candidateShortlistReviewSummaryLabels
-} from "../chunk-UFUXBZ7Q.js";
+} from "../chunk-ML76STBM.js";
 import {
   CandidateShortlist
 } from "../chunk-J6AD2LEO.js";
@@ -138,7 +138,7 @@ import {
   candidateShortlistCardLabels,
   candidateShortlistProgress,
   candidateShortlistReviewLabel
-} from "../chunk-DKJNZWS3.js";
+} from "../chunk-27QXQZKH.js";
 import {
   CandidatePresentationRecorder,
   supportedRecordingMimeType
