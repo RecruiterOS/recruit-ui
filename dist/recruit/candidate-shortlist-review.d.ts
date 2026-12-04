@@ -53,6 +53,12 @@ interface CandidateShortlistReviewProps extends Omit<HTMLAttributes<HTMLElement>
     detailKey?: Key;
     /** The detail region's accessible name, such as the chosen person's name. */
     detailLabel?: string;
+    /**
+     * Moves focus to the detail as the review first shows, for a host that
+     * opens it in place of what had focus (the button that opened it, now
+     * hidden), so a keyboard and a screen reader start in the review.
+     */
+    autoFocus?: boolean;
     /** Overrides any of the header's words. */
     labels?: Partial<CandidateShortlistReviewLabels>;
 }
@@ -69,7 +75,7 @@ interface CandidateShortlistReviewProps extends Omit<HTMLAttributes<HTMLElement>
  * decision and owns what back means. The root is marked
  * `data-slot="candidate-shortlist-review"`.
  */
-declare function CandidateShortlistReview({ title, subtitle, titleLevel, progress, onBack, onPrevious, onNext, list, alert, children, footer, detailKey, detailLabel, labels: labelOverrides, ...props }: CandidateShortlistReviewProps): react.JSX.Element;
+declare function CandidateShortlistReview({ title, subtitle, titleLevel, progress, onBack, onPrevious, onNext, list, alert, children, footer, detailKey, detailLabel, autoFocus, labels: labelOverrides, ...props }: CandidateShortlistReviewProps): react.JSX.Element;
 /** One person in a CandidateShortlistQueue. */
 interface CandidateShortlistQueueItem {
     /** A stable key, such as the person's id; `onSelect` is given it. */

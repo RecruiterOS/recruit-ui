@@ -1,4 +1,4 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _nullishCoalesce(lhs, rhsFn) { if (lhs != null) { return lhs; } else { return rhsFn(); } }// src/recruit/candidate-shortlist-review.tsx
+"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _nullishCoalesce(lhs, rhsFn) { if (lhs != null) { return lhs; } else { return rhsFn(); } } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }// src/recruit/candidate-shortlist-review.tsx
 var _button = require('@epicbagel/saas-kit/primitives/button');
 var _card = require('@epicbagel/saas-kit/primitives/card');
 var _flexitem = require('@epicbagel/saas-kit/primitives/flex-item');
@@ -36,6 +36,7 @@ function CandidateShortlistReview({
   footer,
   detailKey,
   detailLabel,
+  autoFocus = false,
   labels: labelOverrides,
   ...props
 }) {
@@ -44,6 +45,9 @@ function CandidateShortlistReview({
   const shownKey = _react.useRef.call(void 0, detailKey);
   const percent = progress.total > 0 ? Math.round(progress.decided / progress.total * 100) : 0;
   const progressText = labels.progress(progress);
+  useBrowserLayoutEffect(() => {
+    if (autoFocus) _optionalChain([detailRef, 'access', _ => _.current, 'optionalAccess', _2 => _2.focus, 'call', _3 => _3({ preventScroll: true })]);
+  }, []);
   useBrowserLayoutEffect(() => {
     if (shownKey.current === detailKey) return;
     shownKey.current = detailKey;

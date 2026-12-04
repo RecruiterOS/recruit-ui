@@ -89,6 +89,20 @@ describe("CandidateShortlistReview", () => {
     expect(container.querySelector("[data-slot='candidate-shortlist-review-list']")).toBeNull();
   });
 
+  it("takes focus as it first shows with autoFocus, and only then", () => {
+    const view = (key: string) => (
+      <CandidateShortlistReview title="Example shortlist" progress={candidateShortlistProgress(2)} onBack={() => undefined} onNext={() => undefined} detailKey={key} detailLabel={key} autoFocus>
+        <p>Fictional card</p>
+      </CandidateShortlistReview>
+    );
+    const { rerender } = render(view("Alex"));
+    expect(screen.getByRole("region", { name: "Alex" })).toHaveFocus();
+    const next = screen.getByRole("button", { name: "Next person" });
+    next.focus();
+    rerender(view("Sam"));
+    expect(next).toHaveFocus();
+  });
+
   it("brings the detail back to its top for a new person, and takes focus that was in it", () => {
     const view = (key: string) => (
       <CandidateShortlistReview title="Example shortlist" progress={candidateShortlistProgress(3)} onBack={() => undefined} onNext={() => undefined} detailKey={key} detailLabel={key}>

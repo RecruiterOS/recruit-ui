@@ -36,6 +36,7 @@ function CandidateShortlistReview({
   footer,
   detailKey,
   detailLabel,
+  autoFocus = false,
   labels: labelOverrides,
   ...props
 }) {
@@ -44,6 +45,9 @@ function CandidateShortlistReview({
   const shownKey = useRef(detailKey);
   const percent = progress.total > 0 ? Math.round(progress.decided / progress.total * 100) : 0;
   const progressText = labels.progress(progress);
+  useBrowserLayoutEffect(() => {
+    if (autoFocus) detailRef.current?.focus({ preventScroll: true });
+  }, []);
   useBrowserLayoutEffect(() => {
     if (shownKey.current === detailKey) return;
     shownKey.current = detailKey;

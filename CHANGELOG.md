@@ -23,7 +23,7 @@ thread. No breaking change.
   previous and next; the people's list beside the detail the host draws.
   Under 768px the list is hidden and previous and next move between people.
   A new `detailKey` scrolls the detail to its top and keeps a keyboard in
-  it.
+  it; `autoFocus` puts focus there as it first shows.
 - `CandidateShortlistQueue`: the people as rows for that list, each with
   their face, headline, grade and Yes or No, the chosen one `aria-current`.
 - `CandidateShortlistReviewSummary`: the end of a review, the Yes and the

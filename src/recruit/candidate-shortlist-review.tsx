@@ -82,6 +82,12 @@ export interface CandidateShortlistReviewProps
   detailKey?: Key;
   /** The detail region's accessible name, such as the chosen person's name. */
   detailLabel?: string;
+  /**
+   * Moves focus to the detail as the review first shows, for a host that
+   * opens it in place of what had focus (the button that opened it, now
+   * hidden), so a keyboard and a screen reader start in the review.
+   */
+  autoFocus?: boolean;
   /** Overrides any of the header's words. */
   labels?: Partial<CandidateShortlistReviewLabels>;
 }
@@ -113,6 +119,7 @@ export function CandidateShortlistReview({
   footer,
   detailKey,
   detailLabel,
+  autoFocus = false,
   labels: labelOverrides,
   ...props
 }: CandidateShortlistReviewProps) {
@@ -121,6 +128,11 @@ export function CandidateShortlistReview({
   const shownKey = useRef(detailKey);
   const percent = progress.total > 0 ? Math.round((progress.decided / progress.total) * 100) : 0;
   const progressText = labels.progress(progress);
+
+  useBrowserLayoutEffect(() => {
+    if (autoFocus) detailRef.current?.focus({ preventScroll: true });
+    // On the first draw only: a later change of host mind moves nothing.
+  }, []);
 
   useBrowserLayoutEffect(() => {
     if (shownKey.current === detailKey) return;
