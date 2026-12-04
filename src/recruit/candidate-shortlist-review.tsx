@@ -230,6 +230,8 @@ export function CandidateShortlistReview({
           role="region"
           aria-label={detailLabel}
           tabIndex={-1}
+          // A focus target for the person's card, not a control: no ring when it takes focus.
+          className="outline-none"
           grow
           minWidth="zero"
           overflow="y-auto"

@@ -130,6 +130,7 @@ function CandidateShortlistReview({
               role: "region",
               "aria-label": detailLabel,
               tabIndex: -1,
+              className: "outline-none",
               grow: true,
               minWidth: "zero",
               overflow: "y-auto",

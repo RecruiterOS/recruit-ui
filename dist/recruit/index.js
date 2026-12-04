@@ -78,7 +78,7 @@ import {
   candidateShortlistQueueLabels,
   candidateShortlistReviewLabels,
   candidateShortlistReviewSummaryLabels
-} from "../chunk-B5WRZV5N.js";
+} from "../chunk-ML76STBM.js";
 import {
   CandidateShortlist
 } from "../chunk-J6AD2LEO.js";
