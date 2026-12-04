@@ -1,4 +1,5 @@
 "use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _nullishCoalesce(lhs, rhsFn) { if (lhs != null) { return lhs; } else { return rhsFn(); } } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }// src/recruit/candidate-shortlist-card.tsx
+var _avatar = require('@epicbagel/saas-kit/primitives/avatar');
 var _button = require('@epicbagel/saas-kit/primitives/button');
 var _card = require('@epicbagel/saas-kit/primitives/card');
 var _emptystate = require('@epicbagel/saas-kit/primitives/empty-state');
@@ -30,7 +31,6 @@ function joinNames(names, more) {
 var candidateShortlistCardLabels = {
   people: peopleCount,
   grade: (count, grade) => `${count} ${grade}`,
-  gradeSpoken: (count, grade) => `${count} graded ${grade}`,
   names: joinNames,
   progress: ({ total, yes, no, decided }) => {
     if (decided === 0) return "None decided yet";
@@ -90,11 +90,7 @@ function CandidateShortlistCard({
               /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _heading.Heading, { id: titleId, level: 2, as: `h${titleLevel}`, children: title }),
               isEmpty ? null : /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _text.Text, { variant: "small", tone: "muted", "data-slot": "candidate-shortlist-card-counts", children: [
                 labels.people(people.length),
-                counted.map((entry) => /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "span", { children: [
-                  " \xB7 ",
-                  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { "aria-hidden": "true", children: labels.grade(entry.count, entry.grade) }),
-                  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "sr-only", children: labels.gradeSpoken(entry.count, entry.grade) })
-                ] }, entry.grade))
+                counted.map((entry) => /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { as: "span", variant: "inherit", children: ` \xB7 ${labels.grade(entry.count, entry.grade)}` }, entry.grade))
               ] }),
               description ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { variant: "muted", children: description }) : null
             ] }),
@@ -112,31 +108,14 @@ function CandidateShortlistCard({
           ) : /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _jsxruntime.Fragment, { children: [
             /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _stack.Stack, { direction: "horizontal", gap: "compact", align: "center", wrap: true, children: [
               /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _stack.Stack, { direction: "horizontal", gap: "none", overlap: "sm", "aria-hidden": "true", "data-slot": "candidate-shortlist-card-avatars", children: [
-                shown.map((person) => /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-                  _personavatar.PersonAvatar,
-                  {
-                    name: person.name,
-                    photoUrl: person.photoUrl,
-                    size: 36,
-                    className: "ring-2 ring-card",
-                    fallbackClassName: "text-xs",
-                    decorative: true
-                  },
-                  person.id
-                )),
-                more > 0 ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0,
-                  _text.Text,
-                  {
-                    as: "span",
-                    variant: "small",
-                    weight: "medium",
-                    className: "relative inline-flex size-9 items-center justify-center rounded-full bg-muted ring-2 ring-card",
-                    children: [
-                      "+",
-                      more
-                    ]
-                  }
-                ) : null
+                shown.map((person) => /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _avatar.Avatar, { size: "sm", border: true, surface: "muted", children: [
+                  person.photoUrl ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _avatar.AvatarImage, { src: person.photoUrl, alt: "" }) : null,
+                  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _avatar.AvatarFallback, { children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { as: "span", variant: "inherit", size: "xs", weight: "medium", children: _personavatar.initials.call(void 0, person.name) }) })
+                ] }, person.id)),
+                more > 0 ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _avatar.Avatar, { size: "sm", border: true, surface: "muted", children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _avatar.AvatarFallback, { children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _text.Text, { as: "span", variant: "inherit", size: "xs", weight: "medium", children: [
+                  "+",
+                  more
+                ] }) }) }) : null
               ] }),
               /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { variant: "small", tone: "muted", minWidth: "zero", children: labels.names(firstNames, more) })
             ] }),

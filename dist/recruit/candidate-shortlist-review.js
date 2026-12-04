@@ -6,7 +6,7 @@ import {
   candidateShortlistQueueLabels,
   candidateShortlistReviewLabels,
   candidateShortlistReviewSummaryLabels
-} from "../chunk-UFUXBZ7Q.js";
+} from "../chunk-B5WRZV5N.js";
 export {
   CandidateShortlistQueue,
   CandidateShortlistReview,

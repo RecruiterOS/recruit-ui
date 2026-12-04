@@ -1,11 +1,12 @@
 // src/recruit/candidate-shortlist-card.tsx
+import { Avatar, AvatarFallback, AvatarImage } from "@epicbagel/saas-kit/primitives/avatar";
 import { Button } from "@epicbagel/saas-kit/primitives/button";
 import { Card } from "@epicbagel/saas-kit/primitives/card";
 import { EmptyState } from "@epicbagel/saas-kit/primitives/empty-state";
 import { FlexItem } from "@epicbagel/saas-kit/primitives/flex-item";
 import { Heading } from "@epicbagel/saas-kit/primitives/heading";
 import { Icon } from "@epicbagel/saas-kit/primitives/icon";
-import { PersonAvatar } from "@epicbagel/saas-kit/primitives/person-avatar";
+import { initials } from "@epicbagel/saas-kit/primitives/person-avatar";
 import { Progress } from "@epicbagel/saas-kit/primitives/progress";
 import { Stack } from "@epicbagel/saas-kit/primitives/stack";
 import { Text } from "@epicbagel/saas-kit/primitives/text";
@@ -30,7 +31,6 @@ function joinNames(names, more) {
 var candidateShortlistCardLabels = {
   people: peopleCount,
   grade: (count, grade) => `${count} ${grade}`,
-  gradeSpoken: (count, grade) => `${count} graded ${grade}`,
   names: joinNames,
   progress: ({ total, yes, no, decided }) => {
     if (decided === 0) return "None decided yet";
@@ -90,11 +90,7 @@ function CandidateShortlistCard({
               /* @__PURE__ */ jsx(Heading, { id: titleId, level: 2, as: `h${titleLevel}`, children: title }),
               isEmpty ? null : /* @__PURE__ */ jsxs(Text, { variant: "small", tone: "muted", "data-slot": "candidate-shortlist-card-counts", children: [
                 labels.people(people.length),
-                counted.map((entry) => /* @__PURE__ */ jsxs("span", { children: [
-                  " \xB7 ",
-                  /* @__PURE__ */ jsx("span", { "aria-hidden": "true", children: labels.grade(entry.count, entry.grade) }),
-                  /* @__PURE__ */ jsx("span", { className: "sr-only", children: labels.gradeSpoken(entry.count, entry.grade) })
-                ] }, entry.grade))
+                counted.map((entry) => /* @__PURE__ */ jsx(Text, { as: "span", variant: "inherit", children: ` \xB7 ${labels.grade(entry.count, entry.grade)}` }, entry.grade))
               ] }),
               description ? /* @__PURE__ */ jsx(Text, { variant: "muted", children: description }) : null
             ] }),
@@ -112,31 +108,14 @@ function CandidateShortlistCard({
           ) : /* @__PURE__ */ jsxs(Fragment, { children: [
             /* @__PURE__ */ jsxs(Stack, { direction: "horizontal", gap: "compact", align: "center", wrap: true, children: [
               /* @__PURE__ */ jsxs(Stack, { direction: "horizontal", gap: "none", overlap: "sm", "aria-hidden": "true", "data-slot": "candidate-shortlist-card-avatars", children: [
-                shown.map((person) => /* @__PURE__ */ jsx(
-                  PersonAvatar,
-                  {
-                    name: person.name,
-                    photoUrl: person.photoUrl,
-                    size: 36,
-                    className: "ring-2 ring-card",
-                    fallbackClassName: "text-xs",
-                    decorative: true
-                  },
-                  person.id
-                )),
-                more > 0 ? /* @__PURE__ */ jsxs(
-                  Text,
-                  {
-                    as: "span",
-                    variant: "small",
-                    weight: "medium",
-                    className: "relative inline-flex size-9 items-center justify-center rounded-full bg-muted ring-2 ring-card",
-                    children: [
-                      "+",
-                      more
-                    ]
-                  }
-                ) : null
+                shown.map((person) => /* @__PURE__ */ jsxs(Avatar, { size: "sm", border: true, surface: "muted", children: [
+                  person.photoUrl ? /* @__PURE__ */ jsx(AvatarImage, { src: person.photoUrl, alt: "" }) : null,
+                  /* @__PURE__ */ jsx(AvatarFallback, { children: /* @__PURE__ */ jsx(Text, { as: "span", variant: "inherit", size: "xs", weight: "medium", children: initials(person.name) }) })
+                ] }, person.id)),
+                more > 0 ? /* @__PURE__ */ jsx(Avatar, { size: "sm", border: true, surface: "muted", children: /* @__PURE__ */ jsx(AvatarFallback, { children: /* @__PURE__ */ jsxs(Text, { as: "span", variant: "inherit", size: "xs", weight: "medium", children: [
+                  "+",
+                  more
+                ] }) }) }) : null
               ] }),
               /* @__PURE__ */ jsx(Text, { variant: "small", tone: "muted", minWidth: "zero", children: labels.names(firstNames, more) })
             ] }),

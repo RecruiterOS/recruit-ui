@@ -21,11 +21,13 @@ thread. No breaking change.
 - `CandidateShortlistReview`: the view the card opens. A header with a way
   back, the shortlist's name, "k of N decided" with a thin bar, and
   previous and next; the people's list beside the detail the host draws.
-  Under 768px the list is hidden and previous and next move between people.
+  Under 768px (the kit's `useIsMobile`) the list isn't drawn and previous
+  and next move between people.
   A new `detailKey` scrolls the detail to its top and keeps a keyboard in
   it; `autoFocus` puts focus there as it first shows.
-- `CandidateShortlistQueue`: the people as rows for that list, each with
-  their face, headline, grade and Yes or No, the chosen one `aria-current`.
+- `CandidateShortlistQueue`: the people as rows for that list, each the
+  kit's `InteractiveCard` with their face, headline, grade and Yes or No,
+  the chosen one selected and `aria-current`.
 - `CandidateShortlistReviewSummary`: the end of a review, the Yes and the
   No with each person's reason, and the way back.
 - `candidateShortlistProgress` and `candidateShortlistReviewLabel`: a

@@ -1,19 +1,26 @@
 // src/recruit/candidate-shortlist-review.tsx
+import { Badge } from "@epicbagel/saas-kit/primitives/badge";
 import { Button } from "@epicbagel/saas-kit/primitives/button";
 import { Card } from "@epicbagel/saas-kit/primitives/card";
 import { FlexItem } from "@epicbagel/saas-kit/primitives/flex-item";
+import { Grid } from "@epicbagel/saas-kit/primitives/grid";
 import { Heading } from "@epicbagel/saas-kit/primitives/heading";
 import { Icon } from "@epicbagel/saas-kit/primitives/icon";
+import { Inset } from "@epicbagel/saas-kit/primitives/inset";
+import { InteractiveCard } from "@epicbagel/saas-kit/primitives/interactive-card";
+import { List, ListItem } from "@epicbagel/saas-kit/primitives/list";
 import { Progress } from "@epicbagel/saas-kit/primitives/progress";
+import { Separator } from "@epicbagel/saas-kit/primitives/separator";
 import { Stack } from "@epicbagel/saas-kit/primitives/stack";
 import { Text } from "@epicbagel/saas-kit/primitives/text";
+import { useIsMobile } from "@epicbagel/saas-kit/hooks/use-mobile";
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, X } from "lucide-react";
 import {
   useEffect,
   useLayoutEffect,
   useRef
 } from "react";
-import { jsx, jsxs } from "react/jsx-runtime";
+import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 var useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 var candidateShortlistReviewLabels = {
   back: "Back",
@@ -41,6 +48,7 @@ function CandidateShortlistReview({
   ...props
 }) {
   const labels = { ...candidateShortlistReviewLabels, ...labelOverrides };
+  const isMobile = useIsMobile();
   const detailRef = useRef(null);
   const shownKey = useRef(detailKey);
   const percent = progress.total > 0 ? Math.round(progress.decided / progress.total * 100) : 0;
@@ -78,27 +86,29 @@ function CandidateShortlistReview({
             paddingX: "md",
             paddingY: "sm",
             children: [
-              /* @__PURE__ */ jsx(FlexItem, { shrink: false, children: /* @__PURE__ */ jsxs(Button, { type: "button", variant: "outline", size: "sm", onClick: onBack, children: [
+              isMobile ? (
+                // The arrow alone, so the title keeps its room; the words still name it.
+                /* @__PURE__ */ jsx(Button, { type: "button", variant: "outline", size: "icon", shrink: true, onClick: onBack, "aria-label": labels.back, title: labels.back, children: /* @__PURE__ */ jsx(Icon, { icon: ArrowLeft }) })
+              ) : /* @__PURE__ */ jsxs(Button, { type: "button", variant: "outline", size: "sm", shrink: true, onClick: onBack, children: [
                 /* @__PURE__ */ jsx(Icon, { icon: ArrowLeft }),
-                /* @__PURE__ */ jsx("span", { className: "max-md:sr-only", children: labels.back })
-              ] }) }),
+                labels.back
+              ] }),
               /* @__PURE__ */ jsxs(FlexItem, { grow: true, minWidth: "zero", children: [
                 /* @__PURE__ */ jsx(Heading, { level: 3, as: `h${titleLevel}`, truncate: true, children: title }),
-                subtitle != null && subtitle !== false ? /* @__PURE__ */ jsx(Text, { variant: "small", tone: "muted", truncate: true, className: "max-md:hidden", children: subtitle }) : null,
-                /* @__PURE__ */ jsx(Text, { variant: "small", tone: "muted", truncate: true, className: "md:hidden", children: progressText })
+                isMobile ? /* @__PURE__ */ jsx(Text, { variant: "small", tone: "muted", truncate: true, children: progressText }) : subtitle != null && subtitle !== false ? /* @__PURE__ */ jsx(Text, { variant: "small", tone: "muted", truncate: true, children: subtitle }) : null
               ] }),
-              /* @__PURE__ */ jsxs(Stack, { direction: "horizontal", gap: "sm", align: "center", shrink: false, className: "max-md:hidden", "data-slot": "candidate-shortlist-review-progress", children: [
+              isMobile ? null : /* @__PURE__ */ jsxs(Stack, { direction: "horizontal", gap: "sm", align: "center", shrink: false, "data-slot": "candidate-shortlist-review-progress", children: [
                 /* @__PURE__ */ jsx(Text, { as: "span", variant: "small", tone: "muted", whitespace: "nowrap", children: progressText }),
-                /* @__PURE__ */ jsx(
+                /* @__PURE__ */ jsx(FlexItem, { basis: "sm", shrink: false, children: /* @__PURE__ */ jsx(
                   Progress,
                   {
                     value: percent,
-                    className: "h-1 w-28",
+                    className: "h-1",
                     "aria-label": labels.progressBar,
                     "aria-valuenow": percent,
                     "aria-valuetext": progressText
                   }
-                )
+                ) })
               ] }),
               /* @__PURE__ */ jsxs(Stack, { direction: "horizontal", gap: "xs", shrink: false, children: [
                 /* @__PURE__ */ jsx(Button, { type: "button", variant: "outline", size: "icon", "aria-label": labels.previous, title: labels.previous, disabled: !onPrevious, onClick: onPrevious, children: /* @__PURE__ */ jsx(Icon, { icon: ChevronLeft }) }),
@@ -108,14 +118,10 @@ function CandidateShortlistReview({
           }
         ),
         /* @__PURE__ */ jsxs(Stack, { direction: "horizontal", gap: "none", grow: true, minHeight: "zero", children: [
-          list != null && list !== false ? /* @__PURE__ */ jsx(
-            "div",
-            {
-              "data-slot": "candidate-shortlist-review-list",
-              className: "hidden w-72 shrink-0 flex-col overflow-y-auto border-r md:flex lg:w-80",
-              children: list
-            }
-          ) : null,
+          list != null && list !== false && !isMobile ? /* @__PURE__ */ jsxs(Fragment, { children: [
+            /* @__PURE__ */ jsx(FlexItem, { "data-slot": "candidate-shortlist-review-list", basis: "lg", shrink: false, overflow: "y-auto", children: list }),
+            /* @__PURE__ */ jsx(Separator, { orientation: "vertical" })
+          ] }) : null,
           /* @__PURE__ */ jsx(
             FlexItem,
             {
@@ -127,12 +133,11 @@ function CandidateShortlistReview({
               grow: true,
               minWidth: "zero",
               overflow: "y-auto",
-              className: "outline-none",
-              children: /* @__PURE__ */ jsxs(Stack, { gap: "md", className: "mx-auto w-full max-w-2xl px-4 py-6 md:px-8 md:py-8", children: [
+              children: /* @__PURE__ */ jsx(Inset, { space: "md", children: /* @__PURE__ */ jsxs(Grid, { columns: 1, gap: "md", maxWidth: "xl", centered: true, children: [
                 alert,
                 children,
                 footer
-              ] })
+              ] }) })
             }
           )
         ] })
@@ -153,31 +158,34 @@ function CandidateShortlistQueue({
   ...props
 }) {
   const labels = { ...candidateShortlistQueueLabels, ...labelOverrides };
-  return /* @__PURE__ */ jsx("nav", { "data-slot": "candidate-shortlist-queue", "aria-label": labels.list, ...props, children: /* @__PURE__ */ jsx("ul", { role: "list", className: "m-0 list-none p-0", children: items.map((item) => {
+  return /* @__PURE__ */ jsx(Inset, { as: "nav", space: "xs", "data-slot": "candidate-shortlist-queue", "aria-label": labels.list, ...props, children: /* @__PURE__ */ jsx(List, { spacing: "tight", children: items.map((item) => {
     const current = item.id === selectedId;
-    return /* @__PURE__ */ jsx("li", { children: /* @__PURE__ */ jsxs(
-      "button",
+    return /* @__PURE__ */ jsx(ListItem, { children: /* @__PURE__ */ jsx(
+      InteractiveCard,
       {
-        type: "button",
         "data-slot": "candidate-shortlist-queue-item",
-        "aria-current": current ? "true" : void 0,
+        selected: current,
         onClick: () => onSelect(item.id),
-        className: "flex w-full items-center gap-3 border-0 border-b bg-transparent px-4 py-3 text-left transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring aria-[current=true]:bg-muted",
-        children: [
+        padding: "row",
+        radius: "lg",
+        borderWidth: "thin",
+        display: "block",
+        textSize: "sm",
+        children: /* @__PURE__ */ jsxs(Stack, { as: "span", direction: "horizontal", gap: "compact", align: "center", children: [
           item.avatar,
-          /* @__PURE__ */ jsxs(FlexItem, { grow: true, minWidth: "zero", children: [
-            /* @__PURE__ */ jsx(Text, { as: "span", display: "block", variant: "inherit", size: "sm", weight: current ? "semibold" : "medium", truncate: true, children: item.name }),
+          /* @__PURE__ */ jsxs(Stack, { as: "span", gap: "none", grow: true, minWidth: "zero", children: [
+            /* @__PURE__ */ jsx(Text, { as: "span", display: "block", variant: "inherit", weight: current ? "semibold" : "medium", truncate: true, children: item.name }),
             item.headline != null ? /* @__PURE__ */ jsx(Text, { as: "span", display: "block", variant: "small", tone: "muted", truncate: true, children: item.headline }) : null
           ] }),
           item.grade,
-          /* @__PURE__ */ jsx(Stack, { as: "span", direction: "horizontal", justify: "end", shrink: false, className: "w-12", children: item.decision === "yes" ? /* @__PURE__ */ jsxs(Text, { as: "span", display: "inline-flex", variant: "inherit", size: "xs", weight: "semibold", className: "items-center gap-0.5", children: [
+          item.decision === "yes" ? /* @__PURE__ */ jsxs(Badge, { as: "span", variant: "secondary", size: "micro-compact", gap: "xs", weight: "semibold", shrink: true, children: [
             /* @__PURE__ */ jsx(Icon, { icon: Check, size: "xs" }),
             labels.yes
-          ] }) : item.decision === "no" ? /* @__PURE__ */ jsxs(Text, { as: "span", display: "inline-flex", variant: "inherit", size: "xs", weight: "semibold", tone: "muted", className: "items-center gap-0.5", children: [
+          ] }) : item.decision === "no" ? /* @__PURE__ */ jsxs(Badge, { as: "span", variant: "outline", size: "micro-compact", gap: "xs", weight: "semibold", shrink: true, children: [
             /* @__PURE__ */ jsx(Icon, { icon: X, size: "xs" }),
             labels.no
-          ] }) : null })
-        ]
+          ] }) : null
+        ] })
       }
     ) }, item.id);
   }) }) });
@@ -211,9 +219,9 @@ function CandidateShortlistReviewSummary({
       /* @__PURE__ */ jsx(Heading, { level: 2, as: `h${titleLevel}`, children: labels.title(yes.length + no.length) }),
       /* @__PURE__ */ jsx(Text, { variant: "muted", children: labels.description(yes.length, no.length) })
     ] }),
-    /* @__PURE__ */ jsx("div", { className: "grid gap-4 sm:grid-cols-2", children: columns.map((column) => /* @__PURE__ */ jsx(Card, { padding: "md", "data-decision": column.key, children: /* @__PURE__ */ jsxs(Stack, { gap: "compact", children: [
+    /* @__PURE__ */ jsx(Grid, { columns: 2, gap: "md", children: columns.map((column) => /* @__PURE__ */ jsx(Card, { padding: "md", "data-decision": column.key, children: /* @__PURE__ */ jsxs(Stack, { gap: "compact", children: [
       /* @__PURE__ */ jsx(Heading, { level: 4, as: columnTag, children: column.heading }),
-      column.people.length > 0 ? /* @__PURE__ */ jsx("ul", { role: "list", className: "m-0 flex list-none flex-col gap-3 p-0", children: column.people.map((person) => /* @__PURE__ */ jsxs("li", { children: [
+      column.people.length > 0 ? /* @__PURE__ */ jsx(List, { spacing: "normal", children: column.people.map((person) => /* @__PURE__ */ jsxs(ListItem, { children: [
         /* @__PURE__ */ jsx(Text, { as: "span", display: "block", variant: "inherit", size: "sm", weight: "semibold", children: person.name }),
         /* @__PURE__ */ jsx(Text, { as: "span", display: "block", variant: "small", tone: "muted", children: person.reason ?? labels.noReason })
       ] }, person.id)) }) : null
