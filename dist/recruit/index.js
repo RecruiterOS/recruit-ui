@@ -1,5 +1,8 @@
 "use client";
-import "../chunk-FJ2AECWF.js";
+import "../chunk-OX3562S7.js";
+import {
+  MatchedCallCard
+} from "../chunk-7LO4BH5R.js";
 import {
   ClientProspectCard,
   ShortlistPreviewCard
@@ -11,6 +14,12 @@ import {
   relativeDateLabel
 } from "../chunk-T6REGJOH.js";
 import {
+  DocumentList,
+  DocumentListItem,
+  DocumentUploadPanel,
+  formatFileSize
+} from "../chunk-GZ572PJH.js";
+import {
   JobBriefChanges
 } from "../chunk-E7ENIJVS.js";
 import {
@@ -19,9 +28,6 @@ import {
 import {
   JobSummaryCard
 } from "../chunk-2M2W64JH.js";
-import {
-  MatchedCallCard
-} from "../chunk-7LO4BH5R.js";
 import {
   ClientSearchPage
 } from "../chunk-IXKDA5FW.js";
@@ -67,14 +73,13 @@ import {
   clientSearchThread
 } from "../chunk-5OU6GGD4.js";
 import {
+  CompanyLogo,
+  companyDomain,
+  companyLogoSources
+} from "../chunk-MJ6W4EZB.js";
+import {
   CurrentCompanyPopover
 } from "../chunk-QXRY3PXD.js";
-import {
-  DocumentList,
-  DocumentListItem,
-  DocumentUploadPanel,
-  formatFileSize
-} from "../chunk-GZ572PJH.js";
 import {
   CandidateShortlistNote
 } from "../chunk-BF6GDZLT.js";
@@ -414,6 +419,7 @@ export {
   ClientSearchPage,
   ClientSearchProgressPanel,
   ClientSearchQuestion,
+  CompanyLogo,
   CurrentCompanyLabel,
   CurrentCompanyPopover,
   DocumentList,
@@ -445,6 +451,8 @@ export {
   candidateShortlistReviewSummaryLabels,
   clientSearchLabels,
   clientSearchThread,
+  companyDomain,
+  companyLogoSources,
   defaultOutreachDraftActions,
   exactDateLabel,
   formatFactValue,

@@ -5,6 +5,10 @@ from a GitHub commit, so pin the commit that carries the version you want.
 Until 1.0, a minor release may change the public API; each such change is
 listed under **Breaking**, with what to do instead.
 
+## 0.44.0
+
+- Adds `CompanyLogo` for stored logos and company initials. Set `lookupByDomain` to use the recorded website domain for provider fallbacks. `monochrome={false}` preserves brand colours.
+
 ## 0.43.0
 
 - Added `RelativeDate` at `@recruiteros/recruit-ui/recruit/relative-date`. It shows a relative date and opens its exact local timestamp by pointer or keyboard. The entry also exports the date parsing and formatting helpers.
