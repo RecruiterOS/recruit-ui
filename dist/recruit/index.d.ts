@@ -72,6 +72,7 @@ export { JobClientBadge, JobClientBadgeProps } from './job-client-badge.js';
 export { JobSearchProgress, JobSearchProgressLabels, JobSearchProgressProps, JobSearchStep, JobSearchStepState } from './job-search-progress.js';
 export { JobSummaryCard, JobSummaryCardProps, JobSummaryFact } from './job-summary-card.js';
 export { MatchedCallCard, MatchedCallCardLabels, MatchedCallCardProps, MatchedCallLinkPerson } from './matched-call-card.js';
+export { RelativeDate, RelativeDateProps, RelativeDateValue, exactDateLabel, parseDateValue, relativeDateLabel } from './relative-date.js';
 export { SourcingStepShownStatus, SourcingStepStatus, SourcingTrace, SourcingTraceLabels, SourcingTraceProps, SourcingTraceStep, sourcingStepShownStatus, sourcingTraceLabels, sourcingTraceSummary } from './sourcing-trace.js';
 export { CallInsights, CallInsightsStatus, CallPerson, CallTranscript, SearchCallPeople, normalizeCallParticipants, normalizeCallSegments } from './call-data.js';
 export { CallParticipant, CallSegment } from '@epicbagel/saas-kit/primitives/call-card';

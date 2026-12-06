@@ -1,9 +1,15 @@
 "use client";
-import "../chunk-A3SM23CV.js";
+import "../chunk-FJ2AECWF.js";
 import {
   ClientProspectCard,
   ShortlistPreviewCard
 } from "../chunk-PKKH3NTY.js";
+import {
+  RelativeDate,
+  exactDateLabel,
+  parseDateValue,
+  relativeDateLabel
+} from "../chunk-T6REGJOH.js";
 import {
   JobBriefChanges
 } from "../chunk-E7ENIJVS.js";
@@ -420,6 +426,7 @@ export {
   JobSummaryCard,
   MatchedCallCard,
   RecordReviewCard,
+  RelativeDate,
   SHORTLIST_SWIPE_DISTANCE,
   ShortlistPreviewCard,
   SourcingTrace,
@@ -439,6 +446,7 @@ export {
   clientSearchLabels,
   clientSearchThread,
   defaultOutreachDraftActions,
+  exactDateLabel,
   formatFactValue,
   formatFileSize,
   formatJobBriefSalary,
@@ -454,6 +462,8 @@ export {
   normalizeCallSegments,
   normalizeCandidateGrade,
   outreachDraftCopyText,
+  parseDateValue,
+  relativeDateLabel,
   sourcingStepShownStatus,
   sourcingTraceLabels,
   sourcingTraceSummary,
