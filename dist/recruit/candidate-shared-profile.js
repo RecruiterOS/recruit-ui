@@ -1,8 +1,8 @@
 "use client";
 import {
   CandidateSharedProfile
-} from "../chunk-NZLS4N4B.js";
-import "../chunk-NJA346AJ.js";
+} from "../chunk-S4QTWLWD.js";
+import "../chunk-EEJ2ZNHM.js";
 import "../chunk-S6VNT7YQ.js";
 import "../chunk-XTAH2XJR.js";
 import "../chunk-MQMPVZLZ.js";
@@ -17,7 +17,7 @@ import "../chunk-JNUWDHFV.js";
 import "../chunk-TR6R7XYB.js";
 import "../chunk-6AK4I7KG.js";
 import "../chunk-YKEE5RQG.js";
-import "../chunk-BQ4XXGLP.js";
+import "../chunk-D6N35K23.js";
 import "../chunk-WMD6M2IP.js";
 import "../chunk-WJ22QD5G.js";
 import "../chunk-ERWPC67G.js";

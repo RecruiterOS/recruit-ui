@@ -30,7 +30,7 @@ var _chunkLIC3YNUNcjs = require('./chunk-LIC3YNUN.cjs');
 var _chunkD5BXTRVNcjs = require('./chunk-D5BXTRVN.cjs');
 
 
-var _chunk24HXMKK7cjs = require('./chunk-24HXMKK7.cjs');
+var _chunkNJXTXXXFcjs = require('./chunk-NJXTXXXF.cjs');
 
 
 var _chunkX6GX3U3Xcjs = require('./chunk-X6GX3U3X.cjs');
@@ -200,7 +200,7 @@ function CandidateSharedProfileHeader({
   const hasRole = present(person.title) || present(person.company);
   const hasFacts = present(person.location) || person.yearsExperience != null;
   return /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-    _chunk24HXMKK7cjs.CandidateProfileHeader,
+    _chunkNJXTXXXFcjs.CandidateProfileHeader,
     {
       ...sharedProfileRootAttributes(props),
       className: _utils.cn.call(void 0, SHARED_PROFILE_WRAP, className),

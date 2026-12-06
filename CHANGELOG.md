@@ -5,6 +5,21 @@ from a GitHub commit, so pin the commit that carries the version you want.
 Until 1.0, a minor release may change the public API; each such change is
 listed under **Breaking**, with what to do instead.
 
+## 0.45.0
+
+- `InterviewScheduler` accepts an `entryTimeZone` for the form and an optional
+  second clock in `timeZone`. It reports skipped local times, identifies the
+  first occurrence of a repeated time, and preserves the original instant on
+  edits that leave the time alone. `InterviewSchedulerLabels` covers its fields,
+  actions, status and validation messages.
+- `PlacementTermsBlock` accepts a salary without an agency fee.
+- `CandidatePipelineBoard.defaultStage` opens the named stage on a phone.
+  The kit keeps the columns in pipeline order and preserves the reader's tab
+  selection. Move controls expose the host's label as their accessible name.
+- `CandidateProfileHeader` wraps wide aside actions below the identity where
+  they would otherwise overlap the name.
+- The minimum supported SaaS Kit version is 1.54.0.
+
 ## 0.44.0
 
 - Adds `CompanyLogo` for stored logos and company initials. Set `lookupByDomain` to use the recorded website domain for provider fallbacks. `monochrome={false}` preserves brand colours.
