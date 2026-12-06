@@ -100,6 +100,7 @@
     "src/recruit/pending-action.ts",
     "src/recruit/placement-summary-blocks.tsx",
     "src/recruit/shared-profile-attributes.ts",
+    "src/recruit/company-logo.tsx",
     "src/recruit/relative-date.tsx",
     "src/recruit/sourcing-trace.tsx",
     "src/recruit/touch-targets.ts",

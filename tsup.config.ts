@@ -83,6 +83,7 @@ export default defineConfig({
     "src/recruit/job-search-progress.tsx",
     "src/recruit/job-summary-card.tsx",
     "src/recruit/matched-call-card.tsx",
+    "src/recruit/company-logo.tsx",
     "src/recruit/relative-date.tsx",
     "src/recruit/sourcing-trace.tsx"
   ],

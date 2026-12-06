@@ -68,6 +68,7 @@ const clientEntryBases = [
   "recruit/job-search-progress",
   "recruit/job-summary-card",
   "recruit/matched-call-card",
+  "recruit/company-logo",
   "recruit/relative-date",
   "recruit/sourcing-trace",
 ];

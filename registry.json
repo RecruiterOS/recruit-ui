@@ -463,6 +463,11 @@
           "type": "registry:ui"
         },
         {
+          "path": "src/recruit/company-logo.tsx",
+          "target": "components/recruit-ui/recruit/company-logo.tsx",
+          "type": "registry:ui"
+        },
+        {
           "path": "src/recruit/current-company-label.tsx",
           "target": "components/recruit-ui/recruit/current-company-label.tsx",
           "type": "registry:ui"

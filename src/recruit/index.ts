@@ -74,5 +74,6 @@ export * from "./job-client-badge";
 export * from "./job-search-progress";
 export * from "./job-summary-card";
 export * from "./matched-call-card";
+export * from "./company-logo";
 export * from "./relative-date";
 export * from "./sourcing-trace";
