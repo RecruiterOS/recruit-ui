@@ -51,6 +51,8 @@ const clientEntryBases = [
   "recruit/candidate-shared-profile-button",
   "recruit/candidate-shared-profile-sections",
   "recruit/candidate-shortlist",
+  "recruit/candidate-shortlist-card",
+  "recruit/candidate-shortlist-review",
   "recruit/candidate-signal-list",
   "recruit/candidate-signal-menu",
   "recruit/candidate-stage-actions",
@@ -66,6 +68,8 @@ const clientEntryBases = [
   "recruit/job-search-progress",
   "recruit/job-summary-card",
   "recruit/matched-call-card",
+  "recruit/company-logo",
+  "recruit/relative-date",
   "recruit/sourcing-trace",
 ];
 const clientEntries = clientEntryBases.flatMap((entry) => [

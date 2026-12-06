@@ -1,5 +1,24 @@
 "use client";
-import "./chunk-OJ6HOGSH.js";
+import "./chunk-OX3562S7.js";
+import {
+  MatchedCallCard
+} from "./chunk-7LO4BH5R.js";
+import {
+  ClientProspectCard,
+  ShortlistPreviewCard
+} from "./chunk-PKKH3NTY.js";
+import {
+  RelativeDate,
+  exactDateLabel,
+  parseDateValue,
+  relativeDateLabel
+} from "./chunk-T6REGJOH.js";
+import {
+  DocumentList,
+  DocumentListItem,
+  DocumentUploadPanel,
+  formatFileSize
+} from "./chunk-GZ572PJH.js";
 import {
   JobBriefChanges
 } from "./chunk-E7ENIJVS.js";
@@ -10,62 +29,29 @@ import {
   JobSummaryCard
 } from "./chunk-2M2W64JH.js";
 import {
-  MatchedCallCard
-} from "./chunk-7LO4BH5R.js";
-import {
-  ClientProspectCard,
-  ShortlistPreviewCard
-} from "./chunk-PKKH3NTY.js";
-import {
   ClientSearchPage
-} from "./chunk-2SCVG352.js";
-import {
-  CurrentCompanyPopover
-} from "./chunk-QXRY3PXD.js";
-import {
-  DocumentList,
-  DocumentListItem,
-  DocumentUploadPanel,
-  formatFileSize
-} from "./chunk-GZ572PJH.js";
-import {
-  CandidateSignalList
-} from "./chunk-5NTFYUS6.js";
-import {
-  CandidateSignalMenu
-} from "./chunk-PKH6IZ3T.js";
-import {
-  CandidateStageActions
-} from "./chunk-A4CA7P4F.js";
-import {
-  CandidateSuggestedRolesPanel
-} from "./chunk-VYIPKB27.js";
+} from "./chunk-IXKDA5FW.js";
 import {
   ClientSearchConversation
-} from "./chunk-3GBN2Y43.js";
+} from "./chunk-FEXMHS3W.js";
 import {
   ClientSearchBriefPanel,
   ClientSearchCallButton,
   ClientSearchCallPrompt,
   ClientSearchDelivery,
+  ClientSearchDeliveryReview,
   ClientSearchLive,
   ClientSearchNextActions,
   ClientSearchProgressPanel,
   ClientSearchQuestion,
   clientSearchLabels
-} from "./chunk-OLQ64BJK.js";
-import {
-  JobSearchProgress
-} from "./chunk-TPB2PWPX.js";
+} from "./chunk-ZOTCLVNA.js";
 import {
   SourcingTrace,
   sourcingStepShownStatus,
   sourcingTraceLabels,
   sourcingTraceSummary
 } from "./chunk-JVTDFZNJ.js";
-import {
-  clientSearchThread
-} from "./chunk-5OU6GGD4.js";
 import {
   JobBriefCard
 } from "./chunk-UEPDO3XM.js";
@@ -81,8 +67,46 @@ import {
   jobBriefView
 } from "./chunk-5F2DPU3C.js";
 import {
+  JobSearchProgress
+} from "./chunk-TPB2PWPX.js";
+import {
+  clientSearchThread
+} from "./chunk-5OU6GGD4.js";
+import {
+  CompanyLogo,
+  companyDomain,
+  companyLogoSources
+} from "./chunk-MJ6W4EZB.js";
+import {
+  CurrentCompanyPopover
+} from "./chunk-QXRY3PXD.js";
+import {
+  CandidateShortlistNote
+} from "./chunk-BF6GDZLT.js";
+import {
+  CandidateShortlistQueue,
+  CandidateShortlistReview,
+  CandidateShortlistReviewSummary,
+  SHORTLIST_SWIPE_DISTANCE,
+  candidateShortlistQueueLabels,
+  candidateShortlistReviewLabels,
+  candidateShortlistReviewSummaryLabels
+} from "./chunk-F7QASOEP.js";
+import {
   CandidateShortlist
 } from "./chunk-J6AD2LEO.js";
+import {
+  CandidateSignalList
+} from "./chunk-5NTFYUS6.js";
+import {
+  CandidateSignalMenu
+} from "./chunk-PKH6IZ3T.js";
+import {
+  CandidateStageActions
+} from "./chunk-A4CA7P4F.js";
+import {
+  CandidateSuggestedRolesPanel
+} from "./chunk-VYIPKB27.js";
 import {
   CandidateReviewCard,
   RecordReviewCard
@@ -104,7 +128,7 @@ import {
 } from "./chunk-3PLNO5JF.js";
 import {
   CandidateSharedProfile
-} from "./chunk-U2R3Q5K6.js";
+} from "./chunk-S4QTWLWD.js";
 import {
   CandidateSharedProfileAnswer,
   CandidateSharedProfileFit,
@@ -115,16 +139,19 @@ import {
   CandidateSharedProfileSwitcher,
   CandidateSharedProfileVoiceNote,
   candidateSharedProfileLabels
-} from "./chunk-IITZLDIN.js";
-import {
-  CurrentCompanyLabel
-} from "./chunk-XTAH2XJR.js";
+} from "./chunk-EEJ2ZNHM.js";
 import {
   useCandidateVoiceNote
 } from "./chunk-S6VNT7YQ.js";
 import {
-  CandidateShortlistNote
-} from "./chunk-BF6GDZLT.js";
+  CurrentCompanyLabel
+} from "./chunk-XTAH2XJR.js";
+import {
+  CandidateShortlistCard,
+  candidateShortlistCardLabels,
+  candidateShortlistProgress,
+  candidateShortlistReviewLabel
+} from "./chunk-7IDGU2NG.js";
 import {
   CandidatePresentationRecorder,
   supportedRecordingMimeType
@@ -165,7 +192,7 @@ import {
 } from "./chunk-3OWWB6XI.js";
 import {
   CandidatePipelineBoard
-} from "./chunk-BUDFO5AO.js";
+} from "./chunk-ECBU4KOS.js";
 import {
   CandidatePipelineCard
 } from "./chunk-ORH7GKTA.js";
@@ -207,10 +234,10 @@ import {
 } from "./chunk-6DUL7U2Q.js";
 import {
   CandidateClientDecision
-} from "./chunk-SEM4JFXM.js";
+} from "./chunk-RFN56L2I.js";
 import {
   CandidateReviewActionRow
-} from "./chunk-Z63PQB6T.js";
+} from "./chunk-M45GWMJ5.js";
 import {
   CandidateContactChannelsMenu
 } from "./chunk-LBAMUWXA.js";
@@ -372,7 +399,11 @@ export {
   CandidateSharedProfileSwitcher,
   CandidateSharedProfileVoiceNote,
   CandidateShortlist,
+  CandidateShortlistCard,
   CandidateShortlistNote,
+  CandidateShortlistQueue,
+  CandidateShortlistReview,
+  CandidateShortlistReviewSummary,
   CandidateSignalList,
   CandidateSignalMenu,
   CandidateStageActions,
@@ -386,11 +417,13 @@ export {
   ClientSearchCallPrompt,
   ClientSearchConversation,
   ClientSearchDelivery,
+  ClientSearchDeliveryReview,
   ClientSearchLive,
   ClientSearchNextActions,
   ClientSearchPage,
   ClientSearchProgressPanel,
   ClientSearchQuestion,
+  CompanyLogo,
   CurrentCompanyLabel,
   CurrentCompanyPopover,
   DocumentList,
@@ -403,6 +436,8 @@ export {
   JobSummaryCard,
   MatchedCallCard,
   RecordReviewCard,
+  RelativeDate,
+  SHORTLIST_SWIPE_DISTANCE,
   ShortlistPreviewCard,
   SourcingTrace,
   candidateCoverSeed,
@@ -412,9 +447,18 @@ export {
   candidateShareDialogLabels,
   candidateShareLinkText,
   candidateSharedProfileLabels,
+  candidateShortlistCardLabels,
+  candidateShortlistProgress,
+  candidateShortlistQueueLabels,
+  candidateShortlistReviewLabel,
+  candidateShortlistReviewLabels,
+  candidateShortlistReviewSummaryLabels,
   clientSearchLabels,
   clientSearchThread,
+  companyDomain,
+  companyLogoSources,
   defaultOutreachDraftActions,
+  exactDateLabel,
   formatCalendarDate,
   formatFactValue,
   formatFileSize,
@@ -432,6 +476,8 @@ export {
   normalizeCandidateGrade,
   outreachDraftCopyText,
   parseCalendarDate,
+  parseDateValue,
+  relativeDateLabel,
   sourcingStepShownStatus,
   sourcingTraceLabels,
   sourcingTraceSummary,

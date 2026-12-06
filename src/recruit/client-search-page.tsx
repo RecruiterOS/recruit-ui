@@ -6,7 +6,7 @@ import { PageHeader } from "@epicbagel/saas-kit/primitives/page-header";
 import { PageShell } from "@epicbagel/saas-kit/primitives/page-shell";
 import { Stack } from "@epicbagel/saas-kit/primitives/stack";
 import { Text } from "@epicbagel/saas-kit/primitives/text";
-import { useState, type HTMLAttributes, type ReactNode } from "react";
+import { useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from "react";
 
 import type { CandidateClientDecisionLabels } from "./candidate-client-decision";
 import type { CandidateDecisionChoice } from "./candidate-decision-buttons";
@@ -21,6 +21,7 @@ import {
   ClientSearchCallButton,
   ClientSearchCallPrompt,
   ClientSearchDelivery,
+  ClientSearchDeliveryReview,
   ClientSearchLive,
   ClientSearchNextActions,
   ClientSearchProgressPanel,
@@ -31,6 +32,7 @@ import {
   type ClientSearchLabels,
   type ClientSearchPerson,
 } from "./client-search-sections";
+import { CandidateShortlistCard } from "./candidate-shortlist-card";
 import { JobBriefCard } from "./job-brief-card";
 import { jobBriefView, type JobBriefContent, type JobBriefViewOptions } from "./job-brief-view";
 import type { JobSearchProgressLabels, JobSearchStep } from "./job-search-progress";
@@ -128,6 +130,15 @@ export interface ClientSearchPageProps
   onCallPromptOpenChange?: (open: boolean) => void;
   /** Each delivery of people, oldest first. An open search shows them newest first. */
   deliveries?: readonly ClientSearchDeliveryItem[];
+  /**
+   * How an open search shows each delivery. `cards` (the default) is a card
+   * for each person under the delivery's heading. `review` is one compact
+   * card (`CandidateShortlistCard`: its people's faces, how many are
+   * answered, and one button), which opens the delivery in a review of its
+   * own in the page's place (`ClientSearchDeliveryReview`), a person at a
+   * time; its way back returns to the page, with focus on that button.
+   */
+  deliveryView?: "cards" | "review";
   /** Runs that delivered nobody, each folded to one line under the deliveries. */
   otherRuns?: readonly ClientSearchRun[];
   /** Saves the reader's Yes or No on a person, with their reason, as `ClientSearchDelivery` takes it. */
@@ -263,6 +274,7 @@ export function ClientSearchPage({
   callPromptOpen,
   onCallPromptOpenChange,
   deliveries = NO_DELIVERIES,
+  deliveryView = "cards",
   otherRuns = NO_RUNS,
   onDecide,
   reasonOptional,
@@ -332,8 +344,51 @@ export function ClientSearchPage({
         }
       : undefined;
 
+  // The delivery under review, when deliveries show as compact cards; and the card button to come back to.
+  const [reviewing, setReviewing] = useState<string | null>(null);
+  const reviewButtons = useRef(new Map<string, HTMLButtonElement>());
+  const returnTo = useRef<string | null>(null);
+  const reviewed = !draft && deliveryView === "review" ? deliveries.find((delivery) => delivery.id === reviewing) : undefined;
+  useEffect(() => {
+    if (reviewed || returnTo.current === null) return;
+    reviewButtons.current.get(returnTo.current)?.focus();
+    returnTo.current = null;
+  }, [reviewed]);
+
   const showsCall = bookable !== null && !draft;
   const hasHeaderActions = Boolean(brief) || showsCall || steps.length > 0;
+
+  if (reviewed) {
+    return (
+      <Stack
+        data-slot="client-search-page"
+        data-view="review"
+        data-read-only={readOnly || undefined}
+        gap="none"
+        grow
+        height="full"
+        minHeight="zero"
+        {...props}
+      >
+        <ClientSearchDeliveryReview
+          key={reviewed.id}
+          title={reviewed.title}
+          subtitle={title}
+          people={reviewed.people}
+          onBack={() => {
+            returnTo.current = reviewed.id;
+            setReviewing(null);
+          }}
+          onDecide={onDecide}
+          reasonOptional={reasonOptional}
+          reasonSuggestions={reasonSuggestions}
+          readOnly={readOnly}
+          labels={labels}
+          decisionLabels={decisionLabels}
+        />
+      </Stack>
+    );
+  }
 
   return (
     <Stack
@@ -437,7 +492,34 @@ export function ClientSearchPage({
               labels={labels}
             />
 
-            {[...deliveries].reverse().map((delivery) => (
+            {[...deliveries].reverse().map((delivery) =>
+              deliveryView === "review" ? (
+                <Stack key={delivery.id} gap="md" data-slot="client-search-delivery">
+                  <CandidateShortlistCard
+                    title={delivery.title}
+                    description={present(delivery.description) ? delivery.description : text.deliveryDescription}
+                    people={delivery.people.map((person) => ({ id: person.id, name: person.name, photoUrl: person.photoUrl }))}
+                    decisions={{
+                      yes: delivery.people.filter((person) => person.decision === "yes").length,
+                      no: delivery.people.filter((person) => person.decision === "no").length,
+                    }}
+                    onReview={() => setReviewing(delivery.id)}
+                    reviewRef={(button) => {
+                      if (button) reviewButtons.current.set(delivery.id, button);
+                      else reviewButtons.current.delete(delivery.id);
+                    }}
+                    empty={text.deliveryEmpty}
+                  />
+                  {delivery.runSteps && delivery.runSteps.length > 0 ? (
+                    <SourcingTrace
+                      steps={delivery.runSteps}
+                      agentName={agentName}
+                      labels={traceLabels}
+                      markdownComponents={markdownComponents}
+                    />
+                  ) : null}
+                </Stack>
+              ) : (
               <ClientSearchDelivery
                 key={delivery.id}
                 title={delivery.title}
@@ -454,7 +536,8 @@ export function ClientSearchPage({
                 decisionLabels={decisionLabels}
                 traceLabels={traceLabels}
               />
-            ))}
+              ),
+            )}
 
             {otherRuns.map((run) => (
               <SourcingTrace

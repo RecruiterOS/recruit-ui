@@ -1,17 +1,18 @@
 import {
   ClientSearchConversation
-} from "./chunk-3GBN2Y43.js";
+} from "./chunk-FEXMHS3W.js";
 import {
   ClientSearchBriefPanel,
   ClientSearchCallButton,
   ClientSearchCallPrompt,
   ClientSearchDelivery,
+  ClientSearchDeliveryReview,
   ClientSearchLive,
   ClientSearchNextActions,
   ClientSearchProgressPanel,
   ClientSearchQuestion,
   clientSearchLabels
-} from "./chunk-OLQ64BJK.js";
+} from "./chunk-ZOTCLVNA.js";
 import {
   SourcingTrace
 } from "./chunk-JVTDFZNJ.js";
@@ -21,6 +22,9 @@ import {
 import {
   jobBriefView
 } from "./chunk-5F2DPU3C.js";
+import {
+  CandidateShortlistCard
+} from "./chunk-7IDGU2NG.js";
 
 // src/recruit/client-search-page.tsx
 import { FlexItem } from "@epicbagel/saas-kit/primitives/flex-item";
@@ -28,7 +32,7 @@ import { PageHeader } from "@epicbagel/saas-kit/primitives/page-header";
 import { PageShell } from "@epicbagel/saas-kit/primitives/page-shell";
 import { Stack } from "@epicbagel/saas-kit/primitives/stack";
 import { Text } from "@epicbagel/saas-kit/primitives/text";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 var NO_STEPS = [];
 var NO_THREAD = [];
@@ -79,6 +83,7 @@ function ClientSearchPage({
   callPromptOpen,
   onCallPromptOpenChange,
   deliveries = NO_DELIVERIES,
+  deliveryView = "cards",
   otherRuns = NO_RUNS,
   onDecide,
   reasonOptional,
@@ -129,8 +134,51 @@ function ClientSearchPage({
     }
     return track(onAction?.(action));
   } : void 0;
+  const [reviewing, setReviewing] = useState(null);
+  const reviewButtons = useRef(/* @__PURE__ */ new Map());
+  const returnTo = useRef(null);
+  const reviewed = !draft && deliveryView === "review" ? deliveries.find((delivery) => delivery.id === reviewing) : void 0;
+  useEffect(() => {
+    if (reviewed || returnTo.current === null) return;
+    reviewButtons.current.get(returnTo.current)?.focus();
+    returnTo.current = null;
+  }, [reviewed]);
   const showsCall = bookable !== null && !draft;
   const hasHeaderActions = Boolean(brief) || showsCall || steps.length > 0;
+  if (reviewed) {
+    return /* @__PURE__ */ jsx(
+      Stack,
+      {
+        "data-slot": "client-search-page",
+        "data-view": "review",
+        "data-read-only": readOnly || void 0,
+        gap: "none",
+        grow: true,
+        height: "full",
+        minHeight: "zero",
+        ...props,
+        children: /* @__PURE__ */ jsx(
+          ClientSearchDeliveryReview,
+          {
+            title: reviewed.title,
+            subtitle: title,
+            people: reviewed.people,
+            onBack: () => {
+              returnTo.current = reviewed.id;
+              setReviewing(null);
+            },
+            onDecide,
+            reasonOptional,
+            reasonSuggestions,
+            readOnly,
+            labels,
+            decisionLabels
+          },
+          reviewed.id
+        )
+      }
+    );
+  }
   return /* @__PURE__ */ jsxs(
     Stack,
     {
@@ -225,25 +273,55 @@ function ClientSearchPage({
                     labels
                   }
                 ),
-                [...deliveries].reverse().map((delivery) => /* @__PURE__ */ jsx(
-                  ClientSearchDelivery,
-                  {
-                    title: delivery.title,
-                    description: delivery.description,
-                    people: delivery.people,
-                    runSteps: delivery.runSteps,
-                    agentName,
-                    onDecide,
-                    reasonOptional,
-                    reasonSuggestions,
-                    readOnly,
-                    markdownComponents,
-                    labels,
-                    decisionLabels,
-                    traceLabels
-                  },
-                  delivery.id
-                )),
+                [...deliveries].reverse().map(
+                  (delivery) => deliveryView === "review" ? /* @__PURE__ */ jsxs(Stack, { gap: "md", "data-slot": "client-search-delivery", children: [
+                    /* @__PURE__ */ jsx(
+                      CandidateShortlistCard,
+                      {
+                        title: delivery.title,
+                        description: present(delivery.description) ? delivery.description : text.deliveryDescription,
+                        people: delivery.people.map((person) => ({ id: person.id, name: person.name, photoUrl: person.photoUrl })),
+                        decisions: {
+                          yes: delivery.people.filter((person) => person.decision === "yes").length,
+                          no: delivery.people.filter((person) => person.decision === "no").length
+                        },
+                        onReview: () => setReviewing(delivery.id),
+                        reviewRef: (button) => {
+                          if (button) reviewButtons.current.set(delivery.id, button);
+                          else reviewButtons.current.delete(delivery.id);
+                        },
+                        empty: text.deliveryEmpty
+                      }
+                    ),
+                    delivery.runSteps && delivery.runSteps.length > 0 ? /* @__PURE__ */ jsx(
+                      SourcingTrace,
+                      {
+                        steps: delivery.runSteps,
+                        agentName,
+                        labels: traceLabels,
+                        markdownComponents
+                      }
+                    ) : null
+                  ] }, delivery.id) : /* @__PURE__ */ jsx(
+                    ClientSearchDelivery,
+                    {
+                      title: delivery.title,
+                      description: delivery.description,
+                      people: delivery.people,
+                      runSteps: delivery.runSteps,
+                      agentName,
+                      onDecide,
+                      reasonOptional,
+                      reasonSuggestions,
+                      readOnly,
+                      markdownComponents,
+                      labels,
+                      decisionLabels,
+                      traceLabels
+                    },
+                    delivery.id
+                  )
+                ),
                 otherRuns.map((run) => /* @__PURE__ */ jsx(
                   SourcingTrace,
                   {

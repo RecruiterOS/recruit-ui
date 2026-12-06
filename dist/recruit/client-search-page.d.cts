@@ -14,6 +14,8 @@ import './client-search-thread.cjs';
 import './candidate-cover-header.cjs';
 import '../candidate-empty-copy-CZmg2ZoX.cjs';
 import './candidate-review-card.cjs';
+import './candidate-shortlist-review.cjs';
+import './candidate-shortlist-card.cjs';
 
 /** A sourcing run that delivered nobody, as the page lists it under the deliveries. */
 interface ClientSearchRun {
@@ -105,6 +107,15 @@ interface ClientSearchPageProps extends Omit<HTMLAttributes<HTMLElement>, "title
     onCallPromptOpenChange?: (open: boolean) => void;
     /** Each delivery of people, oldest first. An open search shows them newest first. */
     deliveries?: readonly ClientSearchDeliveryItem[];
+    /**
+     * How an open search shows each delivery. `cards` (the default) is a card
+     * for each person under the delivery's heading. `review` is one compact
+     * card (`CandidateShortlistCard`: its people's faces, how many are
+     * answered, and one button), which opens the delivery in a review of its
+     * own in the page's place (`ClientSearchDeliveryReview`), a person at a
+     * time; its way back returns to the page, with focus on that button.
+     */
+    deliveryView?: "cards" | "review";
     /** Runs that delivered nobody, each folded to one line under the deliveries. */
     otherRuns?: readonly ClientSearchRun[];
     /** Saves the reader's Yes or No on a person, with their reason, as `ClientSearchDelivery` takes it. */
@@ -176,6 +187,6 @@ interface ClientSearchPageProps extends Omit<HTMLAttributes<HTMLElement>, "title
  * `data-view` (`conversation` or `open`) and `data-read-only` on a read-only
  * page; each section inside keeps its own.
  */
-declare function ClientSearchPage({ title, eyebrow, subtitle, agentName, steps, brief, briefOptions, draft, thread, awaitingReply, suggestedReplies, onReply, maxFiles, chat, question, onAnswer, searching, liveSteps, actions, onAction, actionsNeedCall, callPromptOpen, onCallPromptOpenChange, deliveries, otherRuns, onDecide, reasonOptional, reasonSuggestions, call, readOnly, markdownComponents, labels, decisionLabels, traceLabels, progressLabels, ...props }: ClientSearchPageProps): react.JSX.Element;
+declare function ClientSearchPage({ title, eyebrow, subtitle, agentName, steps, brief, briefOptions, draft, thread, awaitingReply, suggestedReplies, onReply, maxFiles, chat, question, onAnswer, searching, liveSteps, actions, onAction, actionsNeedCall, callPromptOpen, onCallPromptOpenChange, deliveries, deliveryView, otherRuns, onDecide, reasonOptional, reasonSuggestions, call, readOnly, markdownComponents, labels, decisionLabels, traceLabels, progressLabels, ...props }: ClientSearchPageProps): react.JSX.Element;
 
 export { ClientSearchPage, type ClientSearchPageProps, type ClientSearchRun };

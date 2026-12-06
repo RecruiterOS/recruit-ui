@@ -190,7 +190,7 @@ function formatTime(date: Date, locale: string, timeZone: string) {
 const zoneName = (timeZone: string) => timeZone.replaceAll("_", " ");
 
 function InterviewTimeFields({ id, booked, locale, entryZone, timeZone, timeZoneLabel, text }: {
-  id: string; booked?: Date; locale: string; entryZone: string; timeZone: string; timeZoneLabel: string;
+  id: string; booked?: Date; locale: string; entryZone: string; timeZone?: string; timeZoneLabel: string;
   text: InterviewSchedulerLabels;
 }) {
   // The entry zone's wall clock at the booked instant, the "Z" standing for the zone.
@@ -218,7 +218,7 @@ function InterviewTimeFields({ id, booked, locale, entryZone, timeZone, timeZone
       {when.kind === "repeated" && <Text size="sm" tone="muted" aria-live="polite">
         {text.timeRepeated(formatTime(when.instant, locale, entryZone), when.which)}
       </Text>}
-      {local && timeZone !== "UTC" && timeZone !== entryZone && <Text size="sm" tone="muted" aria-live="polite">
+      {local && timeZone && timeZone !== entryZone && <Text size="sm" tone="muted" aria-live="polite">
         {timeZoneLabel} · {formatTime(local, locale, timeZone)}
       </Text>}
     </Stack>
@@ -232,7 +232,7 @@ const STATUS_LABEL = { SCHEDULED: "scheduled", COMPLETED: "completed", CANCELLED
  * and invitations. The form's date and time are in UTC, or in
  * `entryTimeZone`; either way the callbacks receive a UTC instant.
  */
-export function InterviewScheduler({ candidate, candidateMedia, role, appointment, defaults, entryTimeZone, timeZone = "UTC", timeZoneLabel = zoneName(timeZone), locale = "en-GB", labels, onSchedule, onUpdate }: InterviewSchedulerProps) {
+export function InterviewScheduler({ candidate, candidateMedia, role, appointment, defaults, entryTimeZone, timeZone, timeZoneLabel = zoneName(timeZone ?? "UTC"), locale = "en-GB", labels, onSchedule, onUpdate }: InterviewSchedulerProps) {
   const text = { ...DEFAULT_LABELS, ...labels };
   const entryZone = entryTimeZone ?? "UTC";
   const id = useId();
@@ -315,13 +315,13 @@ export function InterviewScheduler({ candidate, candidateMedia, role, appointmen
         <PanelSection border="top" paddingX="lg" paddingTop="lg" paddingBottom="lg">
           <Stack gap="md">
             {date && (entryTimeZone === undefined ? <Stack gap="xs">
-              {timeZone !== "UTC" && <Text size="sm" tone="muted">{timeZoneLabel}</Text>}
-              <Text weight="semibold"><time dateTime={appointment.scheduledAt}>{formatTime(date, locale, timeZone)}</time></Text>
-              {timeZone !== "UTC" && <Text size="sm" tone="muted">{formatTime(date, locale, "UTC")}</Text>}
+              {timeZone && timeZone !== "UTC" && <Text size="sm" tone="muted">{timeZoneLabel}</Text>}
+              <Text weight="semibold"><time dateTime={appointment.scheduledAt}>{formatTime(date, locale, timeZone ?? "UTC")}</time></Text>
+              {timeZone && timeZone !== "UTC" && <Text size="sm" tone="muted">{formatTime(date, locale, "UTC")}</Text>}
             </Stack> : <Stack gap="xs">
               {/* In the zone it was booked in first, then on the second clock. */}
               <Text weight="semibold"><time dateTime={appointment.scheduledAt}>{formatTime(date, locale, entryZone)}</time></Text>
-              {timeZone !== "UTC" && timeZone !== entryZone && <Text size="sm" tone="muted">
+              {timeZone && timeZone !== entryZone && <Text size="sm" tone="muted">
                 {timeZoneLabel} · {formatTime(date, locale, timeZone)}
               </Text>}
             </Stack>)}

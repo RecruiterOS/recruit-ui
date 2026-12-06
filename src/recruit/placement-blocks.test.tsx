@@ -116,6 +116,16 @@ describe("the interview block in the recruiter's own zone", () => {
     expect(onUpdate).toHaveBeenCalledWith(expect.objectContaining({ scheduledAt: "2027-12-13T15:30:00.000Z" }));
   });
 
+  it("shows an explicitly requested UTC second clock while editing and after booking", () => {
+    const appointment = { ...saved, scheduledAt: "2027-07-12T13:30:00.000Z" };
+    render(<InterviewScheduler {...london} appointment={appointment} onSchedule={vi.fn()} onUpdate={vi.fn()}
+      timeZone="UTC" timeZoneLabel="Coordinator" />);
+    expect(screen.getByText(/Coordinator · .*13:30 UTC/)).toBeVisible();
+    press("Edit interview");
+    expect(field("Time")).toHaveValue("14:30");
+    expect(screen.getByText(/Coordinator · .*13:30 UTC/)).toBeVisible();
+  });
+
   it("refuses a time the clocks skip, and books the one typed in its place", async () => {
     const onSchedule = vi.fn();
     render(<InterviewScheduler {...london} appointment={null} onSchedule={onSchedule} />);

@@ -1,0 +1,549 @@
+"use client";
+
+import { cn } from "@epicbagel/saas-kit/lib/utils";
+import { Badge } from "@epicbagel/saas-kit/primitives/badge";
+import { Button } from "@epicbagel/saas-kit/primitives/button";
+import { Card } from "@epicbagel/saas-kit/primitives/card";
+import { FlexItem } from "@epicbagel/saas-kit/primitives/flex-item";
+import { Grid } from "@epicbagel/saas-kit/primitives/grid";
+import { Heading } from "@epicbagel/saas-kit/primitives/heading";
+import { Icon } from "@epicbagel/saas-kit/primitives/icon";
+import { Inset } from "@epicbagel/saas-kit/primitives/inset";
+import { InteractiveCard } from "@epicbagel/saas-kit/primitives/interactive-card";
+import { List, ListItem } from "@epicbagel/saas-kit/primitives/list";
+import { Progress } from "@epicbagel/saas-kit/primitives/progress";
+import { Stack } from "@epicbagel/saas-kit/primitives/stack";
+import { Text } from "@epicbagel/saas-kit/primitives/text";
+import { useIsMobile } from "@epicbagel/saas-kit/hooks/use-mobile";
+import { ArrowLeft, Check, ChevronLeft, ChevronRight, X } from "lucide-react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  type HTMLAttributes,
+  type Key,
+  type ReactNode,
+  type RefObject,
+  type TouchEvent,
+} from "react";
+
+import type { CandidateShortlistProgress } from "./candidate-shortlist-card";
+
+// A layout effect in the browser; nothing on a server, where there is nothing to scroll or focus.
+const useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+/** How far a finger must travel sideways, in CSS pixels, for a swipe to count. */
+export const SHORTLIST_SWIPE_DISTANCE = 60;
+/** A swipe moves at least this many times further sideways than up or down. */
+const SWIPE_HORIZONTAL_RATIO = 2;
+/** A slower drag is reading, not swiping. */
+const SWIPE_MAX_MS = 800;
+/** A touch that starts on one of these is the control's, never a swipe. */
+const SWIPE_IGNORED =
+  'a, button, input, textarea, select, label, summary, [role="button"], [role="link"], [role="checkbox"], [role="switch"], [role="slider"], [contenteditable=""], [contenteditable="true"], [data-no-swipe]';
+/** Anything modal on top: the swipe is never theirs. */
+const OPEN_DIALOG = '[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"], [aria-modal="true"]';
+
+interface SwipeStart {
+  x: number;
+  y: number;
+  at: number;
+}
+
+/**
+ * Touch handlers that turn a clear sideways swipe on `area` into next
+ * (swiping left) or previous (swiping right). Only a single finger counts, it
+ * must travel `SHORTLIST_SWIPE_DISTANCE` and mostly sideways within a short
+ * time, and nothing happens while the page is zoomed, text is selected, a
+ * dialog is open, or when the touch starts on a control or outside the area
+ * (a portalled dialog's touches reach React's handlers too). Vertical
+ * scrolling is the browser's, untouched.
+ */
+function useSwipeNavigation(
+  area: RefObject<HTMLElement | null>,
+  { enabled, onNext, onPrevious }: { enabled: boolean; onNext?: () => void; onPrevious?: () => void },
+) {
+  const start = useRef<SwipeStart | null>(null);
+  if (!enabled) return {};
+  return {
+    onTouchStart(event: TouchEvent<HTMLElement>) {
+      const target = event.target as Element | null;
+      const touch = event.touches[0];
+      start.current = null;
+      if (event.touches.length !== 1 || !touch || !target) return;
+      if (!area.current?.contains(target) || target.closest(SWIPE_IGNORED)) return;
+      if (document.querySelector(OPEN_DIALOG)) return;
+      if ((window.visualViewport?.scale ?? 1) > 1) return;
+      start.current = { x: touch.clientX, y: touch.clientY, at: Date.now() };
+    },
+    onTouchEnd(event: TouchEvent<HTMLElement>) {
+      const from = start.current;
+      start.current = null;
+      const touch = event.changedTouches[0];
+      if (!from || !touch || event.touches.length > 0) return;
+      const dx = touch.clientX - from.x;
+      const dy = touch.clientY - from.y;
+      if (Math.abs(dx) < SHORTLIST_SWIPE_DISTANCE || Math.abs(dx) < SWIPE_HORIZONTAL_RATIO * Math.abs(dy)) return;
+      if (Date.now() - from.at > SWIPE_MAX_MS) return;
+      if (window.getSelection()?.toString()) return;
+      if (document.querySelector(OPEN_DIALOG)) return;
+      if (dx < 0) onNext?.();
+      else onPrevious?.();
+    },
+    onTouchCancel() {
+      start.current = null;
+    },
+  };
+}
+
+/** The words on a CandidateShortlistReview's header. */
+export interface CandidateShortlistReviewLabels {
+  /** The way back to where the review opened from. */
+  back: string;
+  /** The previous person's button, by its accessible name. */
+  previous: string;
+  /** The next person's button, by its accessible name. */
+  next: string;
+  /** Where the review stands: "2 of 6 decided". */
+  progress: (progress: CandidateShortlistProgress) => string;
+  /** The progress bar's accessible name. */
+  progressBar: string;
+}
+
+export const candidateShortlistReviewLabels: CandidateShortlistReviewLabels = {
+  back: "Back",
+  previous: "Previous person",
+  next: "Next person",
+  progress: ({ decided, total }) => `${decided} of ${total} decided`,
+  progressBar: "Decided",
+};
+
+export interface CandidateShortlistReviewProps
+  extends Omit<HTMLAttributes<HTMLElement>, "title" | "children"> {
+  /** The shortlist's name, the review's heading. */
+  title: ReactNode;
+  /** A muted line under the title, such as the search the shortlist is for. Hidden on a phone. */
+  subtitle?: ReactNode;
+  /** The heading's level: 2 (the default), or 1 where the review is the page's main content. */
+  titleLevel?: 1 | 2 | 3;
+  /** Where the review stands, from `candidateShortlistProgress`. */
+  progress: CandidateShortlistProgress;
+  /** Leaves the review, such as back to the conversation it opened from. */
+  onBack: () => void;
+  /** Shows the previous person. Left out, the button is disabled. */
+  onPrevious?: () => void;
+  /** Shows the next person. Left out, the button is disabled. */
+  onNext?: () => void;
+  /**
+   * The people, beside the detail, such as a CandidateShortlistQueue. Hidden
+   * under 768px, where the detail takes the whole width and the header's
+   * previous and next buttons move between people.
+   */
+  list?: ReactNode;
+  /** Over the detail, such as a decision that didn't save. */
+  alert?: ReactNode;
+  /** The detail: the chosen person's card, or a CandidateShortlistReviewSummary. */
+  children?: ReactNode;
+  /** Under the detail, such as a control that moves on without deciding. */
+  footer?: ReactNode;
+  /**
+   * Names what the detail shows, such as the chosen person's id. When it
+   * changes, the detail scrolls back to its top, and focus that was in the
+   * detail (or was lost with it) moves to the detail, so a keyboard carries
+   * on from the new person. Focus in the list or the header stays there.
+   */
+  detailKey?: Key;
+  /** The detail region's accessible name, such as the chosen person's name. */
+  detailLabel?: string;
+  /**
+   * Moves focus to the detail as the review first shows, for a host that
+   * opens it in place of what had focus (the button that opened it, now
+   * hidden), so a keyboard and a screen reader start in the review.
+   */
+  autoFocus?: boolean;
+  /**
+   * On a phone (under 768px), a sideways swipe across the detail moves
+   * between people: left to `onNext`, right to `onPrevious`. It only ever
+   * navigates. A touch that starts on a control, a pinch, a vertical
+   * scroll, selected text or an open dialog is never a swipe. On by default;
+   * the header's buttons stay the way to move without one.
+   */
+  swipe?: boolean;
+  /** Overrides any of the header's words. */
+  labels?: Partial<CandidateShortlistReviewLabels>;
+}
+
+/**
+ * Reviewing a shortlist one person at a time, as a view of its own: a header
+ * with a way back, the shortlist's name, how many are decided (in words and a
+ * thin bar) and previous and next buttons; under it the list of people
+ * beside the detail the host draws, usually the chosen person's card. It
+ * fills its container's height, the header staying put while the list and
+ * the detail each scroll, so it needs a container with a height of its own.
+ * Under 768px (the kit's `useIsMobile`) the list isn't drawn, the detail
+ * takes the whole width, the way back is its arrow alone and the line under
+ * the title says how many are decided.
+ *
+ * It holds no state: the host chooses who is shown, moves on after a
+ * decision and owns what back means. The root is marked
+ * `data-slot="candidate-shortlist-review"`.
+ */
+export function CandidateShortlistReview({
+  title,
+  subtitle,
+  titleLevel = 2,
+  progress,
+  onBack,
+  onPrevious,
+  onNext,
+  list,
+  alert,
+  children,
+  footer,
+  detailKey,
+  detailLabel,
+  autoFocus = false,
+  swipe = true,
+  labels: labelOverrides,
+  ...props
+}: CandidateShortlistReviewProps) {
+  const labels = { ...candidateShortlistReviewLabels, ...labelOverrides };
+  const isMobile = useIsMobile();
+  const detailRef = useRef<HTMLDivElement>(null);
+  const swiping = swipe && isMobile;
+  const swipeHandlers = useSwipeNavigation(detailRef, { enabled: swiping, onNext, onPrevious });
+  const shownKey = useRef(detailKey);
+  const percent = progress.total > 0 ? Math.round((progress.decided / progress.total) * 100) : 0;
+  const progressText = labels.progress(progress);
+
+  useBrowserLayoutEffect(() => {
+    if (autoFocus) detailRef.current?.focus({ preventScroll: true });
+    // On the first draw only: a later change of host mind moves nothing.
+  }, []);
+
+  useBrowserLayoutEffect(() => {
+    if (shownKey.current === detailKey) return;
+    shownKey.current = detailKey;
+    const detail = detailRef.current;
+    if (!detail) return;
+    detail.scrollTop = 0;
+    const active = document.activeElement;
+    if (!active || active === document.body || detail.contains(active)) detail.focus({ preventScroll: true });
+  }, [detailKey]);
+
+  return (
+    <Stack
+      data-slot="candidate-shortlist-review"
+      gap="none"
+      height="full"
+      minHeight="zero"
+      overflow="hidden"
+      {...props}
+    >
+      {/* No rule of its own: the panels under it start with theirs. */}
+      <Stack
+        data-slot="candidate-shortlist-review-header"
+        direction="horizontal"
+        gap="compact"
+        align="center"
+        paddingX="md"
+        paddingY="sm"
+      >
+        {isMobile ? (
+          // The arrow alone, so the title keeps its room; the words still name it.
+          <Button type="button" variant="outline" size="icon" shrink onClick={onBack} aria-label={labels.back} title={labels.back}>
+            <Icon icon={ArrowLeft} />
+          </Button>
+        ) : (
+          <Button type="button" variant="outline" size="sm" shrink onClick={onBack}>
+            <Icon icon={ArrowLeft} />
+            {labels.back}
+          </Button>
+        )}
+        <FlexItem grow minWidth="zero">
+          <Heading level={3} as={`h${titleLevel}`} truncate>{title}</Heading>
+          {isMobile ? (
+            <Text variant="small" tone="muted" truncate>{progressText}</Text>
+          ) : subtitle != null && subtitle !== false ? (
+            <Text variant="small" tone="muted" truncate>{subtitle}</Text>
+          ) : null}
+        </FlexItem>
+        {isMobile ? null : (
+          // Sized by the header row itself, so it never spills over the
+          // buttons; squeezed, the bar gives way first, then the words.
+          <FlexItem data-slot="candidate-shortlist-review-progress" basis="md" minWidth="zero" overflow="hidden">
+            <Stack direction="horizontal" gap="sm" align="center">
+              <Text as="span" variant="small" tone="muted" whitespace="nowrap" truncate>{progressText}</Text>
+              <FlexItem grow minWidth="zero">
+                <Progress
+                  value={percent}
+                  className="h-1"
+                  aria-label={labels.progressBar}
+                  aria-valuenow={percent}
+                  aria-valuetext={progressText}
+                />
+              </FlexItem>
+            </Stack>
+          </FlexItem>
+        )}
+        <Stack direction="horizontal" gap="xs" shrink={false}>
+          <Button type="button" variant="outline" size="icon" aria-label={labels.previous} title={labels.previous} disabled={!onPrevious} onClick={onPrevious}>
+            <Icon icon={ChevronLeft} />
+          </Button>
+          <Button type="button" variant="outline" size="icon" aria-label={labels.next} title={labels.next} disabled={!onNext} onClick={onNext}>
+            <Icon icon={ChevronRight} />
+          </Button>
+        </Stack>
+      </Stack>
+
+      <Stack direction="horizontal" gap="none" grow minHeight="zero">
+        {list != null && list !== false && !isMobile ? (
+          // Its basis, whatever its rows hold: they truncate inside it.
+          <FlexItem data-slot="candidate-shortlist-review-list" basis="lg" shrink={false} minWidth="zero">
+            <Stack height="full" overflow="y-auto" border="top">
+              {list}
+            </Stack>
+          </FlexItem>
+        ) : null}
+        {/* The kit's muted surface, so the person's card stands out from it. */}
+        <Stack
+          ref={detailRef}
+          data-slot="candidate-shortlist-review-detail"
+          role="region"
+          aria-label={detailLabel}
+          tabIndex={-1}
+          // A focus target for the person's card, not a control: no ring when it
+          // takes focus. While it swipes, sideways moves are the page's, so a
+          // browser's back gesture doesn't take a swipe; up and down still scroll.
+          className={cn("outline-none", swiping && "touch-pan-y")}
+          surface="muted"
+          gap="none"
+          grow
+          minWidth="zero"
+          overflow="y-auto"
+          {...swipeHandlers}
+        >
+          <Inset space="md">
+            {/* A new person comes in with the kit's soft rise, or with none for reduced motion. */}
+            <Grid key={detailKey} columns={1} gap="md" maxWidth="xl" centered className="motion-safe:animate-soft-rise">
+              {alert}
+              {children}
+              {footer}
+            </Grid>
+          </Inset>
+        </Stack>
+      </Stack>
+    </Stack>
+  );
+}
+
+/** One person in a CandidateShortlistQueue. */
+export interface CandidateShortlistQueueItem {
+  /** A stable key, such as the person's id; `onSelect` is given it. */
+  id: string;
+  name: ReactNode;
+  /** Their role and company, on one line under the name. */
+  headline?: ReactNode;
+  /** Their face, as media the host owns, such as the kit's PersonAvatar. */
+  avatar?: ReactNode;
+  /** Their grade, such as a compact CandidateGradeBadge. */
+  grade?: ReactNode;
+  /** Their recorded answer, shown at the row's end. Left out (or null), they are still to decide. */
+  decision?: "yes" | "no" | null;
+}
+
+/** The words on a CandidateShortlistQueue. */
+export interface CandidateShortlistQueueLabels {
+  /** The list's accessible name. */
+  list: string;
+  yes: string;
+  no: string;
+}
+
+export const candidateShortlistQueueLabels: CandidateShortlistQueueLabels = {
+  list: "People in this shortlist",
+  yes: "Yes",
+  no: "No",
+};
+
+export interface CandidateShortlistQueueProps
+  extends Omit<HTMLAttributes<HTMLElement>, "onSelect" | "children"> {
+  items: readonly CandidateShortlistQueueItem[];
+  /** The person shown beside the list: their row is marked `aria-current`. */
+  selectedId?: string | null;
+  onSelect: (id: string) => void;
+  labels?: Partial<CandidateShortlistQueueLabels>;
+}
+
+/**
+ * The people of a shortlist as rows to pick from, for a review's list: each
+ * row the kit's InteractiveCard (a button) holding the person's face, name and
+ * headline, their grade, and Yes or No once they have one. The chosen row
+ * takes the card's selected border and is marked `aria-current`. The rows are
+ * a list in a `nav` named by `labels.list` and marked
+ * `data-slot="candidate-shortlist-queue"`.
+ */
+export function CandidateShortlistQueue({
+  items,
+  selectedId,
+  onSelect,
+  labels: labelOverrides,
+  ...props
+}: CandidateShortlistQueueProps) {
+  const labels = { ...candidateShortlistQueueLabels, ...labelOverrides };
+  return (
+    <Inset as="nav" space="xs" data-slot="candidate-shortlist-queue" aria-label={labels.list} {...props}>
+      <List spacing="tight">
+        {items.map((item) => {
+          const current = item.id === selectedId;
+          return (
+            <ListItem key={item.id}>
+              <InteractiveCard
+                data-slot="candidate-shortlist-queue-item"
+                selected={current}
+                onClick={() => onSelect(item.id)}
+                padding="row"
+                radius="lg"
+                borderWidth="thin"
+                display="block"
+                textSize="sm"
+              >
+                <Stack as="span" direction="horizontal" gap="compact" align="center">
+                  {item.avatar}
+                  <Stack as="span" gap="none" grow minWidth="zero">
+                    <Text as="span" display="block" variant="inherit" weight={current ? "semibold" : "medium"} truncate>
+                      {item.name}
+                    </Text>
+                    {item.headline != null ? (
+                      <Text as="span" display="block" variant="small" tone="muted" truncate>{item.headline}</Text>
+                    ) : null}
+                  </Stack>
+                  {item.grade}
+                  {item.decision === "yes" ? (
+                    <Badge as="span" variant="secondary" size="micro-compact" gap="xs" weight="semibold" shrink>
+                      <Icon icon={Check} size="xs" />
+                      {labels.yes}
+                    </Badge>
+                  ) : item.decision === "no" ? (
+                    <Badge as="span" variant="outline" size="micro-compact" gap="xs" weight="semibold" shrink>
+                      <Icon icon={X} size="xs" />
+                      {labels.no}
+                    </Badge>
+                  ) : null}
+                </Stack>
+              </InteractiveCard>
+            </ListItem>
+          );
+        })}
+      </List>
+    </Inset>
+  );
+}
+
+/** Someone in a CandidateShortlistReviewSummary, with why they got their answer. */
+export interface CandidateShortlistReviewSummaryPerson {
+  id: string;
+  name: ReactNode;
+  /** Why: the reason given with the answer. Left out, `labels.noReason`. */
+  reason?: ReactNode;
+}
+
+/** The words on a CandidateShortlistReviewSummary. */
+export interface CandidateShortlistReviewSummaryLabels {
+  /** The heading: "All 6 decided". */
+  title: (total: number) => string;
+  /** The line under it: "You said yes to 4 and no to 2." */
+  description: (yes: number, no: number) => string;
+  /** The Yes column's heading: "Yes (4)". */
+  yes: (count: number) => string;
+  /** The No column's heading: "No (2)". */
+  no: (count: number) => string;
+  /** Where someone has no reason. */
+  noReason: string;
+  /** The main button. */
+  back: string;
+  /** The second button, which goes through the people again. */
+  reviewAgain: string;
+}
+
+export const candidateShortlistReviewSummaryLabels: CandidateShortlistReviewSummaryLabels = {
+  title: (total) => `All ${total} decided`,
+  description: (yes, no) => `You said yes to ${yes} and no to ${no}.`,
+  yes: (count) => `Yes (${count})`,
+  no: (count) => `No (${count})`,
+  noReason: "No reason given",
+  back: "Back",
+  reviewAgain: "Look through them again",
+};
+
+export interface CandidateShortlistReviewSummaryProps
+  extends Omit<HTMLAttributes<HTMLElement>, "title"> {
+  yes: readonly CandidateShortlistReviewSummaryPerson[];
+  no: readonly CandidateShortlistReviewSummaryPerson[];
+  /** Leaves the review. */
+  onBack: () => void;
+  /** Goes through the people again. Left out, there is no second button. */
+  onReviewAgain?: () => void;
+  /** The heading's level: 2 (the default), or 3 under a heading of the host's own. The columns' are one level under it. */
+  titleLevel?: 2 | 3;
+  labels?: Partial<CandidateShortlistReviewSummaryLabels>;
+}
+
+/**
+ * The end of a review: everyone decided, the Yes and the No side by side
+ * (stacked on a phone), each person with their reason, and the way back.
+ * The root is marked `data-slot="candidate-shortlist-review-summary"`.
+ */
+export function CandidateShortlistReviewSummary({
+  yes,
+  no,
+  onBack,
+  onReviewAgain,
+  titleLevel = 2,
+  labels: labelOverrides,
+  ...props
+}: CandidateShortlistReviewSummaryProps) {
+  const labels = { ...candidateShortlistReviewSummaryLabels, ...labelOverrides };
+  const columnTag = titleLevel === 2 ? "h3" : "h4";
+  const columns = [
+    { key: "yes", heading: labels.yes(yes.length), people: yes },
+    { key: "no", heading: labels.no(no.length), people: no },
+  ];
+
+  return (
+    <Stack data-slot="candidate-shortlist-review-summary" gap="lg" {...props}>
+      <Stack gap="xs">
+        <Heading level={2} as={`h${titleLevel}`}>{labels.title(yes.length + no.length)}</Heading>
+        <Text variant="muted">{labels.description(yes.length, no.length)}</Text>
+      </Stack>
+      <Grid columns={2} gap="md">
+        {columns.map((column) => (
+          <Card key={column.key} padding="md" data-decision={column.key}>
+            <Stack gap="compact">
+              <Heading level={4} as={columnTag}>{column.heading}</Heading>
+              {column.people.length > 0 ? (
+                <List spacing="normal">
+                  {column.people.map((person) => (
+                    <ListItem key={person.id}>
+                      <Text as="span" display="block" variant="inherit" size="sm" weight="semibold">{person.name}</Text>
+                      <Text as="span" display="block" variant="small" tone="muted">{person.reason ?? labels.noReason}</Text>
+                    </ListItem>
+                  ))}
+                </List>
+              ) : null}
+            </Stack>
+          </Card>
+        ))}
+      </Grid>
+      <Stack direction="horizontal" gap="compact" wrap>
+        <Button type="button" onClick={onBack}>
+          <Icon icon={ArrowLeft} />
+          {labels.back}
+        </Button>
+        {onReviewAgain ? (
+          <Button type="button" variant="outline" onClick={onReviewAgain}>{labels.reviewAgain}</Button>
+        ) : null}
+      </Stack>
+    </Stack>
+  );
+}

@@ -1,9 +1,9 @@
 import {
-  CurrentCompanyLabel
-} from "./chunk-XTAH2XJR.js";
-import {
   useCandidateVoiceNote
 } from "./chunk-S6VNT7YQ.js";
+import {
+  CurrentCompanyLabel
+} from "./chunk-XTAH2XJR.js";
 import {
   CandidateProfileLinkButton
 } from "./chunk-MQMPVZLZ.js";
@@ -20,7 +20,7 @@ import {
 } from "./chunk-VKM75OFW.js";
 import {
   CandidateClientDecision
-} from "./chunk-SEM4JFXM.js";
+} from "./chunk-RFN56L2I.js";
 import {
   useDictationSupport
 } from "./chunk-TR6R7XYB.js";

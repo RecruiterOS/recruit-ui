@@ -61,6 +61,8 @@ export default defineConfig({
     "src/recruit/candidate-shared-profile-sections.tsx",
     "src/recruit/candidate-shortlist.tsx",
     "src/recruit/candidate-shortlist-note.tsx",
+    "src/recruit/candidate-shortlist-card.tsx",
+    "src/recruit/candidate-shortlist-review.tsx",
     "src/recruit/candidate-signal-list.tsx",
     "src/recruit/candidate-signal-menu.tsx",
     "src/recruit/candidate-stage-actions.tsx",
@@ -81,6 +83,8 @@ export default defineConfig({
     "src/recruit/job-search-progress.tsx",
     "src/recruit/job-summary-card.tsx",
     "src/recruit/matched-call-card.tsx",
+    "src/recruit/company-logo.tsx",
+    "src/recruit/relative-date.tsx",
     "src/recruit/sourcing-trace.tsx"
   ],
   format: ["esm", "cjs"],

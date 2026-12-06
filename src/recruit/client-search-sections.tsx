@@ -17,7 +17,7 @@ import {
 import { Stack } from "@epicbagel/saas-kit/primitives/stack";
 import { Suggestion, Suggestions } from "@epicbagel/saas-kit/primitives/suggestion";
 import { Text } from "@epicbagel/saas-kit/primitives/text";
-import { useId, useState, type HTMLAttributes, type MouseEvent, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, useState, type HTMLAttributes, type MouseEvent, type ReactNode } from "react";
 
 import { CandidateClientDecision, type CandidateClientDecisionLabels } from "./candidate-client-decision";
 import type { CandidateCoverSeed } from "./candidate-cover-header";
@@ -25,6 +25,14 @@ import type { CandidateDecisionChoice } from "./candidate-decision-buttons";
 import type { CandidateEmptyCopy } from "./candidate-empty-copy";
 import { CandidateReviewCard, type CandidateReviewFact } from "./candidate-review-card";
 import { CandidateShortlist } from "./candidate-shortlist";
+import { candidateShortlistProgress } from "./candidate-shortlist-card";
+import {
+  CandidateShortlistQueue,
+  CandidateShortlistReview,
+  CandidateShortlistReviewSummary,
+  type CandidateShortlistReviewLabels,
+  type CandidateShortlistReviewSummaryLabels,
+} from "./candidate-shortlist-review";
 import { JobBriefCard } from "./job-brief-card";
 import { jobBriefView, type JobBriefContent, type JobBriefViewOptions } from "./job-brief-view";
 import { JobSearchProgress, type JobSearchProgressLabels, type JobSearchStep } from "./job-search-progress";
@@ -75,6 +83,8 @@ export interface ClientSearchLabels {
   deliveryEmpty: CandidateEmptyCopy;
   /** Over a person's evidence. */
   evidence: ReactNode;
+  /** In a delivery's review, moving on from a person without answering. */
+  decideLater: string;
   /** The call prompt's title. */
   callPromptTitle: ReactNode;
   /** The call prompt's words, over its control. */
@@ -116,6 +126,7 @@ export const clientSearchLabels: Readonly<ClientSearchLabels> = Object.freeze({
     "Each card says why we picked them. Tell us Yes or No, and why: the next card gets sharper.",
   deliveryEmpty: Object.freeze({ title: "No candidates shortlisted yet" }),
   evidence: "Why we picked them",
+  decideLater: "Decide later",
   callPromptTitle: "Book a call to keep the search going",
   callPromptDescription:
     "Your first shortlist is yours to review. To have us go and find more people, talk to us first and we will set the search up with you.",
@@ -516,6 +527,12 @@ export interface ClientSearchPerson {
   /** Their face, usually the kit's PersonAvatar. 44px reads best. */
   avatar?: ReactNode;
   /**
+   * Their photo's address, for the stack of faces on a delivery's compact
+   * card (`deliveryView="review"` on the page). Left out, the card shows
+   * their initials.
+   */
+  photoUrl?: string | null;
+  /**
    * A banner over the card, as `CandidateReviewCard` takes it: left out, the
    * kit's stock banner stands in, and `null` draws none. Either is capped at
    * 96px, since a delivery's cards run the width of the page.
@@ -619,45 +636,15 @@ export function ClientSearchDelivery({
         empty={text.deliveryEmpty}
       >
         {people.map((person) => (
-          <CandidateReviewCard
+          <ClientSearchPersonCard
             key={person.id}
-            name={person.name}
-            avatar={person.avatar}
-            cover={person.cover}
-            coverSeed={person.coverSeed}
-            // A delivery's cards run the width of the page, where a full
-            // 4:1 banner would be taller than the person under it.
-            coverSize="compact"
-            headline={person.headline}
-            headerActions={person.headerActions}
-            facts={person.facts}
-            insight={
-              person.evidence && person.evidence.length > 0
-                ? {
-                    label: text.evidence,
-                    // The card sets them in one paragraph, a line each.
-                    value: person.evidence.map((line, index) => (
-                      <Text key={index} as="span" variant="inherit" display="block">
-                        {line}
-                      </Text>
-                    )),
-                  }
-                : undefined
-            }
-            actions={
-              <CandidateClientDecision
-                candidateName={person.name}
-                decision={person.decision}
-                reason={person.reason}
-                readOnly={readOnly || !onDecide}
-                reasonOptional={reasonOptional}
-                suggestions={reasonSuggestions}
-                labels={decisionLabels}
-                onDecide={async (decision, reason) => {
-                  await onDecide?.(person, decision, reason);
-                }}
-              />
-            }
+            person={person}
+            onDecide={onDecide}
+            reasonOptional={reasonOptional}
+            reasonSuggestions={reasonSuggestions}
+            readOnly={readOnly}
+            labels={labels}
+            decisionLabels={decisionLabels}
           />
         ))}
       </CandidateShortlist>
@@ -669,6 +656,237 @@ export function ClientSearchDelivery({
           markdownComponents={markdownComponents}
         />
       ) : null}
+    </Stack>
+  );
+}
+
+/** What a person's card in a delivery takes, as `ClientSearchDelivery` passes it on. */
+interface ClientSearchPersonCardProps
+  extends Pick<
+    ClientSearchDeliveryProps,
+    "onDecide" | "reasonOptional" | "reasonSuggestions" | "readOnly" | "labels" | "decisionLabels"
+  > {
+  person: ClientSearchPerson;
+  /** Called once an answer has saved, after `onDecide` settles. */
+  onDecided?: () => void;
+}
+
+/** One person's card in a delivery, with their Yes or No: the same in the list and in the review. */
+function ClientSearchPersonCard({
+  person,
+  onDecide,
+  onDecided,
+  reasonOptional = false,
+  reasonSuggestions,
+  readOnly = false,
+  labels,
+  decisionLabels,
+}: ClientSearchPersonCardProps) {
+  const text = { ...clientSearchLabels, ...labels };
+  return (
+    <CandidateReviewCard
+      name={person.name}
+      avatar={person.avatar}
+      cover={person.cover}
+      coverSeed={person.coverSeed}
+      // A delivery's cards run the width of the page, where a full
+      // 4:1 banner would be taller than the person under it.
+      coverSize="compact"
+      headline={person.headline}
+      headerActions={person.headerActions}
+      facts={person.facts}
+      insight={
+        person.evidence && person.evidence.length > 0
+          ? {
+              label: text.evidence,
+              // The card sets them in one paragraph, a line each.
+              value: person.evidence.map((line, index) => (
+                <Text key={index} as="span" variant="inherit" display="block">
+                  {line}
+                </Text>
+              )),
+            }
+          : undefined
+      }
+      actions={
+        <CandidateClientDecision
+          candidateName={person.name}
+          decision={person.decision}
+          reason={person.reason}
+          readOnly={readOnly || !onDecide}
+          reasonOptional={reasonOptional}
+          suggestions={reasonSuggestions}
+          labels={decisionLabels}
+          onDecide={async (decision, reason) => {
+            await onDecide?.(person, decision, reason);
+            onDecided?.();
+          }}
+        />
+      }
+    />
+  );
+}
+
+/** The index of the first person after `from` (wrapping round) still to answer, leaving out `skip`; -1 when nobody is. */
+function nextUndecided(people: readonly ClientSearchPerson[], from: number, skip?: string): number {
+  for (let step = 1; step <= people.length; step += 1) {
+    const index = (from + step) % people.length;
+    const person = people[index]!;
+    if (person.id !== skip && !person.decision) return index;
+  }
+  return -1;
+}
+
+export interface ClientSearchDeliveryReviewProps
+  extends Omit<ClientSearchDeliveryProps, "title" | "description" | "runSteps" | "agentName" | "markdownComponents" | "traceLabels"> {
+  /** The delivery's name: the review's heading. */
+  title: ReactNode;
+  /** Under the title, such as the search the delivery is for. */
+  subtitle?: ReactNode;
+  /** Leaves the review, back to where it opened from. */
+  onBack: () => void;
+  /** The heading's level: 1 where the review is the page's main content (the default), else 2 or 3. */
+  titleLevel?: 1 | 2 | 3;
+  /** The review header's words, as `CandidateShortlistReview` takes them. */
+  reviewLabels?: Partial<CandidateShortlistReviewLabels>;
+  /** The summary's words, as `CandidateShortlistReviewSummary` takes them. */
+  summaryLabels?: Partial<CandidateShortlistReviewSummaryLabels>;
+}
+
+/**
+ * One delivery, reviewed a person at a time in a view of its own
+ * (`CandidateShortlistReview`): the people as a list beside the chosen
+ * person's card, the same card and Yes or No `ClientSearchDelivery` draws.
+ * It opens on the first person still to answer; once an answer has saved it
+ * moves on to the next, and with nobody left it ends on a summary of the Yes
+ * and the No with each reason (`CandidateShortlistReviewSummary`). A reader
+ * who moved to someone else while an answer saved stays where they are.
+ *
+ * Who is on show is the review's own; the answers are the host's, saved
+ * through `onDecide` and passed back in `people`. It fills its container's
+ * height, so give it a container with a height of its own.
+ *
+ * The root is marked `data-slot="client-search-delivery-review"`.
+ */
+export function ClientSearchDeliveryReview({
+  title,
+  subtitle,
+  people,
+  onBack,
+  onDecide,
+  reasonOptional = false,
+  reasonSuggestions,
+  readOnly = false,
+  titleLevel = 1,
+  labels,
+  decisionLabels,
+  reviewLabels,
+  summaryLabels,
+  ...props
+}: ClientSearchDeliveryReviewProps) {
+  const text = { ...clientSearchLabels, ...labels };
+  // Who is on show, or the summary: chosen together, so a late answer can't move a reader who has moved on.
+  const [view, setView] = useState(() => {
+    const first = people.findIndex((person) => !person.decision);
+    return first >= 0 ? { chosen: people[first]!.id, done: false } : { chosen: people[0]?.id ?? null, done: people.length > 0 };
+  });
+  // The people as last drawn, for an answer that lands after the render it was given in.
+  const shown = useRef(people);
+  useLayoutEffect(() => {
+    shown.current = people;
+  });
+
+  const index = Math.max(0, people.findIndex((person) => person.id === view.chosen));
+  const current = people[index];
+  const done = view.done || !current;
+  const yes = people.filter((person) => person.decision === "yes");
+  const no = people.filter((person) => person.decision === "no");
+
+  const show = (id: string | undefined) => {
+    if (id) setView({ chosen: id, done: false });
+  };
+  const step = (by: 1 | -1) => {
+    if (people.length === 0) return;
+    // From the summary, next starts at the first person and previous at the last.
+    if (done) return show(people[by === 1 ? 0 : people.length - 1]?.id);
+    show(people[(index + by + people.length) % people.length]?.id);
+  };
+  const decided = (id: string) => {
+    const latest = shown.current;
+    const from = latest.findIndex((person) => person.id === id);
+    const next = from >= 0 ? nextUndecided(latest, from, id) : -1;
+    setView((now) => {
+      if (now.done || now.chosen !== id) return now;
+      return next >= 0 ? { chosen: latest[next]!.id, done: false } : { chosen: now.chosen, done: true };
+    });
+  };
+  const decideLater = () => {
+    const next = nextUndecided(people, index);
+    if (next >= 0) show(people[next]!.id);
+    else step(1);
+  };
+
+  return (
+    <Stack data-slot="client-search-delivery-review" grow minHeight="zero" height="full" {...props}>
+      <CandidateShortlistReview
+        title={title}
+        subtitle={subtitle}
+        titleLevel={titleLevel}
+        progress={candidateShortlistProgress(people.length, yes.length, no.length)}
+        onBack={onBack}
+        onPrevious={people.length > 1 || done ? () => step(-1) : undefined}
+        onNext={people.length > 1 || done ? () => step(1) : undefined}
+        list={
+          people.length > 0 ? (
+            <CandidateShortlistQueue
+              selectedId={done ? null : current?.id}
+              onSelect={show}
+              items={people.map((person) => ({
+                id: person.id,
+                name: person.name,
+                headline: person.headline,
+                avatar: person.avatar,
+                decision: person.decision ?? null,
+              }))}
+            />
+          ) : null
+        }
+        detailKey={done ? "summary" : current?.id}
+        detailLabel={done ? undefined : current?.name}
+        autoFocus
+        footer={
+          !done && current && !current.decision && !readOnly && onDecide && people.length > 1 ? (
+            <Stack direction="horizontal" justify="end">
+              <Button variant="quiet" size="sm" onClick={decideLater}>
+                {text.decideLater}
+              </Button>
+            </Stack>
+          ) : null
+        }
+        labels={reviewLabels}
+      >
+        {done ? (
+          <CandidateShortlistReviewSummary
+            yes={yes.map((person) => ({ id: person.id, name: person.name, reason: person.reason ?? undefined }))}
+            no={no.map((person) => ({ id: person.id, name: person.name, reason: person.reason ?? undefined }))}
+            onBack={onBack}
+            onReviewAgain={people.length > 0 ? () => show(people[0]!.id) : undefined}
+            labels={summaryLabels}
+          />
+        ) : (
+          <ClientSearchPersonCard
+            key={current.id}
+            person={current}
+            onDecide={onDecide}
+            onDecided={() => decided(current.id)}
+            reasonOptional={reasonOptional}
+            reasonSuggestions={reasonSuggestions}
+            readOnly={readOnly}
+            labels={labels}
+            decisionLabels={decisionLabels}
+          />
+        )}
+      </CandidateShortlistReview>
     </Stack>
   );
 }

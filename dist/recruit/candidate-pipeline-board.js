@@ -1,7 +1,7 @@
 "use client";
 import {
   CandidatePipelineBoard
-} from "../chunk-BUDFO5AO.js";
+} from "../chunk-ECBU4KOS.js";
 import "../chunk-ORH7GKTA.js";
 import "../chunk-NBZS6VTO.js";
 import "../chunk-YKEE5RQG.js";

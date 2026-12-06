@@ -186,7 +186,7 @@ function InterviewTimeFields({ id, booked, locale, entryZone, timeZone, timeZone
     ] }),
     when.kind === "skipped" && /* @__PURE__ */ jsx2(Text2, { size: "sm", tone: "destructive", "aria-live": "polite", children: text.timeSkipped(time, zoneName(entryZone)) }),
     when.kind === "repeated" && /* @__PURE__ */ jsx2(Text2, { size: "sm", tone: "muted", "aria-live": "polite", children: text.timeRepeated(formatTime(when.instant, locale, entryZone), when.which) }),
-    local && timeZone !== "UTC" && timeZone !== entryZone && /* @__PURE__ */ jsxs(Text2, { size: "sm", tone: "muted", "aria-live": "polite", children: [
+    local && timeZone && timeZone !== entryZone && /* @__PURE__ */ jsxs(Text2, { size: "sm", tone: "muted", "aria-live": "polite", children: [
       timeZoneLabel,
       " \xB7 ",
       formatTime(local, locale, timeZone)
@@ -194,7 +194,7 @@ function InterviewTimeFields({ id, booked, locale, entryZone, timeZone, timeZone
   ] });
 }
 var STATUS_LABEL = { SCHEDULED: "scheduled", COMPLETED: "completed", CANCELLED: "cancelled" };
-function InterviewScheduler({ candidate, candidateMedia, role, appointment, defaults, entryTimeZone, timeZone = "UTC", timeZoneLabel = zoneName(timeZone), locale = "en-GB", labels, onSchedule, onUpdate }) {
+function InterviewScheduler({ candidate, candidateMedia, role, appointment, defaults, entryTimeZone, timeZone, timeZoneLabel = zoneName(timeZone ?? "UTC"), locale = "en-GB", labels, onSchedule, onUpdate }) {
   const text = { ...DEFAULT_LABELS, ...labels };
   const entryZone = entryTimeZone ?? "UTC";
   const id = useId();
@@ -273,12 +273,12 @@ function InterviewScheduler({ candidate, candidateMedia, role, appointment, defa
     viewing ? /* @__PURE__ */ jsxs(Fragment, { children: [
       /* @__PURE__ */ jsx2(PanelSection, { border: "top", paddingX: "lg", paddingTop: "lg", paddingBottom: "lg", children: /* @__PURE__ */ jsxs(Stack, { gap: "md", children: [
         date && (entryTimeZone === void 0 ? /* @__PURE__ */ jsxs(Stack, { gap: "xs", children: [
-          timeZone !== "UTC" && /* @__PURE__ */ jsx2(Text2, { size: "sm", tone: "muted", children: timeZoneLabel }),
-          /* @__PURE__ */ jsx2(Text2, { weight: "semibold", children: /* @__PURE__ */ jsx2("time", { dateTime: appointment.scheduledAt, children: formatTime(date, locale, timeZone) }) }),
-          timeZone !== "UTC" && /* @__PURE__ */ jsx2(Text2, { size: "sm", tone: "muted", children: formatTime(date, locale, "UTC") })
+          timeZone && timeZone !== "UTC" && /* @__PURE__ */ jsx2(Text2, { size: "sm", tone: "muted", children: timeZoneLabel }),
+          /* @__PURE__ */ jsx2(Text2, { weight: "semibold", children: /* @__PURE__ */ jsx2("time", { dateTime: appointment.scheduledAt, children: formatTime(date, locale, timeZone ?? "UTC") }) }),
+          timeZone && timeZone !== "UTC" && /* @__PURE__ */ jsx2(Text2, { size: "sm", tone: "muted", children: formatTime(date, locale, "UTC") })
         ] }) : /* @__PURE__ */ jsxs(Stack, { gap: "xs", children: [
           /* @__PURE__ */ jsx2(Text2, { weight: "semibold", children: /* @__PURE__ */ jsx2("time", { dateTime: appointment.scheduledAt, children: formatTime(date, locale, entryZone) }) }),
-          timeZone !== "UTC" && timeZone !== entryZone && /* @__PURE__ */ jsxs(Text2, { size: "sm", tone: "muted", children: [
+          timeZone && timeZone !== entryZone && /* @__PURE__ */ jsxs(Text2, { size: "sm", tone: "muted", children: [
             timeZoneLabel,
             " \xB7 ",
             formatTime(date, locale, timeZone)

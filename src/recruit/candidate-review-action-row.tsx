@@ -25,6 +25,12 @@ export interface CandidateReviewActionRowProps
   layout?: "inline" | "split";
   /** Space between inline controls. `xs` packs a row of quiet buttons. */
   gap?: "xs" | "sm";
+  /**
+   * One more control at the end of an inline row, pushed to its far side,
+   * such as a quiet "Decide later" beside Yes and No. It wraps with the rest
+   * when the row runs out of room. Not drawn in the `split` layout.
+   */
+  trailing?: ReactNode;
 }
 
 /**
@@ -44,6 +50,7 @@ export function CandidateReviewActionRow({
   isolateClicks = false,
   layout = "inline",
   gap = "sm",
+  trailing,
   ...props
 }: CandidateReviewActionRowProps) {
   const onClick = isolateClicks
@@ -81,6 +88,11 @@ export function CandidateReviewActionRow({
           onClick={onClick}
         >
           {children}
+          {trailing != null && trailing !== false ? (
+            <Stack data-slot="candidate-review-action-row-trailing" direction="horizontal" marginStart="auto">
+              {trailing}
+            </Stack>
+          ) : null}
         </Stack>
       )}
     </PanelSection>

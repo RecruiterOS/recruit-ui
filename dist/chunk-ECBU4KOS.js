@@ -24,7 +24,7 @@ import { ResourceList } from "@epicbagel/saas-kit/primitives/resource-list";
 import { Stack } from "@epicbagel/saas-kit/primitives/stack";
 import { Text } from "@epicbagel/saas-kit/primitives/text";
 import { ArrowRightLeft, SearchX, Users } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 var DEFAULT_LABELS = {
   move: (name) => `Move ${name} to another stage`,
@@ -62,7 +62,6 @@ var MOVE_TRIGGER = [
   "group-hover/pipeline-card:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100",
   COARSE_POINTER_TOUCH_TARGET
 ].join(" ");
-var useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 var KIT_ID_PREFIX = "card:";
 var NO_ITEMS = [];
 var NO_FILTER_SCHEMA = [];
@@ -127,13 +126,6 @@ function CandidatePipelineBoard({
   const sequence = useRef(0);
   const latestMove = useRef(/* @__PURE__ */ new Map());
   const focusAfterMove = useRef(null);
-  const [phoneOpening, setPhoneOpening] = useState("pending");
-  const atPhoneOpening = phoneOpening === "pending" && isMobile && !loading;
-  const openingColumn = atPhoneOpening && defaultStage !== void 0 && defaultStage !== columns[0]?.id ? columns.find((column) => column.id === defaultStage) : void 0;
-  useBrowserLayoutEffect(() => {
-    if (atPhoneOpening) setPhoneOpening(openingColumn ? "chosen" : "first");
-  }, [atPhoneOpening, openingColumn]);
-  const kitColumns = openingColumn ? [openingColumn, ...columns.filter((column) => column !== openingColumn)] : columns;
   const cardId = (item) => String(getId(item));
   const shownStage = (item) => {
     const stage = getStage(item);
@@ -282,7 +274,8 @@ function CandidatePipelineBoard({
               }
             ),
             boardConfig: {
-              columns: kitColumns.map((column) => ({ id: column.id, label: column.title })),
+              columns: columns.map((column) => ({ id: column.id, label: column.title })),
+              defaultActiveColumn: defaultStage,
               getColumnId: shownStage,
               getItemId: kitId,
               columnWidth: COLUMN_WIDTH[columnWidth],
@@ -392,8 +385,7 @@ function CandidatePipelineBoard({
                 );
               }
             }
-          },
-          openingColumn || phoneOpening === "chosen" ? "opened" : "mounted"
+          }
         )
       ]
     }

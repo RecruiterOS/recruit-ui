@@ -2,12 +2,13 @@
 import { Grid } from "@epicbagel/saas-kit/primitives/grid";
 import { PanelSection } from "@epicbagel/saas-kit/primitives/panel-section";
 import { Stack } from "@epicbagel/saas-kit/primitives/stack";
-import { jsx } from "react/jsx-runtime";
+import { jsx, jsxs } from "react/jsx-runtime";
 function CandidateReviewActionRow({
   children,
   isolateClicks = false,
   layout = "inline",
   gap = "sm",
+  trailing,
   ...props
 }) {
   const onClick = isolateClicks ? (event) => event.stopPropagation() : void 0;
@@ -30,7 +31,7 @@ function CandidateReviewActionRow({
           onClick,
           children
         }
-      ) : /* @__PURE__ */ jsx(
+      ) : /* @__PURE__ */ jsxs(
         Stack,
         {
           "data-slot": "candidate-review-action-row-controls",
@@ -41,7 +42,10 @@ function CandidateReviewActionRow({
           border: "top",
           paddingTop: "md",
           onClick,
-          children
+          children: [
+            children,
+            trailing != null && trailing !== false ? /* @__PURE__ */ jsx(Stack, { "data-slot": "candidate-review-action-row-trailing", direction: "horizontal", marginStart: "auto", children: trailing }) : null
+          ]
         }
       )
     }

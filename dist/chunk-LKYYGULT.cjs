@@ -62,7 +62,6 @@ var MOVE_TRIGGER = [
   "group-hover/pipeline-card:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100",
   _chunkD5BXTRVNcjs.COARSE_POINTER_TOUCH_TARGET
 ].join(" ");
-var useBrowserLayoutEffect = typeof window === "undefined" ? _react.useEffect : _react.useLayoutEffect;
 var KIT_ID_PREFIX = "card:";
 var NO_ITEMS = [];
 var NO_FILTER_SCHEMA = [];
@@ -127,20 +126,13 @@ function CandidatePipelineBoard({
   const sequence = _react.useRef.call(void 0, 0);
   const latestMove = _react.useRef.call(void 0, /* @__PURE__ */ new Map());
   const focusAfterMove = _react.useRef.call(void 0, null);
-  const [phoneOpening, setPhoneOpening] = _react.useState.call(void 0, "pending");
-  const atPhoneOpening = phoneOpening === "pending" && isMobile && !loading;
-  const openingColumn = atPhoneOpening && defaultStage !== void 0 && defaultStage !== _optionalChain([columns, 'access', _ => _[0], 'optionalAccess', _2 => _2.id]) ? columns.find((column) => column.id === defaultStage) : void 0;
-  useBrowserLayoutEffect(() => {
-    if (atPhoneOpening) setPhoneOpening(openingColumn ? "chosen" : "first");
-  }, [atPhoneOpening, openingColumn]);
-  const kitColumns = openingColumn ? [openingColumn, ...columns.filter((column) => column !== openingColumn)] : columns;
   const cardId = (item) => String(getId(item));
   const shownStage = (item) => {
     const stage = getStage(item);
     const moved = moves.get(cardId(item));
     return moved && moveApplies(moved, item, stage) ? moved.to : stage;
   };
-  const stageTitle = (stage) => _nullishCoalesce(_optionalChain([columns, 'access', _3 => _3.find, 'call', _4 => _4((column) => column.id === stage), 'optionalAccess', _5 => _5.title]), () => ( stage));
+  const stageTitle = (stage) => _nullishCoalesce(_optionalChain([columns, 'access', _ => _.find, 'call', _2 => _2((column) => column.id === stage), 'optionalAccess', _3 => _3.title]), () => ( stage));
   const announce = (words) => setAnnouncement({ words, count: ++sequence.current });
   const drawn = _react.useRef.call(void 0, { people, getId, getStage });
   _react.useEffect.call(void 0, () => {
@@ -164,10 +156,10 @@ function CandidatePipelineBoard({
     if (next === null) return;
     focusAfterMove.current = null;
     const trigger = triggers.current.get(next.id);
-    if (_optionalChain([trigger, 'optionalAccess', _6 => _6.isConnected])) trigger.focus({ preventScroll: !next.reveal });
-    else _optionalChain([root, 'access', _7 => _7.current, 'optionalAccess', _8 => _8.focus, 'call', _9 => _9({ preventScroll: true })]);
+    if (_optionalChain([trigger, 'optionalAccess', _4 => _4.isConnected])) trigger.focus({ preventScroll: !next.reveal });
+    else _optionalChain([root, 'access', _5 => _5.current, 'optionalAccess', _6 => _6.focus, 'call', _7 => _7({ preventScroll: true })]);
   });
-  const hasFocus = (id) => _nullishCoalesce(_optionalChain([triggers, 'access', _10 => _10.current, 'access', _11 => _11.get, 'call', _12 => _12(id), 'optionalAccess', _13 => _13.parentElement, 'optionalAccess', _14 => _14.contains, 'call', _15 => _15(document.activeElement)]), () => ( false));
+  const hasFocus = (id) => _nullishCoalesce(_optionalChain([triggers, 'access', _8 => _8.current, 'access', _9 => _9.get, 'call', _10 => _10(id), 'optionalAccess', _11 => _11.parentElement, 'optionalAccess', _12 => _12.contains, 'call', _13 => _13(document.activeElement)]), () => ( false));
   const withoutMove = (current, id) => {
     if (!current.has(id)) return current;
     const next = new Map(current);
@@ -195,7 +187,7 @@ function CandidatePipelineBoard({
         const now = host.people.find((each) => String(host.getId(each)) === id);
         const stage = now === void 0 ? to : host.getStage(now);
         setMoves((current) => {
-          if (_optionalChain([current, 'access', _16 => _16.get, 'call', _17 => _17(id), 'optionalAccess', _18 => _18.token]) !== token) return current;
+          if (_optionalChain([current, 'access', _14 => _14.get, 'call', _15 => _15(id), 'optionalAccess', _16 => _16.token]) !== token) return current;
           if (now === void 0 || stage === to) return withoutMove(current, id);
           return new Map(current).set(id, { to, token, saved: { item: now, stage } });
         });
@@ -203,7 +195,7 @@ function CandidatePipelineBoard({
       () => {
         if (latestMove.current.get(id) !== token) return;
         if (hasFocus(id)) focusAfterMove.current = { id, reveal: true };
-        setMoves((current) => _optionalChain([current, 'access', _19 => _19.get, 'call', _20 => _20(id), 'optionalAccess', _21 => _21.token]) === token ? withoutMove(current, id) : current);
+        setMoves((current) => _optionalChain([current, 'access', _17 => _17.get, 'call', _18 => _18(id), 'optionalAccess', _19 => _19.token]) === token ? withoutMove(current, id) : current);
         announce(text.moveFailed(name, title));
       }
     );
@@ -214,7 +206,7 @@ function CandidatePipelineBoard({
     return people.find((item) => cardId(item) === id);
   };
   const hasError = shown(error);
-  const isNarrowed = _nullishCoalesce(narrowed, () => ( (Boolean(_optionalChain([searchTerm, 'optionalAccess', _22 => _22.trim, 'call', _23 => _23()])) || Object.values(_nullishCoalesce(filters, () => ( NO_FILTERS))).some(isNarrowing))));
+  const isNarrowed = _nullishCoalesce(narrowed, () => ( (Boolean(_optionalChain([searchTerm, 'optionalAccess', _20 => _20.trim, 'call', _21 => _21()])) || Object.values(_nullishCoalesce(filters, () => ( NO_FILTERS))).some(isNarrowing))));
   const isBlank = !loading && !hasError && people.length === 0;
   const HeadingTag = `h${columnHeadingLevel}`;
   return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0,
@@ -249,7 +241,7 @@ function CandidatePipelineBoard({
             filterSchema: _nullishCoalesce(filterSchema, () => ( NO_FILTER_SCHEMA)),
             filters: _nullishCoalesce(filters, () => ( NO_FILTERS)),
             onFiltersChange: _nullishCoalesce(onFiltersChange, () => ( ignore)),
-            showFilters: (_nullishCoalesce(_optionalChain([filterSchema, 'optionalAccess', _24 => _24.length]), () => ( 0))) > 0,
+            showFilters: (_nullishCoalesce(_optionalChain([filterSchema, 'optionalAccess', _22 => _22.length]), () => ( 0))) > 0,
             quickFilters,
             quickFiltersAppearance,
             quickFiltersShowLabel,
@@ -282,7 +274,8 @@ function CandidatePipelineBoard({
               }
             ),
             boardConfig: {
-              columns: kitColumns.map((column) => ({ id: column.id, label: column.title })),
+              columns: columns.map((column) => ({ id: column.id, label: column.title })),
+              defaultActiveColumn: defaultStage,
               getColumnId: shownStage,
               getItemId: kitId,
               columnWidth: COLUMN_WIDTH[columnWidth],
@@ -315,8 +308,8 @@ function CandidatePipelineBoard({
                       /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
                         _countbadge.CountBadge,
                         {
-                          value: _nullishCoalesce(_optionalChain([column, 'optionalAccess', _25 => _25.count]), () => ( columnItems.length)),
-                          variant: TONE_VARIANT[_nullishCoalesce(_optionalChain([column, 'optionalAccess', _26 => _26.tone]), () => ( "default"))]
+                          value: _nullishCoalesce(_optionalChain([column, 'optionalAccess', _23 => _23.count]), () => ( columnItems.length)),
+                          variant: TONE_VARIANT[_nullishCoalesce(_optionalChain([column, 'optionalAccess', _24 => _24.tone]), () => ( "default"))]
                         }
                       )
                     ]
@@ -359,7 +352,7 @@ function CandidatePipelineBoard({
                     opacity: moving ? "soft" : "full",
                     className: CARD,
                     children: [
-                      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _flexitem.FlexItem, { grow: true, minWidth: "zero", children: renderCard ? renderCard(item, stage) : /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _chunkRYHXB5YFcjs.CandidatePipelineCard, { name: getName(item), onSelect: () => _optionalChain([onSelect, 'optionalCall', _27 => _27(item)]) }) }),
+                      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _flexitem.FlexItem, { grow: true, minWidth: "zero", children: renderCard ? renderCard(item, stage) : /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _chunkRYHXB5YFcjs.CandidatePipelineCard, { name: getName(item), onSelect: () => _optionalChain([onSelect, 'optionalCall', _25 => _25(item)]) }) }),
                       onMove && others.length > 0 ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _dropdownmenu.DropdownMenu, { children: [
                         /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _dropdownmenu.DropdownMenuTrigger, { asChild: true, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
                           _button.Button,
@@ -392,8 +385,7 @@ function CandidatePipelineBoard({
                 );
               }
             }
-          },
-          openingColumn || phoneOpening === "chosen" ? "opened" : "mounted"
+          }
         )
       ]
     }

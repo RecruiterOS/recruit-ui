@@ -18,7 +18,7 @@ import { ResourceList } from "@epicbagel/saas-kit/primitives/resource-list";
 import { Stack } from "@epicbagel/saas-kit/primitives/stack";
 import { Text } from "@epicbagel/saas-kit/primitives/text";
 import { ArrowRightLeft, SearchX, Users } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactNode } from "react";
+import { useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from "react";
 
 import type { CandidateEmptyCopy } from "./candidate-empty-copy";
 import { CandidatePipelineCard } from "./candidate-pipeline-card";
@@ -233,9 +233,6 @@ const MOVE_TRIGGER = [
   COARSE_POINTER_TOUCH_TARGET,
 ].join(" ");
 
-// A layout effect on the server only warns; nothing here runs there.
-const useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
-
 const KIT_ID_PREFIX = "card:";
 const NO_ITEMS: readonly never[] = [];
 const NO_FILTER_SCHEMA: NonNullable<ResourceListProps<unknown>["filterSchema"]> = [];
@@ -366,25 +363,6 @@ export function CandidatePipelineBoard<T>({
   // The card whose move menu takes focus once the card is drawn again, and
   // whether to scroll to it there.
   const focusAfterMove = useRef<{ id: string; reveal: boolean } | null>(null);
-
-  // The kit keeps the stage a phone shows to itself, and starts it on the
-  // first column it is given as it mounts. So to open on another, the kit's
-  // list is mounted afresh the first time the board shows one stage at a
-  // time, with that stage's column first, and given the columns in their own
-  // order in the same breath, before the browser paints: the tabs are never
-  // seen out of order, and the kit's choice of stage is the one asked for.
-  const [phoneOpening, setPhoneOpening] = useState<"pending" | "first" | "chosen">("pending");
-  const atPhoneOpening = phoneOpening === "pending" && isMobile && !loading;
-  const openingColumn =
-    atPhoneOpening && defaultStage !== undefined && defaultStage !== columns[0]?.id
-      ? columns.find((column) => column.id === defaultStage)
-      : undefined;
-  useBrowserLayoutEffect(() => {
-    if (atPhoneOpening) setPhoneOpening(openingColumn ? "chosen" : "first");
-  }, [atPhoneOpening, openingColumn]);
-  const kitColumns = openingColumn
-    ? [openingColumn, ...columns.filter((column) => column !== openingColumn)]
-    : columns;
 
   const cardId = (item: T) => String(getId(item));
   const shownStage = (item: T) => {
@@ -518,7 +496,6 @@ export function CandidatePipelineBoard<T>({
         {announcement ? <span key={announcement.count}>{announcement.words}</span> : null}
       </span>
       <ResourceList<T>
-        key={openingColumn || phoneOpening === "chosen" ? "opened" : "mounted"}
         title=""
         showTitle={false}
         variant="flush"
@@ -572,7 +549,8 @@ export function CandidatePipelineBoard<T>({
           )
         }
         boardConfig={{
-          columns: kitColumns.map((column) => ({ id: column.id, label: column.title })),
+          columns: columns.map((column) => ({ id: column.id, label: column.title })),
+          defaultActiveColumn: defaultStage,
           getColumnId: shownStage,
           getItemId: kitId,
           columnWidth: COLUMN_WIDTH[columnWidth],
