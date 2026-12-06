@@ -2,11 +2,11 @@
 "use strict";Object.defineProperty(exports, "__esModule", {value: true});"use client";
 
 
-var _chunkLKYYGULTcjs = require('../chunk-LKYYGULT.cjs');
-require('../chunk-RYHXB5YF.cjs');
+var _chunkKAEXATBFcjs = require('../chunk-KAEXATBF.cjs');
+require('../chunk-B4SCNGSA.cjs');
 require('../chunk-K3VUGGWH.cjs');
 require('../chunk-D5BXTRVN.cjs');
 require('../chunk-K4NZRRJK.cjs');
 
 
-exports.CandidatePipelineBoard = _chunkLKYYGULTcjs.CandidatePipelineBoard;
+exports.CandidatePipelineBoard = _chunkKAEXATBFcjs.CandidatePipelineBoard;

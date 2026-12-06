@@ -75,6 +75,15 @@ export { MatchedCallCard, MatchedCallCardLabels, MatchedCallCardProps, MatchedCa
 export { CompanyLogo, CompanyLogoProps, companyDomain, companyLogoSources } from './company-logo.cjs';
 export { RelativeDate, RelativeDateProps, RelativeDateValue, exactDateLabel, parseDateValue, relativeDateLabel } from './relative-date.cjs';
 export { SourcingStepShownStatus, SourcingStepStatus, SourcingTrace, SourcingTraceLabels, SourcingTraceProps, SourcingTraceStep, sourcingStepShownStatus, sourcingTraceLabels, sourcingTraceSummary } from './sourcing-trace.cjs';
+export { AutomationRunStatus, AutomationStatusItem, AutomationStatusList, AutomationStatusListLabelOverrides, AutomationStatusListLabels, AutomationStatusListProps } from './automation-status-list.cjs';
+export { CandidateRankBadge, CandidateRankBadgeLabels, CandidateRankBadgeProps } from './candidate-rank-badge.cjs';
+export { LeadCard, LeadCardCount, LeadCardNextStep, LeadCardProps, leadBoardEmpty, leadBoardLabels } from './lead-card.cjs';
+export { LeadDecision, LeadDecisionControl, LeadDecisionControlLabels, LeadDecisionControlProps, LeadDecisionOption, LeadDecisionReasonRule, LeadMoveToClient, LeadMoveToClientLabels, LeadMoveToClientProps, LeadStageControl, leadDecisionOptions } from './lead-decision.cjs';
+export { LeadContactChannel, LeadContactChannels, LeadContactChannelsLabels, LeadContactChannelsProps, LeadHeader, LeadHeaderContact, LeadHeaderLabels, LeadHeaderProps } from './lead-header.cjs';
+export { RecordActivityUndo, RecordActivityUndoLabels, RecordActivityUndoProps, RecordQuickAction, RecordQuickActions, RecordQuickActionsProps } from './record-activity-actions.cjs';
+export { RecordNextStep, RecordNextStepLabelOverrides, RecordNextStepLabels, RecordNextStepProps, RecordNextStepSize, RecordNextStepUrgency } from './record-next-step.cjs';
+export { RecordNoticeItem, RecordNoticeList, RecordNoticeListLabelOverrides, RecordNoticeListLabels, RecordNoticeListProps, RecordNoticeTone } from './record-notice-list.cjs';
+export { RecordTaskCallback, RecordTaskItem, RecordTaskList, RecordTaskListLabels, RecordTaskListProps, RecordTaskSnoozeOption, RecordTaskStatus, recordTaskSnoozeOptions } from './record-task-list.cjs';
 export { CallInsights, CallInsightsStatus, CallPerson, CallTranscript, SearchCallPeople, normalizeCallParticipants, normalizeCallSegments } from './call-data.cjs';
 export { CallParticipant, CallSegment } from '@epicbagel/saas-kit/primitives/call-card';
 export { ClientSearchThreadBriefVersion, ClientSearchThreadDelivery, ClientSearchThreadInput, ClientSearchThreadItem, ClientSearchThreadTime, ClientSearchThreadTurn, clientSearchThread } from './client-search-thread.cjs';

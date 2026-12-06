@@ -5,6 +5,13 @@ from a GitHub commit, so pin the commit that carries the version you want.
 Until 1.0, a minor release may change the public API; each such change is
 listed under **Breaking**, with what to do instead.
 
+## 0.46.0
+
+- Added `LeadCard`, board labels and empty states, `LeadHeader` and `LeadContactChannels` for a hiring contact and the role a company is filling.
+- Added `LeadDecisionControl` and `LeadMoveToClient` for decisions, reasons, confirmation and undo. The host saves changes.
+- Added `RecordNextStep`, `RecordTaskList`, `RecordQuickActions`, `RecordActivityUndo`, `RecordNoticeList` and `AutomationStatusList` for follow-ups and activity.
+- Added `CandidateRankBadge`, an optional footer on `CandidatePipelineCard`, and an actions slot on detail rows in `CandidateActivityTimeline`.
+
 ## 0.45.0
 
 - `InterviewScheduler` accepts an `entryTimeZone` for the form and an optional

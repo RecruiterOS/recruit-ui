@@ -30,6 +30,11 @@ export interface CandidatePipelineCardProps
   coverSeed?: CandidateCoverSeed;
   /** Small badges in a row under the identity, such as a grade or a decision. */
   badges?: ReactNode;
+  /**
+   * A line at the card's foot, under the badges, such as the next step
+   * (`RecordNextStep`). The card is a button, so it holds text only.
+   */
+  footer?: ReactNode;
   /** Controls at the top right, such as a preview link. */
   actions?: ReactNode;
   /** Called when the card is activated, but not from a nested control. */
@@ -55,6 +60,7 @@ export function CandidatePipelineCard({
   cover,
   coverSeed,
   badges,
+  footer,
   actions,
   onSelect,
   ...props
@@ -89,6 +95,11 @@ export function CandidatePipelineCard({
               {shown(badges) ? (
                 <Stack direction="horizontal" gap="xs" align="center" marginTop="sm">
                   {badges}
+                </Stack>
+              ) : null}
+              {shown(footer) ? (
+                <Stack data-slot="candidate-pipeline-card-footer" gap="none" minWidth="zero" marginTop="sm">
+                  {footer}
                 </Stack>
               ) : null}
             </Stack>
