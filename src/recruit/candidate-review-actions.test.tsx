@@ -107,6 +107,28 @@ describe("candidate review action row", () => {
     expect(onCard).toHaveBeenCalledTimes(1);
   });
 
+  it("pushes a trailing control to the far end of the same row, inside the row's click isolation", async () => {
+    const onCard = vi.fn();
+    const onLater = vi.fn();
+    const { container } = render(
+      <div onClick={onCard}>
+        <CandidateReviewActionRow isolateClicks trailing={<button type="button" onClick={onLater}>Decide later</button>}>
+          <button type="button">Yes</button>
+          <button type="button">No</button>
+        </CandidateReviewActionRow>
+      </div>,
+    );
+    const controls = container.querySelector("[data-slot='candidate-review-action-row-controls']")!;
+    const trailing = controls.querySelector("[data-slot='candidate-review-action-row-trailing']")!;
+    // One row: Yes, No, then the trailing control, last and pushed to the end.
+    expect(trailing.parentElement).toBe(controls);
+    expect(controls.lastElementChild).toBe(trailing);
+    expect(trailing).toHaveClass("ml-auto");
+    await userEvent.click(screen.getByRole("button", { name: "Decide later" }));
+    expect(onLater).toHaveBeenCalledOnce();
+    expect(onCard).not.toHaveBeenCalled();
+  });
+
   it("packs inline controls at the host's gap, or splits a pair without a keyline", () => {
     const { container, rerender } = render(
       <CandidateReviewActionRow gap="xs">

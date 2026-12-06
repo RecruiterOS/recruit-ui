@@ -5,6 +5,129 @@ from a GitHub commit, so pin the commit that carries the version you want.
 Until 1.0, a minor release may change the public API; each such change is
 listed under **Breaking**, with what to do instead.
 
+## 0.46.0
+
+- Added `LeadCard`, board labels and empty states, `LeadHeader` and `LeadContactChannels` for a hiring contact and the role a company is filling.
+- Added `LeadDecisionControl` and `LeadMoveToClient` for decisions, reasons, confirmation and undo. The host saves changes.
+- Added `RecordNextStep`, `RecordTaskList`, `RecordQuickActions`, `RecordActivityUndo`, `RecordNoticeList` and `AutomationStatusList` for follow-ups and activity.
+- Added `CandidateRankBadge`, an optional footer on `CandidatePipelineCard`, and an actions slot on detail rows in `CandidateActivityTimeline`.
+
+## 0.45.0
+
+- `InterviewScheduler` accepts an `entryTimeZone` for the form and an optional
+  second clock in `timeZone`. It reports skipped local times, identifies the
+  first occurrence of a repeated time, and preserves the original instant on
+  edits that leave the time alone. `InterviewSchedulerLabels` covers its fields,
+  actions, status and validation messages.
+- `PlacementTermsBlock` accepts a salary without an agency fee.
+- `CandidatePipelineBoard.defaultStage` opens the named stage on a phone.
+  The kit keeps the columns in pipeline order and preserves the reader's tab
+  selection. Move controls expose the host's label as their accessible name.
+- `CandidateProfileHeader` wraps wide aside actions below the identity where
+  they would otherwise overlap the name.
+- The minimum supported SaaS Kit version is 1.54.0.
+
+## 0.44.0
+
+- Adds `CompanyLogo` for stored logos and company initials. Set `lookupByDomain` to use the recorded website domain for provider fallbacks. `monochrome={false}` preserves brand colours.
+
+## 0.43.0
+
+- Added `RelativeDate` at `@recruiteros/recruit-ui/recruit/relative-date`. It shows a relative date and opens its exact local timestamp by pointer or keyboard. The entry also exports the date parsing and formatting helpers.
+
+## 0.42.0
+
+The shortlist card and its review, from what a long real shortlist showed.
+
+### Breaking
+
+- `CandidateShortlistCard` draws no line of counts under its title any
+  more: `grades`, `CandidateShortlistGradeCount`, `labels.people` and
+  `labels.grade` are gone. Stop passing them.
+- `CandidateShortlistCard`'s `labels.progress` is the decided count alone
+  by default, "2 of 6 decided": the Yes and No counts are badges of their
+  own beside it, worded by `labels.yes` and `labels.no` ("1 yes", "1 no").
+
+### Added
+
+- `CandidateShortlistCard`'s `onSelectPerson` makes each face a button
+  that opens the review at that person ("Review Alex Morgan", the full name
+  as its tooltip); the "+N" face then opens the review as `onReview` does.
+  Without it the faces stay decoration.
+- `CandidateReviewActionRow`'s `trailing` puts one more control at the far
+  end of the same row, such as "Decide later" beside Yes and No.
+- `CandidateShortlistReview`'s `swipe`, on by default: on a phone, a
+  sideways swipe across the detail moves to the next person (left) or the
+  previous one (right), through `onNext` and `onPrevious`. It only
+  navigates, and never takes a touch that starts on a control, a pinch, a
+  vertical scroll, selected text, or one while a dialog is open. While it
+  is on, sideways moves across the detail are the page's (`touch-pan-y`),
+  so a browser's back gesture doesn't take a swipe; vertical scrolling
+  stays the browser's.
+
+### Changed
+
+- `CandidateShortlistReview`'s progress is an item of the header row,
+  where it gives way, the bar first, as the row narrows. It sat in a group
+  that some browsers sized without its bar, which then ran over the
+  previous and next buttons.
+- The review's detail is on the kit's muted surface, so the card on it
+  stands out. The header draws no rule of its own: the list and the
+  detail start with theirs.
+- A new person in the review comes in with the kit's soft rise, or none
+  where reduced motion is asked for.
+
+## 0.41.0
+
+A client's search page can review each delivery in a view of its own, as
+Kith's chat does. No breaking change: the page draws its deliveries as before
+unless asked.
+
+### Added
+
+- `ClientSearchPage`'s `deliveryView`: `cards` (the default, a card for each
+  person under the delivery's heading, as before) or `review`. With `review`,
+  each delivery is one compact `CandidateShortlistCard` (its people's faces,
+  how many are answered, and "Review 3 people", "Continue review (2 left)" or
+  "Open shortlist"), with how its run searched under it. The button opens the
+  delivery in the page's place; its way back returns to the page, with focus
+  on that button.
+- `ClientSearchDeliveryReview`: one delivery reviewed a person at a time in
+  `CandidateShortlistReview`, with the same card and Yes or No as
+  `ClientSearchDelivery`. It opens on the first person still to answer, moves
+  on to the next as each answer saves, offers "Decide later"
+  (`labels.decideLater`) to move on without one, and ends on
+  `CandidateShortlistReviewSummary`.
+- `ClientSearchPerson.photoUrl`, for the faces on a delivery's compact card.
+
+## 0.40.0
+
+Reviewing a shortlist in a view of its own, rather than card under card in a
+thread. No breaking change.
+
+### Added
+
+- `CandidateShortlistCard`: a shortlist as one compact card for a thread.
+  Its title, how many people and how they are graded, a stack of their
+  faces with their first names, how far the review has got, and one button
+  that reads "Review 6 people", then "Continue review (4 left)", then
+  "Open shortlist". A `footer`, such as `CandidateDestinationStatus`, sits
+  under it.
+- `CandidateShortlistReview`: the view the card opens. A header with a way
+  back, the shortlist's name, "k of N decided" with a thin bar, and
+  previous and next; the people's list beside the detail the host draws.
+  Under 768px (the kit's `useIsMobile`) the list isn't drawn and previous
+  and next move between people.
+  A new `detailKey` scrolls the detail to its top and keeps a keyboard in
+  it; `autoFocus` puts focus there as it first shows.
+- `CandidateShortlistQueue`: the people as rows for that list, each the
+  kit's `InteractiveCard` with their face, headline, grade and Yes or No,
+  the chosen one selected and `aria-current`.
+- `CandidateShortlistReviewSummary`: the end of a review, the Yes and the
+  No with each person's reason, and the way back.
+- `candidateShortlistProgress` and `candidateShortlistReviewLabel`: a
+  shortlist's decided and left, and the card's button words from them.
+
 ## 0.39.0
 
 - Adds a standalone browser module with React, Recruit UI and the component styles bundled together.

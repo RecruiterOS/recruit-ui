@@ -567,3 +567,117 @@ describe("client search page, once the search is open", () => {
     expect(within(screen.getByRole("dialog")).getAllByRole("listitem")[2]).toHaveTextContent("Now: Shortlist to review");
   });
 });
+
+describe("client search page, with each delivery as a compact card to review", () => {
+  /** A host that keeps the reader's answers, as a real one does through its server. */
+  function ReviewingHost({ onDecide = vi.fn().mockResolvedValue(undefined) }: { onDecide?: ReturnType<typeof vi.fn> }) {
+    const [deliveries, setDeliveries] = useState(DELIVERIES);
+    return openPage({
+      deliveryView: "review",
+      question: null,
+      searching: false,
+      liveSteps: undefined,
+      otherRuns: [],
+      deliveries,
+      reasonSuggestions: { yes: ["Right level"], no: ["Too senior"] },
+      onDecide: async (person, decision, reason) => {
+        await onDecide(person, decision, reason);
+        setDeliveries((current) =>
+          current.map((delivery) => ({
+            ...delivery,
+            people: delivery.people.map((entry) => (entry.id === person.id ? { ...entry, decision, reason } : entry)),
+          })),
+        );
+      },
+    });
+  }
+
+  function Host(props: { onDecide?: ReturnType<typeof vi.fn> }) {
+    return <ReviewingHost {...props} />;
+  }
+
+  it("shows each delivery as one card with its people's faces and how far its review has got, and no person's card", () => {
+    render(<Host />);
+
+    expect(screen.getByRole("button", { name: "Continue review (1 left)" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Review 1 person" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Yes" })).toBeNull();
+    // How the run searched still shows, under its delivery's card.
+    expect(screen.getByText("How Scout searched")).toBeInTheDocument();
+  });
+
+  it("opens a delivery in the page's place on the first person still to answer, then moves on as each answer saves", async () => {
+    const user = userEvent.setup();
+    const onDecide = vi.fn().mockResolvedValue(undefined);
+    const { container } = render(<Host onDecide={onDecide} />);
+
+    await user.click(screen.getByRole("button", { name: "Continue review (1 left)" }));
+
+    expect(page(container)).toHaveAttribute("data-view", "review");
+    expect(screen.getByRole("heading", { level: 1, name: "First shortlist" })).toBeInTheDocument();
+    expect(screen.getByText("1 of 2 decided")).toBeInTheDocument();
+    // Mei was answered already, so the review opens on Tomas.
+    expect(screen.getByRole("region", { name: "Tomas Example" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Yes" }));
+    const dialog = screen.getByRole("dialog", { name: "Yes to Tomas Example" });
+    await user.click(within(dialog).getByText("Right level"));
+    await user.click(within(dialog).getByRole("button", { name: "Save Yes" }));
+
+    expect(onDecide.mock.calls).toEqual([[DELIVERIES[0]!.people[1], "yes", "Right level"]]);
+    // Nobody is left: the summary, with each answer's reason.
+    expect(await screen.findByText("All 2 decided")).toBeInTheDocument();
+    expect(screen.getByText("Right level for us")).toBeInTheDocument();
+    expect(screen.getByText("Right level")).toBeInTheDocument();
+  });
+
+  it("goes back to the page with focus on the delivery's card, which says it is answered", async () => {
+    const user = userEvent.setup();
+    render(<Host />);
+
+    await user.click(screen.getByRole("button", { name: "Review 1 person" }));
+    expect(screen.getByRole("heading", { level: 1, name: "Second shortlist" })).toBeInTheDocument();
+    await user.click(screen.getAllByRole("button", { name: "Back" })[0]!);
+
+    expect(screen.queryByRole("heading", { level: 1, name: "Second shortlist" })).toBeNull();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Review 1 person" })).toHaveFocus());
+  });
+
+  it("leaves a person for later, and comes back to them once the others are answered", async () => {
+    const user = userEvent.setup();
+    const onDecide = vi.fn().mockResolvedValue(undefined);
+    const twoToAnswer: ClientSearchDeliveryItem[] = [
+      { id: "d3", title: "Third shortlist", deliveredAt: "2026-01-06T09:00:00Z", people: [{ id: "p4", name: "Ada Example" }, { id: "p5", name: "Bea Example" }] },
+    ];
+    function TwoHost() {
+      const [deliveries, setDeliveries] = useState(twoToAnswer);
+      return openPage({
+        deliveryView: "review",
+        question: null,
+        searching: false,
+        liveSteps: undefined,
+        otherRuns: [],
+        actions: [],
+        deliveries,
+        reasonOptional: true,
+        onDecide: async (person, decision, reason) => {
+          await onDecide(person, decision, reason);
+          setDeliveries((current) => current.map((delivery) => ({ ...delivery, people: delivery.people.map((entry) => (entry.id === person.id ? { ...entry, decision } : entry)) })));
+        },
+      });
+    }
+    render(<TwoHost />);
+    await user.click(screen.getByRole("button", { name: "Review 2 people" }));
+
+    // Decide later moves on without answering.
+    await user.click(screen.getByRole("button", { name: "Decide later" }));
+    expect(screen.getByRole("region", { name: "Bea Example" })).toBeInTheDocument();
+
+    // Once Bea's answer saves, the review goes back round to Ada, still to answer.
+    await user.click(screen.getByRole("button", { name: "No" }));
+    const dialog = screen.getByRole("dialog", { name: "No to Bea Example" });
+    await user.click(within(dialog).getByRole("button", { name: "Save No" }));
+
+    expect(await screen.findByRole("region", { name: "Ada Example" })).toBeInTheDocument();
+    expect(screen.getByText("1 of 2 decided")).toBeInTheDocument();
+  });
+});

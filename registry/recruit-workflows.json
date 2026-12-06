@@ -73,6 +73,8 @@
     "src/recruit/candidate-shared-profile.tsx",
     "src/recruit/candidate-shortlist.tsx",
     "src/recruit/candidate-shortlist-note.tsx",
+    "src/recruit/candidate-shortlist-card.tsx",
+    "src/recruit/candidate-shortlist-review.tsx",
     "src/recruit/candidate-signal-list.tsx",
     "src/recruit/candidate-signal-menu.tsx",
     "src/recruit/candidate-stage-actions.tsx",
@@ -107,8 +109,11 @@
     "src/recruit/record-notice-list.tsx",
     "src/recruit/record-task-list.tsx",
     "src/recruit/shared-profile-attributes.ts",
+    "src/recruit/company-logo.tsx",
+    "src/recruit/relative-date.tsx",
     "src/recruit/sourcing-trace.tsx",
     "src/recruit/touch-targets.ts",
-    "src/recruit/workflow-candidate-header.tsx"
+    "src/recruit/workflow-candidate-header.tsx",
+    "src/recruit/zoned-time.ts"
   ]
 }

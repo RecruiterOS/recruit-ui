@@ -1,7 +1,7 @@
 "use client";
 import {
   CandidateProfileHeader
-} from "./chunk-BQ4XXGLP.js";
+} from "./chunk-D6N35K23.js";
 import {
   useLatestCall
 } from "./chunk-WMD6M2IP.js";
@@ -50,8 +50,94 @@ function WorkflowCandidateHeader({ name, media, role, eyebrow }) {
   );
 }
 
+// src/recruit/zoned-time.ts
+var DAY = 24 * 60 * 60 * 1e3;
+var LAST_INSTANT = 864e13;
+var clocks = /* @__PURE__ */ new Map();
+function clock(timeZone) {
+  let format = clocks.get(timeZone);
+  if (!format) {
+    format = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      calendar: "gregory",
+      numberingSystem: "latn",
+      hourCycle: "h23",
+      era: "short",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit"
+    });
+    clocks.set(timeZone, format);
+  }
+  return format;
+}
+function zoneOffset(timeZone, instant2) {
+  if (timeZone === "UTC") return 0;
+  const part = {};
+  for (const { type, value } of clock(timeZone).formatToParts(instant2)) part[type] = value;
+  const year = part.era === "BC" ? 1 - Number(part.year) : Number(part.year);
+  const wall = /* @__PURE__ */ new Date(0);
+  wall.setUTCFullYear(year, Number(part.month) - 1, Number(part.day));
+  wall.setUTCHours(Number(part.hour), Number(part.minute), Number(part.second), 0);
+  return wall.getTime() - Math.floor(instant2 / 1e3) * 1e3;
+}
+function zonedStamp(timeZone, instant2) {
+  return new Date(instant2.getTime() + zoneOffset(timeZone, instant2.getTime())).toISOString();
+}
+function zonedInstant(timeZone, date, time, keep) {
+  const wall = Date.parse(`${date}T${time}Z`);
+  if (!Number.isFinite(wall)) return { kind: "invalid", instant: null };
+  if (timeZone === "UTC") return { kind: "exact", instant: new Date(wall) };
+  if (Math.abs(wall) > LAST_INSTANT - DAY) return { kind: "invalid", instant: null };
+  const offsets = /* @__PURE__ */ new Set([zoneOffset(timeZone, wall - DAY), zoneOffset(timeZone, wall + DAY)]);
+  const instants = [...offsets].map((offset) => wall - offset).filter((instant2) => zoneOffset(timeZone, instant2) === wall - instant2).sort((a, b) => a - b);
+  if (instants.length === 0) return { kind: "skipped", instant: null };
+  if (instants.length === 1) return { kind: "exact", instant: new Date(instants[0]) };
+  const second = keep?.getTime() === instants[1];
+  return {
+    kind: "repeated",
+    instant: new Date(instants[second ? 1 : 0]),
+    which: second ? "second" : "first"
+  };
+}
+
 // src/recruit/interview-scheduler.tsx
 import { Fragment, jsx as jsx2, jsxs } from "react/jsx-runtime";
+var DEFAULT_LABELS = {
+  scheduleTitle: "Schedule an interview",
+  schedule: "Schedule interview",
+  edit: "Edit interview",
+  save: "Save changes",
+  recordFeedback: "Record feedback",
+  feedbackTitle: "Interview feedback",
+  complete: "Complete interview",
+  cancel: "Cancel interview",
+  cancelTitle: "Cancel this interview?",
+  cancelDescription: (candidate) => `Mark this appointment as cancelled on ${candidate}\u2019s application.`,
+  confirmCancel: "Confirm cancellation",
+  back: "Go back",
+  saving: "Saving\u2026",
+  name: "Interview name",
+  date: (zone) => `Date (${zone})`,
+  time: (zone) => `Time (${zone})`,
+  interviewer: "Interviewer",
+  locationField: "Location or meeting link",
+  location: "Location",
+  feedback: "Feedback",
+  feedbackFrom: (interviewer) => `Feedback from ${interviewer || "the interviewer"}`,
+  scheduled: "Scheduled",
+  completed: "Completed",
+  cancelled: "Cancelled",
+  missingDetails: "Enter an interview name, date and time.",
+  missingFeedback: "Enter feedback before completing the interview.",
+  notEditable: "You can no longer edit this appointment.",
+  failed: "Couldn\u2019t save the interview. Try again.",
+  timeSkipped: (time, zone) => `${time} doesn\u2019t exist on that date in ${zone}: the clocks go forward over it. Choose another time.`,
+  timeRepeated: (booked, which) => `That time happens twice on that date, as the clocks go back. This is the ${which}: ${booked}.`
+};
 function instant(value) {
   if (!value) return void 0;
   const date = new Date(value);
@@ -69,18 +155,21 @@ function formatTime(date, locale, timeZone) {
     timeZoneName: "short"
   }).format(date);
 }
-function InterviewTimeFields({ id, stamp, locale, timeZone, timeZoneLabel }) {
+var zoneName = (timeZone) => timeZone.replaceAll("_", " ");
+function InterviewTimeFields({ id, booked, locale, entryZone, timeZone, timeZoneLabel, text }) {
+  const [stamp] = useState2(() => booked ? zonedStamp(entryZone, booked) : "");
   const [day, setDay] = useState2(stamp.slice(0, 10));
   const [time, setTime] = useState2(stamp.slice(11, stamp.endsWith(":00.000Z") ? 16 : -1));
-  const local = instant(day + "T" + time + "Z");
+  const when = zonedInstant(entryZone, day, time, booked);
+  const local = when.instant;
   return /* @__PURE__ */ jsxs(Stack, { gap: "sm", children: [
     /* @__PURE__ */ jsxs(FieldGrid, { columns: 2, children: [
       /* @__PURE__ */ jsxs(Field, { children: [
-        /* @__PURE__ */ jsx2(FieldLabel, { htmlFor: id + "-date", children: "Date (UTC)" }),
+        /* @__PURE__ */ jsx2(FieldLabel, { htmlFor: id + "-date", children: text.date(zoneName(entryZone)) }),
         /* @__PURE__ */ jsx2(Input, { id: id + "-date", name: "date", type: "date", required: true, value: day, onChange: (event) => setDay(event.target.value) })
       ] }),
       /* @__PURE__ */ jsxs(Field, { children: [
-        /* @__PURE__ */ jsx2(FieldLabel, { htmlFor: id + "-time", children: "Time (UTC)" }),
+        /* @__PURE__ */ jsx2(FieldLabel, { htmlFor: id + "-time", children: text.time(zoneName(entryZone)) }),
         /* @__PURE__ */ jsx2(
           Input,
           {
@@ -95,15 +184,19 @@ function InterviewTimeFields({ id, stamp, locale, timeZone, timeZoneLabel }) {
         )
       ] })
     ] }),
-    local && timeZone !== "UTC" && /* @__PURE__ */ jsxs(Text2, { size: "sm", tone: "muted", "aria-live": "polite", children: [
+    when.kind === "skipped" && /* @__PURE__ */ jsx2(Text2, { size: "sm", tone: "destructive", "aria-live": "polite", children: text.timeSkipped(time, zoneName(entryZone)) }),
+    when.kind === "repeated" && /* @__PURE__ */ jsx2(Text2, { size: "sm", tone: "muted", "aria-live": "polite", children: text.timeRepeated(formatTime(when.instant, locale, entryZone), when.which) }),
+    local && timeZone && timeZone !== entryZone && /* @__PURE__ */ jsxs(Text2, { size: "sm", tone: "muted", "aria-live": "polite", children: [
       timeZoneLabel,
       " \xB7 ",
       formatTime(local, locale, timeZone)
     ] })
   ] });
 }
-var statusLabels = { SCHEDULED: "Scheduled", COMPLETED: "Completed", CANCELLED: "Cancelled" };
-function InterviewScheduler({ candidate, candidateMedia, role, appointment, defaults, timeZone = "UTC", timeZoneLabel = timeZone.replaceAll("_", " "), locale = "en-GB", onSchedule, onUpdate }) {
+var STATUS_LABEL = { SCHEDULED: "scheduled", COMPLETED: "completed", CANCELLED: "cancelled" };
+function InterviewScheduler({ candidate, candidateMedia, role, appointment, defaults, entryTimeZone, timeZone, timeZoneLabel = zoneName(timeZone ?? "UTC"), locale = "en-GB", labels, onSchedule, onUpdate }) {
+  const text = { ...DEFAULT_LABELS, ...labels };
+  const entryZone = entryTimeZone ?? "UTC";
   const id = useId();
   const heading = useRef(null);
   const [edit, setEdit] = useState2(null);
@@ -111,7 +204,7 @@ function InterviewScheduler({ candidate, candidateMedia, role, appointment, defa
   const busy = useRef(false);
   const original = edit?.original;
   const details = original ?? defaults;
-  const stamp = instant(details?.scheduledAt)?.toISOString() ?? "";
+  const booked = instant(details?.scheduledAt);
   const viewing = !!appointment && !edit;
   const pickingTime = !viewing && (!edit || edit.mode === "details");
   function finish() {
@@ -126,18 +219,19 @@ function InterviewScheduler({ candidate, candidateMedia, role, appointment, defa
     busy.current = true;
     setError("");
     try {
-      if (edit && !onUpdate) throw new Error("You can no longer edit this appointment.");
+      if (edit && !onUpdate) throw new Error(text.notEditable);
       if (edit?.mode === "feedback") {
-        if (!value("feedback")) throw new Error("Enter feedback before completing the interview.");
+        if (!value("feedback")) throw new Error(text.missingFeedback);
         await onUpdate(edit.original, { status: "COMPLETED", feedback: value("feedback") });
       } else if (edit?.mode === "cancel") {
         await onUpdate(edit.original, { status: "CANCELLED" });
       } else {
-        const date2 = instant(value("date") + "T" + value("time") + "Z");
-        if (!value("label") || !date2) throw new Error("Enter an interview name, date and time.");
+        const when = zonedInstant(entryZone, value("date"), value("time"), booked);
+        if (when.kind === "skipped") throw new Error(text.timeSkipped(value("time"), zoneName(entryZone)));
+        if (!value("label") || !when.instant) throw new Error(text.missingDetails);
         const next = {
           label: value("label"),
-          scheduledAt: date2.toISOString(),
+          scheduledAt: when.instant.toISOString(),
           interviewer: value("interviewer") || null,
           location: value("location") || null
         };
@@ -146,7 +240,7 @@ function InterviewScheduler({ candidate, candidateMedia, role, appointment, defa
       }
       finish();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Couldn\u2019t save the interview. Try again.");
+      setError(cause instanceof Error ? cause.message : text.failed);
     } finally {
       busy.current = false;
     }
@@ -162,7 +256,7 @@ function InterviewScheduler({ candidate, candidateMedia, role, appointment, defa
     if (!busy.current) run(event.currentTarget);
   }
   const date = instant(appointment?.scheduledAt);
-  const title = viewing ? appointment.label : edit?.mode === "feedback" ? "Interview feedback" : edit?.mode === "cancel" ? "Cancel this interview?" : edit ? "Edit interview" : "Schedule an interview";
+  const title = viewing ? appointment.label : edit?.mode === "feedback" ? text.feedbackTitle : edit?.mode === "cancel" ? text.cancelTitle : edit ? text.edit : text.scheduleTitle;
   return /* @__PURE__ */ jsxs(ResourceCard, { "data-slot": "interview-scheduler", children: [
     candidateMedia && /* @__PURE__ */ jsx2(WorkflowCandidateHeader, { name: candidate, role, media: candidateMedia }),
     /* @__PURE__ */ jsx2(PanelSection, { border: candidateMedia ? "top" : "none", paddingX: "lg", paddingTop: "lg", paddingBottom: "lg", children: /* @__PURE__ */ jsxs(Stack, { direction: "horizontal", justify: "between", align: "start", wrap: true, gap: "sm", children: [
@@ -174,60 +268,71 @@ function InterviewScheduler({ candidate, candidateMedia, role, appointment, defa
           role
         ] })
       ] }),
-      appointment && /* @__PURE__ */ jsx2(Badge, { variant: "outline", children: statusLabels[appointment.status] })
+      appointment && /* @__PURE__ */ jsx2(Badge, { variant: "outline", children: text[STATUS_LABEL[appointment.status]] })
     ] }) }),
     viewing ? /* @__PURE__ */ jsxs(Fragment, { children: [
       /* @__PURE__ */ jsx2(PanelSection, { border: "top", paddingX: "lg", paddingTop: "lg", paddingBottom: "lg", children: /* @__PURE__ */ jsxs(Stack, { gap: "md", children: [
-        date && /* @__PURE__ */ jsxs(Stack, { gap: "xs", children: [
-          timeZone !== "UTC" && /* @__PURE__ */ jsx2(Text2, { size: "sm", tone: "muted", children: timeZoneLabel }),
-          /* @__PURE__ */ jsx2(Text2, { weight: "semibold", children: /* @__PURE__ */ jsx2("time", { dateTime: appointment.scheduledAt, children: formatTime(date, locale, timeZone) }) }),
-          timeZone !== "UTC" && /* @__PURE__ */ jsx2(Text2, { size: "sm", tone: "muted", children: formatTime(date, locale, "UTC") })
-        ] }),
+        date && (entryTimeZone === void 0 ? /* @__PURE__ */ jsxs(Stack, { gap: "xs", children: [
+          timeZone && timeZone !== "UTC" && /* @__PURE__ */ jsx2(Text2, { size: "sm", tone: "muted", children: timeZoneLabel }),
+          /* @__PURE__ */ jsx2(Text2, { weight: "semibold", children: /* @__PURE__ */ jsx2("time", { dateTime: appointment.scheduledAt, children: formatTime(date, locale, timeZone ?? "UTC") }) }),
+          timeZone && timeZone !== "UTC" && /* @__PURE__ */ jsx2(Text2, { size: "sm", tone: "muted", children: formatTime(date, locale, "UTC") })
+        ] }) : /* @__PURE__ */ jsxs(Stack, { gap: "xs", children: [
+          /* @__PURE__ */ jsx2(Text2, { weight: "semibold", children: /* @__PURE__ */ jsx2("time", { dateTime: appointment.scheduledAt, children: formatTime(date, locale, entryZone) }) }),
+          timeZone && timeZone !== entryZone && /* @__PURE__ */ jsxs(Text2, { size: "sm", tone: "muted", children: [
+            timeZoneLabel,
+            " \xB7 ",
+            formatTime(date, locale, timeZone)
+          ] })
+        ] })),
         /* @__PURE__ */ jsxs(DefinitionList, { variant: "divided", children: [
-          appointment.interviewer && /* @__PURE__ */ jsx2(DefinitionItem, { label: "Interviewer", children: appointment.interviewer }),
-          appointment.location && /* @__PURE__ */ jsx2(DefinitionItem, { label: "Location", children: appointment.location }),
-          appointment.feedback && /* @__PURE__ */ jsx2(DefinitionItem, { label: "Feedback", children: appointment.feedback })
+          appointment.interviewer && /* @__PURE__ */ jsx2(DefinitionItem, { label: text.interviewer, children: appointment.interviewer }),
+          appointment.location && /* @__PURE__ */ jsx2(DefinitionItem, { label: text.location, children: appointment.location }),
+          appointment.feedback && /* @__PURE__ */ jsx2(DefinitionItem, { label: text.feedback, children: appointment.feedback })
         ] })
       ] }) }),
       onUpdate && appointment.status === "SCHEDULED" && /* @__PURE__ */ jsxs(ResourceCardFooter, { align: "start", wrap: true, children: [
-        /* @__PURE__ */ jsx2(Button, { size: "sm", onClick: () => begin("feedback"), children: "Record feedback" }),
-        /* @__PURE__ */ jsx2(Button, { size: "sm", variant: "secondary", onClick: () => begin("details"), children: "Edit interview" }),
-        /* @__PURE__ */ jsx2(Button, { size: "sm", variant: "ghost", onClick: () => begin("cancel"), children: "Cancel interview" })
+        /* @__PURE__ */ jsx2(Button, { size: "sm", onClick: () => begin("feedback"), children: text.recordFeedback }),
+        /* @__PURE__ */ jsx2(Button, { size: "sm", variant: "secondary", onClick: () => begin("details"), children: text.edit }),
+        /* @__PURE__ */ jsx2(Button, { size: "sm", variant: "ghost", onClick: () => begin("cancel"), children: text.cancel })
       ] })
     ] }) : /* @__PURE__ */ jsx2("form", { onSubmit: submit, "aria-busy": !!pendingArgs, children: /* @__PURE__ */ jsxs("fieldset", { disabled: !!pendingArgs, className: "min-w-0", children: [
       /* @__PURE__ */ jsxs(PanelSection, { border: "top", paddingX: "lg", paddingTop: "lg", paddingBottom: "lg", children: [
         pickingTime ? /* @__PURE__ */ jsxs(Stack, { gap: "lg", children: [
           /* @__PURE__ */ jsxs(Field, { children: [
-            /* @__PURE__ */ jsx2(FieldLabel, { htmlFor: id + "-label", children: "Interview name" }),
+            /* @__PURE__ */ jsx2(FieldLabel, { htmlFor: id + "-label", children: text.name }),
             /* @__PURE__ */ jsx2(Input, { id: id + "-label", name: "label", required: true, defaultValue: details?.label, autoFocus: !!edit })
           ] }),
-          /* @__PURE__ */ jsx2(InterviewTimeFields, { id, stamp, locale, timeZone, timeZoneLabel }),
+          /* @__PURE__ */ jsx2(
+            InterviewTimeFields,
+            {
+              id,
+              booked,
+              locale,
+              entryZone,
+              timeZone,
+              timeZoneLabel,
+              text
+            }
+          ),
           /* @__PURE__ */ jsxs(FieldGrid, { columns: 2, children: [
             /* @__PURE__ */ jsxs(Field, { children: [
-              /* @__PURE__ */ jsx2(FieldLabel, { htmlFor: id + "-who", children: "Interviewer" }),
+              /* @__PURE__ */ jsx2(FieldLabel, { htmlFor: id + "-who", children: text.interviewer }),
               /* @__PURE__ */ jsx2(Input, { id: id + "-who", name: "interviewer", defaultValue: details?.interviewer ?? "" })
             ] }),
             /* @__PURE__ */ jsxs(Field, { children: [
-              /* @__PURE__ */ jsx2(FieldLabel, { htmlFor: id + "-where", children: "Location or meeting link" }),
+              /* @__PURE__ */ jsx2(FieldLabel, { htmlFor: id + "-where", children: text.locationField }),
               /* @__PURE__ */ jsx2(Input, { id: id + "-where", name: "location", defaultValue: details?.location ?? "" })
             ] })
           ] })
         ] }) : edit?.mode === "feedback" ? /* @__PURE__ */ jsxs(Field, { children: [
-          /* @__PURE__ */ jsxs(FieldLabel, { htmlFor: id + "-feedback", children: [
-            "Feedback from ",
-            original?.interviewer || "the interviewer"
-          ] }),
+          /* @__PURE__ */ jsx2(FieldLabel, { htmlFor: id + "-feedback", children: text.feedbackFrom(original?.interviewer ?? null) }),
           /* @__PURE__ */ jsx2(Textarea, { id: id + "-feedback", name: "feedback", required: true, autoFocus: true, defaultValue: original?.feedback ?? "" })
-        ] }) : /* @__PURE__ */ jsxs(Text2, { children: [
-          "Mark this appointment as cancelled on ",
-          candidate,
-          "\u2019s application."
-        ] }),
+        ] }) : /* @__PURE__ */ jsx2(Text2, { children: text.cancelDescription(candidate) }),
         error && /* @__PURE__ */ jsx2(Alert, { variant: "destructive", marginTop: "md", children: error })
       ] }),
       /* @__PURE__ */ jsx2(PanelSection, { border: "top", paddingX: "lg", paddingTop: "md", paddingBottom: "md", children: /* @__PURE__ */ jsxs(Stack, { direction: "horizontal", justify: "end", wrap: true, gap: "sm", children: [
-        edit && /* @__PURE__ */ jsx2(Button, { type: "button", size: "sm", variant: "secondary", autoFocus: edit.mode === "cancel", onClick: finish, children: "Go back" }),
-        /* @__PURE__ */ jsx2(Button, { type: "submit", size: "sm", disabled: !!pendingArgs, children: pendingArgs ? "Saving\u2026" : !edit ? "Schedule interview" : edit.mode === "feedback" ? "Complete interview" : edit.mode === "cancel" ? "Confirm cancellation" : "Save changes" })
+        edit && /* @__PURE__ */ jsx2(Button, { type: "button", size: "sm", variant: "secondary", autoFocus: edit.mode === "cancel", onClick: finish, children: text.back }),
+        /* @__PURE__ */ jsx2(Button, { type: "submit", size: "sm", disabled: !!pendingArgs, children: pendingArgs ? text.saving : !edit ? text.schedule : edit.mode === "feedback" ? text.complete : edit.mode === "cancel" ? text.confirmCancel : text.save })
       ] }) })
     ] }) }, edit?.mode ?? "create")
   ] });
@@ -275,7 +380,7 @@ function PlacementTermsBlock({ candidate, candidateMedia, role, salary, fee, sta
     ] }) }),
     /* @__PURE__ */ jsx3(PanelSection2, { border: "top", paddingX: "lg", children: /* @__PURE__ */ jsxs2(DefinitionList2, { variant: "divided", children: [
       /* @__PURE__ */ jsx3(DefinitionItem2, { label: "Annual salary", children: salary }),
-      /* @__PURE__ */ jsx3(DefinitionItem2, { label: "Agency fee", children: fee }),
+      fee && /* @__PURE__ */ jsx3(DefinitionItem2, { label: "Agency fee", children: fee }),
       startDate && /* @__PURE__ */ jsx3(DefinitionItem2, { label: "Start date", children: startDate })
     ] }) })
   ] });

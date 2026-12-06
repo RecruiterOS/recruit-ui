@@ -7,10 +7,14 @@ settings:
 importers:
 
   .:
+    dependencies:
+      date-fns:
+        specifier: 4.4.0
+        version: 4.4.0
     devDependencies:
       '@epicbagel/saas-kit':
-        specifier: 1.41.0
-        version: 1.41.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(lucide-react@0.400.0(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-icons@5.7.0(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.1)
+        specifier: 1.54.0
+        version: 1.54.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(lucide-react@0.400.0(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-icons@5.7.0(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.1)
       '@tailwindcss/cli':
         specifier: 4.3.1
         version: 4.3.1
@@ -260,8 +264,8 @@ packages:
   '@dotenvx/primitives@0.8.0':
     resolution: {integrity: sha512-VYJy0uhFm9zTJ1TxBaW/pA8bjbOM/OttaNMwZ1RHG4JKyRG7DhSdiqD1ipQoAyoD22olUtxbP78W9xY3Wd11bg==}
 
-  '@epicbagel/saas-kit@1.41.0':
-    resolution: {integrity: sha512-TGXgZlbZpig7ZG0EAKOHG16fkTWHoRPtPmnEw/xmh/udq7GcvhPiVlhqzCJlcxaRJIZy/1/RvGPWJSk11vO/Vw==}
+  '@epicbagel/saas-kit@1.54.0':
+    resolution: {integrity: sha512-7JOK8Zbho5b0Bq7nTRphkWh4iYKgmBE+JFSypSz6NANKQGftQhdq9H1oSu03OWsedpjxX3n9swWsXMXiB9cBRA==}
     peerDependencies:
       lucide-react: '>=0.400.0 <2'
       react: ^18.0.0 || ^19.0.0
@@ -4249,7 +4253,7 @@ snapshots:
 
   '@dotenvx/primitives@0.8.0': {}
 
-  '@epicbagel/saas-kit@1.41.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(lucide-react@0.400.0(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-icons@5.7.0(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.1)':
+  '@epicbagel/saas-kit@1.54.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(lucide-react@0.400.0(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-icons@5.7.0(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.1)':
     dependencies:
       '@radix-ui/react-alert-dialog': 1.2.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-aspect-ratio': 1.2.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

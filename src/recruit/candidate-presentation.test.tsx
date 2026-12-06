@@ -170,6 +170,11 @@ describe("candidate presentation", () => {
     expect(actions?.parentElement).toHaveClass("flex-row", "items-start");
     // A row of its own that keeps its width, so the identity wraps instead.
     expect(actions).toHaveClass("flex-row", "items-center", "shrink-0");
+    // On a phone a wide control goes under the identity rather than over the
+    // name: the row wraps once the identity can't keep 16rem beside it, and
+    // one icon button (3.5rem, with the gap) never asks it to.
+    expect(actions?.parentElement).toHaveClass("flex-wrap");
+    expect(identity).toHaveClass("flex-1", "min-w-0", "basis-[min(16rem,calc(100%-3.5rem))]");
 
     // Nothing to place, nothing drawn.
     rerender(<CandidateProfileHeader name="Mei Example" actionsPlacement="aside" />);
