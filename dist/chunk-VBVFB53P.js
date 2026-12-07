@@ -2,7 +2,7 @@ import {
   groupJobBriefChanges,
   jobBriefChangeLabels,
   jobBriefChangeText
-} from "./chunk-4CVWVIEJ.js";
+} from "./chunk-6H2BWV35.js";
 
 // src/recruit/job-brief-changes.tsx
 import { Icon } from "@epicbagel/saas-kit/primitives/icon";

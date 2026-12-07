@@ -5,6 +5,14 @@ from a GitHub commit, so pin the commit that carries the version you want.
 Until 1.0, a minor release may change the public API; each such change is
 listed under **Breaking**, with what to do instead.
 
+## 0.47.1
+
+- `jobBriefView` previews three facts and entries of an earlier brief too
+  (`previewCount: 3`, where it was 0). An earlier brief starts as its strip
+  since 0.47.0, so its closed-down card was only ever seen after opening the
+  strip, where it showed the description alone; it now opens to the same
+  card the current brief shows.
+
 ## 0.47.0
 
 - `JobBriefCard`'s `presentation="preview"` is redrawn as a quiet card for a

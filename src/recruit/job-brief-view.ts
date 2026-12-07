@@ -476,9 +476,10 @@ export function jobBriefSummary(
  *   the rest folded), target company types, buying personas, the interview
  *   process in step order and the company, then `extraSections`; only those
  *   with something in them.
- * - A current brief previews three facts and entries, an earlier one none.
+ * - A brief's card previews three facts and entries, whichever version it is.
  * - The one-line `summary` is `jobBriefSummary`'s, and an earlier brief
- *   starts closed down to its strip (`defaultCollapsed`).
+ *   starts closed down to its strip (`defaultCollapsed`), which opens to
+ *   that same card.
  * - The lists are named, and their entries called, by `labels`, so the
  *   card's controls ("Add must-have…") read the same as the brief.
  *
@@ -537,7 +538,7 @@ export function jobBriefView(content: JobBriefContent, options: JobBriefViewOpti
     redFlags: internal ? [...(content.redFlags ?? [])] : [],
     rules: [...(internal ? ALL_RULES : PUBLIC_RULES)],
     sections: sections.filter((section) => (section.facts?.length ?? 0) + (section.items?.length ?? 0) > 0),
-    previewCount: current ? 3 : 0,
+    previewCount: 3,
     ...summaryOf(content, labels),
     ...(current ? {} : { defaultCollapsed: true }),
     ruleLabels: {

@@ -1,7 +1,7 @@
 "use client";
 import {
   JobBriefCard
-} from "../chunk-6BKLHBJK.js";
+} from "../chunk-H5AITS2R.js";
 import {
   formatJobBriefSalary,
   groupJobBriefChanges,
@@ -14,7 +14,7 @@ import {
   jobBriefVersionLabels,
   jobBriefVersionParts,
   jobBriefView
-} from "../chunk-4CVWVIEJ.js";
+} from "../chunk-6H2BWV35.js";
 import "../chunk-YKEE5RQG.js";
 import "../chunk-WMD6M2IP.js";
 export {

@@ -2,7 +2,7 @@
 
 
 
-var _chunkRJK6Y2IOcjs = require('./chunk-RJK6Y2IO.cjs');
+var _chunkMIEV24FVcjs = require('./chunk-MIEV24FV.cjs');
 
 // src/recruit/job-brief-changes.tsx
 var _icon = require('@epicbagel/saas-kit/primitives/icon');
@@ -31,7 +31,7 @@ var DEFAULT_PREVIEW_COUNT = 3;
 function ChangeLine({ change, labels }) {
   return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _trace.TraceLine, { "data-change-kind": change.kind, children: [
     /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _trace.TraceIcon, { children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _icon.Icon, { icon: _nullishCoalesce(CHANGE_ICONS[change.kind], () => ( _lucidereact.ArrowRight)) }) }),
-    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { as: "span", variant: "inherit", minWidth: "zero", children: _chunkRJK6Y2IOcjs.jobBriefChangeText.call(void 0, change, labels) })
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { as: "span", variant: "inherit", minWidth: "zero", children: _chunkMIEV24FVcjs.jobBriefChangeText.call(void 0, change, labels) })
   ] });
 }
 function JobBriefChanges({
@@ -43,10 +43,10 @@ function JobBriefChanges({
   ...props
 }) {
   if (changes.length === 0) return null;
-  const words = { ..._chunkRJK6Y2IOcjs.jobBriefChangeLabels, ...labels };
+  const words = { ..._chunkMIEV24FVcjs.jobBriefChangeLabels, ...labels };
   const count = Number.isFinite(previewCount) ? Math.max(0, Math.floor(previewCount)) : DEFAULT_PREVIEW_COUNT;
   const ids = new Map(changes.map((change, index) => [change, _nullishCoalesce(change.id, () => ( String(index)))]));
-  const lines = _chunkRJK6Y2IOcjs.groupJobBriefChanges.call(void 0, changes, groupAbove).map((change, index) => ({
+  const lines = _chunkMIEV24FVcjs.groupJobBriefChanges.call(void 0, changes, groupAbove).map((change, index) => ({
     key: _nullishCoalesce(_nullishCoalesce(ids.get(change), () => ( change.id)), () => ( `group-${index}`)),
     change
   }));

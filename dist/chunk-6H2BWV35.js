@@ -1,4 +1,4 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _nullishCoalesce(lhs, rhsFn) { if (lhs != null) { return lhs; } else { return rhsFn(); } } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }// src/recruit/job-brief-view.ts
+// src/recruit/job-brief-view.ts
 var jobBriefLabels = Object.freeze({
   title: "Job brief",
   mustHaves: "Must-haves",
@@ -76,7 +76,7 @@ function amountFormat(currency) {
       maximumFractionDigits: 0
     });
     return (value) => money.format(value);
-  } catch (e) {
+  } catch {
     return (value) => /\p{L}$/u.test(code) ? `${code} ${plain.format(value)}` : `${code}${plain.format(value)}`;
   }
 }
@@ -100,8 +100,8 @@ function formatJobBriefSalary(content, labels = {}) {
   if (min !== void 0 && max !== void 0) {
     return min === max ? amount(min) : `${amount(Math.min(min, max))}\u2013${amount(Math.max(min, max))}`;
   }
-  if (min !== void 0) return (_nullishCoalesce(labels.salaryFrom, () => ( jobBriefLabels.salaryFrom)))(amount(min));
-  if (max !== void 0) return (_nullishCoalesce(labels.salaryUpTo, () => ( jobBriefLabels.salaryUpTo)))(amount(max));
+  if (min !== void 0) return (labels.salaryFrom ?? jobBriefLabels.salaryFrom)(amount(min));
+  if (max !== void 0) return (labels.salaryUpTo ?? jobBriefLabels.salaryUpTo)(amount(max));
   return null;
 }
 function persona({ role, category, notes }, categories) {
@@ -113,22 +113,22 @@ function persona({ role, category, notes }, categories) {
 }
 function interviewSteps(steps, named, labels) {
   return steps.map((step, index) => ({ step, index })).sort(
-    (left, right) => (_nullishCoalesce(finite(left.step.stepNumber), () => ( left.index + 1))) - (_nullishCoalesce(finite(right.step.stepNumber), () => ( right.index + 1))) || left.index - right.index
+    (left, right) => (finite(left.step.stepNumber) ?? left.index + 1) - (finite(right.step.stepNumber) ?? right.index + 1) || left.index - right.index
   ).map(({ step }, index) => {
     const label = text(step.label);
     const format = text(step.expectedFormat);
     const interviewer = text(step.interviewerName);
-    const name = _nullishCoalesce(_nullishCoalesce(label, () => ( format)), () => ( labels.interviewStep(_nullishCoalesce(finite(step.stepNumber), () => ( index + 1)))));
+    const name = label ?? format ?? labels.interviewStep(finite(step.stepNumber) ?? index + 1);
     const run = named && interviewer ? labels.interviewWith(name, interviewer) : name;
     return label && format ? `${run} \xB7 ${format}` : run;
   });
 }
 function companyFacts(content, labels) {
-  const company = _nullishCoalesce(content.companyOverview, () => ( {}));
+  const company = content.companyOverview ?? {};
   const founded = finite(company.founded);
   const headcount = finite(company.headcount);
-  const arr = [..._nullishCoalesce(company.arr, () => ( []))].filter(({ year, value }) => finite(year) !== void 0 && text(value)).sort((left, right) => left.year - right.year).map(({ year, value }) => `${year}: ${text(value)}`);
-  const team = (_nullishCoalesce(company.teamDistribution, () => ( []))).filter(({ region, count }) => text(region) && finite(count) !== void 0).map(({ region, count }) => `${text(region)} ${plain.format(count)}`);
+  const arr = [...company.arr ?? []].filter(({ year, value }) => finite(year) !== void 0 && text(value)).sort((left, right) => left.year - right.year).map(({ year, value }) => `${year}: ${text(value)}`);
+  const team = (company.teamDistribution ?? []).filter(({ region, count }) => text(region) && finite(count) !== void 0).map(({ region, count }) => `${text(region)} ${plain.format(count)}`);
   return [
     ...fact("website", labels.website, text(content.companyWebsite)),
     ...fact("founded", labels.founded, founded === void 0 ? null : String(founded)),
@@ -141,10 +141,10 @@ function companyFacts(content, labels) {
 var ALL_RULES = ["mustHaves", "niceToHaves", "redFlags"];
 var PUBLIC_RULES = ["mustHaves", "niceToHaves"];
 function jobBriefSummary(content, labels = {}) {
-  const count = _nullishCoalesce(_optionalChain([content, 'access', _ => _.mustHaves, 'optionalAccess', _2 => _2.length]), () => ( 0));
+  const count = content.mustHaves?.length ?? 0;
   const parts = [
     text(content.location),
-    count > 0 ? (_nullishCoalesce(labels.mustHaveCount, () => ( jobBriefLabels.mustHaveCount)))(count) : void 0,
+    count > 0 ? (labels.mustHaveCount ?? jobBriefLabels.mustHaveCount)(count) : void 0,
     formatJobBriefSalary(content, labels)
   ].filter((part) => Boolean(part));
   return parts.length > 0 ? parts.join(" \xB7 ") : void 0;
@@ -154,10 +154,10 @@ function jobBriefView(content, options = {}) {
   const labels = {
     ...jobBriefLabels,
     ...options.labels,
-    personaCategories: { ...jobBriefLabels.personaCategories, ..._optionalChain([options, 'access', _3 => _3.labels, 'optionalAccess', _4 => _4.personaCategories]) }
+    personaCategories: { ...jobBriefLabels.personaCategories, ...options.labels?.personaCategories }
   };
   const internal = audience !== "public";
-  const details = _nullishCoalesce(content.roleDetails, () => ( {}));
+  const details = content.roleDetails ?? {};
   const sections = [
     {
       id: "role-details",
@@ -167,38 +167,38 @@ function jobBriefView(content, options = {}) {
     {
       id: "target-companies",
       title: labels.targetCompanies,
-      items: internal ? [..._nullishCoalesce(content.targetCompanies, () => ( []))] : [],
+      items: internal ? [...content.targetCompanies ?? []] : [],
       previewCount: TARGET_COMPANIES_SHOWN
     },
-    { id: "target-company-types", title: labels.targetCompanyTypes, items: [..._nullishCoalesce(content.icp, () => ( []))] },
+    { id: "target-company-types", title: labels.targetCompanyTypes, items: [...content.icp ?? []] },
     {
       id: "buying-personas",
       title: labels.buyingPersonas,
-      items: (_nullishCoalesce(content.buyingPersonas, () => ( []))).map((entry) => persona(entry, labels.personaCategories)).filter(Boolean)
+      items: (content.buyingPersonas ?? []).map((entry) => persona(entry, labels.personaCategories)).filter(Boolean)
     },
     {
       id: "interview-process",
       title: labels.interviewProcess,
       ordered: true,
-      items: interviewSteps(_nullishCoalesce(content.interviewSteps, () => ( [])), internal, labels)
+      items: interviewSteps(content.interviewSteps ?? [], internal, labels)
     },
     { id: "company", title: labels.company, facts: internal ? companyFacts(content, labels) : [] },
     ...extraSections
   ];
   return {
     title: title === "generic" ? labels.title : jobBriefTitle(content, labels.title),
-    description: _nullishCoalesce(text(content.roleDescription), () => ( text(content.summary))),
+    description: text(content.roleDescription) ?? text(content.summary),
     facts: [
       ...fact("location", labels.location, text(content.location)),
       ...fact("salary", labels.salary, formatJobBriefSalary(content, labels)),
       ...internal ? fact("ote", labels.ote, text(details.ote)) : []
     ],
-    mustHaves: [..._nullishCoalesce(content.mustHaves, () => ( []))],
-    niceToHaves: [..._nullishCoalesce(content.niceToHaves, () => ( []))],
-    redFlags: internal ? [..._nullishCoalesce(content.redFlags, () => ( []))] : [],
+    mustHaves: [...content.mustHaves ?? []],
+    niceToHaves: [...content.niceToHaves ?? []],
+    redFlags: internal ? [...content.redFlags ?? []] : [],
     rules: [...internal ? ALL_RULES : PUBLIC_RULES],
-    sections: sections.filter((section) => (_nullishCoalesce(_optionalChain([section, 'access', _5 => _5.facts, 'optionalAccess', _6 => _6.length]), () => ( 0))) + (_nullishCoalesce(_optionalChain([section, 'access', _7 => _7.items, 'optionalAccess', _8 => _8.length]), () => ( 0))) > 0),
-    previewCount: current ? 3 : 0,
+    sections: sections.filter((section) => (section.facts?.length ?? 0) + (section.items?.length ?? 0) > 0),
+    previewCount: 3,
     ...summaryOf(content, labels),
     ...current ? {} : { defaultCollapsed: true },
     ruleLabels: {
@@ -246,7 +246,7 @@ var jobBriefChangeLabels = Object.freeze({
   removedSeveral: (fieldPlural, count, entries) => entries ? `Removed ${count} ${fieldPlural}: ${entries}` : `Removed ${count} ${fieldPlural}`,
   someEntries: (entries, more) => {
     if (more > 0) return `${entries.join(", ")} and ${plain.format(more)} more`;
-    return entries.length > 1 ? `${entries.slice(0, -1).join(", ")} and ${entries.at(-1)}` : _nullishCoalesce(entries[0], () => ( ""));
+    return entries.length > 1 ? `${entries.slice(0, -1).join(", ")} and ${entries.at(-1)}` : entries[0] ?? "";
   },
   plural: (field) => {
     if (/[^aeiou]y$/i.test(field)) return `${field.slice(0, -1)}ies`;
@@ -281,7 +281,7 @@ function changeValue(value, labels) {
 }
 function jobBriefChangeText(change, labels = {}) {
   const words = { ...jobBriefChangeLabels, ...labels };
-  const field = _nullishCoalesce(text(change.field), () => ( ""));
+  const field = text(change.field) ?? "";
   const from = changeValue(change.from, words);
   const to = changeValue(change.to, words);
   const entries = (Array.isArray(change.items) ? change.items : []).map((entry) => changeValue(entry, words)).filter(Boolean);
@@ -291,7 +291,7 @@ function jobBriefChangeText(change, labels = {}) {
     return from ? words.proseUpdated(field) : words.proseAdded(field);
   }
   if (entries.length > 1 && (change.kind === "added" || change.kind === "removed")) {
-    const plural = _nullishCoalesce(text(change.fieldPlural), () => ( words.plural(field)));
+    const plural = text(change.fieldPlural) ?? words.plural(field);
     const named = entries.slice(0, NAMED_ENTRIES);
     const listed = words.someEntries(named, entries.length - named.length);
     const count = plain.format(entries.length);
@@ -313,7 +313,7 @@ function jobBriefChangeText(change, labels = {}) {
     case "set":
     default:
       if (!to && from) return words.cleared(field, from);
-      return words.set(_nullishCoalesce(text(change.fieldTitle), () => ( capitalise(field))), from, to);
+      return words.set(text(change.fieldTitle) ?? capitalise(field), from, to);
   }
 }
 var GROUP_ABOVE = 3;
@@ -328,13 +328,13 @@ function groupJobBriefChanges(changes, above = GROUP_ABOVE) {
   const counts = /* @__PURE__ */ new Map();
   for (const change of changes) {
     const groupable = groupableEntry(change);
-    if (groupable) counts.set(groupable.key, (_nullishCoalesce(counts.get(groupable.key), () => ( 0))) + 1);
+    if (groupable) counts.set(groupable.key, (counts.get(groupable.key) ?? 0) + 1);
   }
   const groups = /* @__PURE__ */ new Map();
   const lines = [];
   for (const change of changes) {
     const groupable = groupableEntry(change);
-    if (!groupable || (_nullishCoalesce(counts.get(groupable.key), () => ( 0))) <= limit) {
+    if (!groupable || (counts.get(groupable.key) ?? 0) <= limit) {
       lines.push(change);
       continue;
     }
@@ -351,16 +351,16 @@ function groupJobBriefChanges(changes, above = GROUP_ABOVE) {
   return lines;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-exports.jobBriefLabels = jobBriefLabels; exports.jobBriefTitle = jobBriefTitle; exports.formatJobBriefSalary = formatJobBriefSalary; exports.jobBriefSummary = jobBriefSummary; exports.jobBriefView = jobBriefView; exports.jobBriefVersionLabels = jobBriefVersionLabels; exports.jobBriefVersionLabel = jobBriefVersionLabel; exports.jobBriefVersionParts = jobBriefVersionParts; exports.jobBriefChangeLabels = jobBriefChangeLabels; exports.jobBriefChangeText = jobBriefChangeText; exports.groupJobBriefChanges = groupJobBriefChanges;
+export {
+  jobBriefLabels,
+  jobBriefTitle,
+  formatJobBriefSalary,
+  jobBriefSummary,
+  jobBriefView,
+  jobBriefVersionLabels,
+  jobBriefVersionLabel,
+  jobBriefVersionParts,
+  jobBriefChangeLabels,
+  jobBriefChangeText,
+  groupJobBriefChanges
+};

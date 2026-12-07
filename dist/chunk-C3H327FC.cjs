@@ -2,7 +2,7 @@
 
 
 
-var _chunkRJK6Y2IOcjs = require('./chunk-RJK6Y2IO.cjs');
+var _chunkMIEV24FVcjs = require('./chunk-MIEV24FV.cjs');
 
 
 
@@ -102,7 +102,7 @@ function versionBadges(version) {
         gap: "xs",
         align: "center",
         children: [
-          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _statusbadge.StatusBadge, { as: "span", tone: version.current ? "success" : "neutral", children: _chunkRJK6Y2IOcjs.jobBriefVersionLabel.call(void 0, version) }),
+          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _statusbadge.StatusBadge, { as: "span", tone: version.current ? "success" : "neutral", children: _chunkMIEV24FVcjs.jobBriefVersionLabel.call(void 0, version) }),
           secondary ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _statusbadge.StatusBadge, { as: "span", tone: "neutral", children: secondary }) : null
         ]
       }
@@ -207,7 +207,7 @@ function BriefSection({
 }
 function JobBriefCard({
   presentation = "collapsible",
-  title = _chunkRJK6Y2IOcjs.jobBriefLabels.title,
+  title = _chunkMIEV24FVcjs.jobBriefLabels.title,
   titleLevel = 2,
   status,
   version,
@@ -237,7 +237,7 @@ function JobBriefCard({
   ...props
 }) {
   const text = { ...DEFAULT_LABELS, ...labels };
-  const ruleText = { ..._chunkRJK6Y2IOcjs.jobBriefLabels, ...ruleLabels };
+  const ruleText = { ..._chunkMIEV24FVcjs.jobBriefLabels, ...ruleLabels };
   const titleId = _react.useId.call(void 0, );
   const statusId = _react.useId.call(void 0, );
   const bodyId = _react.useId.call(void 0, );
@@ -377,14 +377,14 @@ function JobBriefCard({
   const canCollapse = collapsed !== void 0 || defaultCollapsed !== void 0 || onCollapsedChange != null;
   const isCollapsed = canCollapse && state === "content" && (_nullishCoalesce(collapsed, () => ( collapsedState)));
   const versionId = `${statusId}-version`;
-  const parts = version ? _chunkRJK6Y2IOcjs.jobBriefVersionParts.call(void 0, version) : void 0;
+  const parts = version ? _chunkMIEV24FVcjs.jobBriefVersionParts.call(void 0, version) : void 0;
   const secondary = _optionalChain([version, 'optionalAccess', _16 => _16.secondaryLabel, 'optionalAccess', _17 => _17.trim, 'call', _18 => _18()]);
   const dot = /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { as: "span", variant: "inherit", "aria-hidden": true, children: "\xB7" });
   const eyebrow = /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _eyebrow.Eyebrow, { as: "span", size: "sm", "data-slot": "job-brief-eyebrow", className: EYEBROW, children: [
     /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { as: "span", variant: "inherit", tone: "primary", children: text.brief }),
     version && parts ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _text.Text, { as: "span", variant: "inherit", "data-slot": "job-brief-version", "data-current": version.current ? "true" : "false", className: EYEBROW, children: [
       /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _text.Text, { as: "span", variant: "inherit", id: versionId, className: "sr-only", children: [
-        _chunkRJK6Y2IOcjs.jobBriefVersionLabel.call(void 0, version),
+        _chunkMIEV24FVcjs.jobBriefVersionLabel.call(void 0, version),
         secondary ? ` ${secondary}` : ""
       ] }),
       parts.label ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _jsxruntime.Fragment, { children: [
