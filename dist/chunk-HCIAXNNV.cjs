@@ -6,7 +6,7 @@ var _chunkTAFMPPOTcjs = require('./chunk-TAFMPPOT.cjs');
 var _chunkWSPL3WKEcjs = require('./chunk-WSPL3WKE.cjs');
 
 
-var _chunkC3H327FCcjs = require('./chunk-C3H327FC.cjs');
+var _chunkZYMQ5ZY5cjs = require('./chunk-ZYMQ5ZY5.cjs');
 
 
 var _chunkMIEV24FVcjs = require('./chunk-MIEV24FV.cjs');
@@ -522,7 +522,7 @@ function ClientSearchBriefPanel({ brief, briefOptions, labels }) {
     /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _responsivedialog.ResponsiveDialogTrigger, { asChild: true, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _button.Button, { type: "button", variant: "outline", size: "sm", children: text.brief }) }),
     /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _responsivedialog.ResponsiveDialogContent, { "aria-describedby": void 0, children: [
       /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _responsivedialog.ResponsiveDialogHeader, { children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _responsivedialog.ResponsiveDialogTitle, { children: text.briefTitle }) }),
-      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _responsivedialog.ResponsiveDialogBody, { "data-slot": "client-search-brief-panel", children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _chunkC3H327FCcjs.JobBriefCard, { ..._chunkMIEV24FVcjs.jobBriefView.call(void 0, brief, briefOptions), presentation: "preview", titleLevel: 3, defaultOpen: true }) })
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _responsivedialog.ResponsiveDialogBody, { "data-slot": "client-search-brief-panel", children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _chunkZYMQ5ZY5cjs.JobBriefCard, { ..._chunkMIEV24FVcjs.jobBriefView.call(void 0, brief, briefOptions), presentation: "preview", titleLevel: 3, defaultOpen: true }) })
     ] })
   ] });
 }

@@ -296,6 +296,11 @@ const EDITABLE_LIST = [
 // The preview's eyebrow: its parts on one line, a dot between each.
 const EYEBROW = "inline-flex min-w-0 items-center gap-x-1.5";
 
+// The preview's description is running text, read at length once the brief
+// is open: the body's own line height (1.8), in the card and the full brief
+// alike, so the lines don't move when one opens to the other.
+const DESCRIPTION = "leading-[1.8]";
+
 // A closed preview's rows, on the kit's definition list: the label in a
 // column of its own and the value straight after it, in the body's weight,
 // rather than the page's label and right-aligned value.
@@ -941,7 +946,7 @@ export function JobBriefCard({
                   // The whole brief, its facts set as the closed card sets them.
                   <>
                     {notice}
-                    {hasDescription ? <Text as="div" variant="caption" leading="snug">{description}</Text> : null}
+                    {hasDescription ? <Text as="div" variant="caption" className={DESCRIPTION}>{description}</Text> : null}
                     {facts.length > 0 ? (
                       <Stack border={hasDescription ? "top" : "none"} paddingTop={hasDescription ? "base" : "none"} gap="none">
                         <DefinitionList variant="plain">{facts.map(quietFact)}</DefinitionList>
@@ -956,7 +961,7 @@ export function JobBriefCard({
                   <>
                     {notice}
                     {hasDescription ? (
-                      <Text as="div" variant="caption" leading="snug" lineClamp={2}>{description}</Text>
+                      <Text as="div" variant="caption" className={DESCRIPTION} lineClamp={2}>{description}</Text>
                     ) : null}
                     {previewRows ? (
                       hasDescription ? <Stack border="top" paddingTop="base" gap="none">{previewRows}</Stack> : previewRows

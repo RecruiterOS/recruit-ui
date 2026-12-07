@@ -68,6 +68,7 @@ var EDITABLE_LIST = [
   COARSE_POINTER_TOUCH_TARGETS_WITHIN
 ].join(" ");
 var EYEBROW = "inline-flex min-w-0 items-center gap-x-1.5";
+var DESCRIPTION = "leading-[1.8]";
 var QUIET_ROW = "justify-start gap-4 py-1";
 var QUIET_VALUE = "max-w-none min-w-0 flex-1 text-left font-normal text-foreground";
 var QUIET_LIST = "leading-snug [--rich-text-row:0.15em]";
@@ -520,14 +521,14 @@ function JobBriefCard({
           // The whole brief, its facts set as the closed card sets them.
           /* @__PURE__ */ jsxs(Fragment, { children: [
             notice,
-            hasDescription ? /* @__PURE__ */ jsx(Text, { as: "div", variant: "caption", leading: "snug", children: description }) : null,
+            hasDescription ? /* @__PURE__ */ jsx(Text, { as: "div", variant: "caption", className: DESCRIPTION, children: description }) : null,
             facts.length > 0 ? /* @__PURE__ */ jsx(Stack, { border: hasDescription ? "top" : "none", paddingTop: hasDescription ? "base" : "none", gap: "none", children: /* @__PURE__ */ jsx(DefinitionList, { variant: "plain", children: facts.map(quietFact) }) }) : null,
             shownRules.map((kind) => ruleList(kind, lists[kind], editable)),
             sections.map((section) => /* @__PURE__ */ jsx(BriefSection, { section, level: subLevel, labels: text }, section.id))
           ] })
         ) : /* @__PURE__ */ jsxs(Fragment, { children: [
           notice,
-          hasDescription ? /* @__PURE__ */ jsx(Text, { as: "div", variant: "caption", leading: "snug", lineClamp: 2, children: description }) : null,
+          hasDescription ? /* @__PURE__ */ jsx(Text, { as: "div", variant: "caption", className: DESCRIPTION, lineClamp: 2, children: description }) : null,
           previewRows ? hasDescription ? /* @__PURE__ */ jsx(Stack, { border: "top", paddingTop: "base", gap: "none", children: previewRows }) : previewRows : null
         ] }) }) : null),
         state === "loading" ? null : footer
