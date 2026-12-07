@@ -5,6 +5,12 @@ from a GitHub commit, so pin the commit that carries the version you want.
 Until 1.0, a minor release may change the public API; each such change is
 listed under **Breaking**, with what to do instead.
 
+## 0.47.2
+
+- `JobBriefCard`'s preview sets its description at a line height of 1.8, in
+  the card and the full brief alike (it was the kit's snug, 1.375, which read
+  cramped once a long description was open).
+
 ## 0.47.1
 
 - `jobBriefView` previews three facts and entries of an earlier brief too

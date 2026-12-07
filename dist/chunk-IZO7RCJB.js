@@ -1,10 +1,10 @@
 import {
   ClientSearchDelivery,
   clientSearchLabels
-} from "./chunk-F5JHXVBP.js";
+} from "./chunk-VAGNAI5Q.js";
 import {
   JobBriefCard
-} from "./chunk-H5AITS2R.js";
+} from "./chunk-ZJB5BSCR.js";
 import {
   jobBriefView
 } from "./chunk-6H2BWV35.js";

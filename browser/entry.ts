@@ -3,7 +3,7 @@
  * one ES module with React, the kit and its styles inside.
  *
  *   <script type="module">
- *     import { React, createRoot, CandidateReviewCard } from "https://cdn.jsdelivr.net/gh/RecruiterOS/recruit-ui@v0.47.1/dist/browser/recruit-ui.js";
+ *     import { React, createRoot, CandidateReviewCard } from "https://cdn.jsdelivr.net/gh/RecruiterOS/recruit-ui@v0.47.2/dist/browser/recruit-ui.js";
  *   </script>
  *
  * The styles are added to the page when the module loads, once.

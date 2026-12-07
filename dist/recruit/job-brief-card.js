@@ -1,7 +1,7 @@
 "use client";
 import {
   JobBriefCard
-} from "../chunk-H5AITS2R.js";
+} from "../chunk-ZJB5BSCR.js";
 import {
   formatJobBriefSalary,
   groupJobBriefChanges,

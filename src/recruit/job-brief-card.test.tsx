@@ -377,7 +377,7 @@ describe("job brief card, preview", () => {
     expect(within(eyebrow).getByText("Brief")).toHaveClass("text-primary");
 
     // Closed: the description in two lines, three facts, then three must-haves under their name.
-    expect(screen.getByText(description)).toHaveClass("line-clamp-2");
+    expect(screen.getByText(description)).toHaveClass("line-clamp-2", "leading-[1.8]");
     const rows = root.querySelector('[data-slot="job-brief-preview"]') as HTMLElement;
     expect(within(rows).getAllByRole("term").map((term) => term.textContent)).toEqual(["Location", "Salary", "Bonus", "Must-haves"]);
     expect(screen.queryByText("Start")).toBeNull();
@@ -403,6 +403,8 @@ describe("job brief card, preview", () => {
     expect(body).not.toBeNull();
     expect(within(body!).getByText("Start")).toBeInTheDocument();
     expect(within(body!).getByText(description)).not.toHaveClass("line-clamp-2");
+    // The same line height open as closed, so the lines stay put: the body's 1.8.
+    expect(within(body!).getByText(description)).toHaveClass("leading-[1.8]");
     expect(listItems("mustHaves")).toEqual(mustHaves);
     expect(listItems("redFlags")).toEqual(redFlags);
     expect(within(body!).getByText("Role details")).toBeInTheDocument();
