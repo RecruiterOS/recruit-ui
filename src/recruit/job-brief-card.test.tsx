@@ -359,36 +359,44 @@ describe("job brief card, preview", () => {
     redFlags,
     sections,
   };
-  // 1 fact + 2 must-haves past the first three, 1 + 1 in the other lists, and
-  // 2 + 3 section rows.
-  const hiddenByDefault = 1 + 2 + 1 + 1 + 2 + 3;
 
-  it("is a section under an h2 showing the start of the brief, with a toggle for the rest", async () => {
+  it("is a quiet card under an h2 showing the start of the brief, with a toggle in its header for the rest", async () => {
     const user = userEvent.setup();
     const { container } = render(<JobBriefCard {...full} status={<span>Updated</span>} />);
 
     const root = container.firstElementChild as HTMLElement;
     expect(root).toHaveAttribute("data-presentation", "preview");
+    expect(root).toHaveAttribute("data-state", "card");
     expect(screen.getByRole("region", { name: "Working brief Updated" })).toBe(root);
     const heading = screen.getByRole("heading", { level: 2, name: "Working brief" });
     expect(heading.closest("section")).toBe(root);
-    expect(screen.getByText("Updated")).toBeInTheDocument();
+    // The quiet surface, and an eyebrow that opens on "Brief" in the primary.
+    expect(root.querySelector('[data-slot="card"]')).toHaveAttribute("data-surface", "muted");
+    const eyebrow = root.querySelector('[data-slot="job-brief-eyebrow"]') as HTMLElement;
+    expect(eyebrow).toHaveClass("font-mono", "uppercase");
+    expect(within(eyebrow).getByText("Brief")).toHaveClass("text-primary");
 
-    // Closed: the description in two lines, three facts, three must-haves.
+    // Closed: the description in two lines, three facts, then three must-haves under their name.
     expect(screen.getByText(description)).toHaveClass("line-clamp-2");
-    expect(screen.getByText("Salary")).toBeInTheDocument();
-    expect(screen.getByText("Bonus")).toBeInTheDocument();
+    const rows = root.querySelector('[data-slot="job-brief-preview"]') as HTMLElement;
+    expect(within(rows).getAllByRole("term").map((term) => term.textContent)).toEqual(["Location", "Salary", "Bonus", "Must-haves"]);
     expect(screen.queryByText("Start")).toBeNull();
     expect(listItems("mustHaves")).toEqual(mustHaves.slice(0, 3));
+    // The list is the kit's prose list (square bullets in the primary), and says how many more the brief holds.
+    expect(rows.querySelector('[data-slot="rich-text"]')).toHaveClass("cn-rich-text-prose");
+    expect(within(rows).getByText("+2 more")).toBeInTheDocument();
     expect(screen.queryByText("Nice-to-haves")).toBeNull();
     expect(screen.queryByText("Role details")).toBeNull();
 
-    const toggle = screen.getByRole("button", { name: `Show full brief (${hiddenByDefault} more)` });
+    const toggle = screen.getByRole("button", { name: "Full brief" });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(toggle).not.toHaveAttribute("aria-controls");
     expect(toggle.className).toContain("pointer-coarse:min-h-[max(44px,2.75rem)]");
+    // In the header: before the description.
+    expect(toggle.compareDocumentPosition(screen.getByText(description)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
     await user.click(toggle);
+    expect(root).toHaveAttribute("data-state", "full");
     expect(toggle).toHaveAttribute("aria-expanded", "true");
     expect(toggle).toHaveTextContent("Show less");
     const body = document.getElementById(toggle.getAttribute("aria-controls")!);
@@ -398,8 +406,7 @@ describe("job brief card, preview", () => {
     expect(listItems("mustHaves")).toEqual(mustHaves);
     expect(listItems("redFlags")).toEqual(redFlags);
     expect(within(body!).getByText("Role details")).toBeInTheDocument();
-    // The toggle sits after the content.
-    expect(body!.compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByText("+2 more")).toBeNull();
 
     await user.click(toggle);
     expect(screen.queryByText("Start")).toBeNull();
@@ -410,13 +417,19 @@ describe("job brief card, preview", () => {
     expect(screen.getByText("Location")).toBeInTheDocument();
     expect(screen.queryByText("Salary")).toBeNull();
     expect(listItems("mustHaves")).toEqual(mustHaves.slice(0, 1));
+    expect(screen.getByText("+4 more")).toBeInTheDocument();
 
     rerender(<JobBriefCard {...full} previewCount={0} />);
     expect(screen.getByText(description)).toBeInTheDocument();
     expect(screen.queryByText("Location")).toBeNull();
     expect(document.querySelector('[data-slot="job-brief-rule-list"]')).toBeNull();
-    const all = facts.length + mustHaves.length + niceToHaves.length + redFlags.length + 2 + 3;
-    expect(screen.getByRole("button", { name: `Show full brief (${all} more)` })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Full brief" })).toBeInTheDocument();
+  });
+
+  it("hands the toggle's wording how much the full brief adds", () => {
+    // 1 fact + 2 must-haves past the first three, 1 + 1 in the other lists, and 2 + 3 section rows.
+    render(<JobBriefCard {...full} labels={{ showMore: (hidden) => `Open (${hidden} more)` }} />);
+    expect(screen.getByRole("button", { name: `Open (${1 + 2 + 1 + 1 + 2 + 3} more)` })).toBeInTheDocument();
   });
 
   it("previews the first shown list with entries when the first is empty", () => {
@@ -431,31 +444,10 @@ describe("job brief card, preview", () => {
     );
     // Closed: the nice-to-haves stand in for the empty must-haves.
     expect(listItems("niceToHaves")).toEqual(extra.slice(0, 3));
+    expect(screen.getByRole("term")).toHaveTextContent("Nice-to-haves");
     expect(listItems("mustHaves")).toBeNull();
-    // Hidden: one more nice-to-have and the red flag.
-    expect(screen.getByRole("button", { name: "Show full brief (2 more)" })).toBeInTheDocument();
-  });
-
-  it("brings the card back into view when closed from its toggle", async () => {
-    const user = userEvent.setup();
-    const scrollIntoView = vi.fn();
-    const original = Element.prototype.scrollIntoView;
-    Element.prototype.scrollIntoView = scrollIntoView;
-    try {
-      const { container } = render(<JobBriefCard {...full} />);
-      const toggle = screen.getByRole("button", { name: /Show full brief/ });
-      await user.click(toggle);
-      // Opening stays where the reader is.
-      expect(scrollIntoView).not.toHaveBeenCalled();
-
-      await user.click(toggle);
-      expect(toggle).toHaveAttribute("aria-expanded", "false");
-      expect(scrollIntoView).toHaveBeenCalledTimes(1);
-      expect(scrollIntoView).toHaveBeenCalledWith({ block: "nearest" });
-      expect(scrollIntoView.mock.contexts[0]).toBe(container.firstElementChild);
-    } finally {
-      Element.prototype.scrollIntoView = original;
-    }
+    expect(screen.getByText("+1 more")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Full brief" })).toBeInTheDocument();
   });
 
   it("shows a short brief in full, with no toggle", () => {
@@ -480,7 +472,7 @@ describe("job brief card, preview", () => {
     const { rerender } = render(<JobBriefCard {...full} titleLevel={3} open={false} onOpenChange={onOpenChange} />);
     expect(screen.getByRole("heading", { level: 3, name: "Working brief" })).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /Show full brief/ }));
+    await user.click(screen.getByRole("button", { name: "Full brief" }));
     expect(onOpenChange).toHaveBeenLastCalledWith(true);
     expect(screen.queryByText("Start")).toBeNull();
 
@@ -508,18 +500,19 @@ describe("job brief card, preview", () => {
     );
     // Closed, the shown entries are read-only: a slice is never handed back.
     expect(screen.queryByRole("textbox")).toBeNull();
-    await user.click(screen.getByRole("button", { name: "Show full brief" }));
+    await user.click(screen.getByRole("button", { name: "Full brief" }));
     expect(screen.getByRole("textbox", { name: "New must-have" })).toBeInTheDocument();
   });
 
-  it("keeps its footer under the toggle in both states", async () => {
+  it("keeps its footer last in both states", async () => {
     const user = userEvent.setup();
     render(<JobBriefCard {...full} footer={<button type="button">Open the fictional search</button>} />);
     const footer = screen.getByRole("button", { name: "Open the fictional search" });
-    const toggle = screen.getByRole("button", { name: /Show full brief/ });
+    const toggle = screen.getByRole("button", { name: "Full brief" });
     expect(toggle.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     await user.click(toggle);
-    expect(screen.getByRole("button", { name: "Open the fictional search" })).toBeInTheDocument();
+    const last = screen.getByRole("button", { name: "Open the fictional search" });
+    expect(screen.getByText("Interview process").compareDocumentPosition(last) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("uses the same blank slates as the page section", () => {
@@ -534,11 +527,98 @@ describe("job brief card, preview", () => {
     rerender(<JobBriefCard presentation="preview" processing onRulesChange={() => undefined} />);
     expect(screen.getByRole("alert")).toBeInTheDocument();
     expect(document.querySelector('[data-slot="empty-state"]')).toBeNull();
-    expect(screen.getByRole("button", { name: "Show full brief" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Full brief" })).toBeInTheDocument();
 
     rerender(<JobBriefCard {...full} processing />);
     expect(screen.getByRole("alert")).toBeInTheDocument();
     expect(screen.getByText(description)).toBeInTheDocument();
+  });
+
+  it("keeps the title as the section's heading but out of sight under a page that already names the role", () => {
+    const { container } = render(<JobBriefCard {...full} hideTitle version={{ number: 1, current: true }} />);
+    const heading = screen.getByRole("heading", { level: 2, name: "Working brief" });
+    expect(heading).toHaveClass("sr-only");
+    expect(screen.getByRole("region", { name: "Working brief v1 · Current" })).toBe(container.firstElementChild);
+  });
+});
+
+describe("job brief card, strip", () => {
+  const brief = {
+    presentation: "preview" as const,
+    title: "Working brief",
+    description,
+    facts,
+    mustHaves,
+    niceToHaves,
+    redFlags,
+    sections,
+    summary: "Example City · hybrid · 5 must-haves · 50,000–60,000",
+    version: { number: 2, current: false },
+  };
+
+  it("closes down to one row that names the brief, says it in a line and opens the card", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<JobBriefCard {...brief} defaultCollapsed />);
+    const root = container.firstElementChild as HTMLElement;
+    expect(root).toHaveAttribute("data-state", "collapsed");
+    // Still a section named by its title and version, its title a heading out of sight.
+    expect(screen.getByRole("region", { name: "Working brief v2 · Earlier" })).toBe(root);
+    expect(screen.getByRole("heading", { level: 2, name: "Working brief" })).toHaveClass("sr-only");
+    // Nothing of the brief but its line.
+    expect(screen.queryByText(description)).toBeNull();
+    expect(document.querySelector('[data-slot="job-brief-rule-list"]')).toBeNull();
+    const line = root.querySelector('[data-slot="job-brief-summary"]') as HTMLElement;
+    expect(line).toHaveTextContent("Example City · hybrid · 5 must-haves · 50,000–60,000");
+    expect(line).toHaveClass("truncate");
+
+    // The whole row is the one control.
+    const strip = screen.getByRole("button", { name: /View brief/ });
+    expect(strip).toHaveAttribute("aria-expanded", "false");
+    expect(strip).toContainElement(line);
+    expect(strip).toHaveAttribute("data-slot", "card");
+    expect(within(strip).getByText("v2")).toHaveClass("text-primary");
+    expect(within(strip).getByText("Earlier")).not.toHaveClass("text-primary");
+
+    await user.click(strip);
+    expect(root).toHaveAttribute("data-state", "card");
+    expect(screen.getByText(description)).toBeInTheDocument();
+    // Focus follows to the card's own toggle, and the card offers to close down again.
+    expect(screen.getByRole("button", { name: "Full brief" })).toHaveFocus();
+    await user.click(screen.getByRole("button", { name: "Hide" }));
+    expect(root).toHaveAttribute("data-state", "collapsed");
+    expect(screen.getByRole("button", { name: /View brief/ })).toHaveFocus();
+  });
+
+  it("follows a controlled collapsed state and reports each change", async () => {
+    const user = userEvent.setup();
+    const onCollapsedChange = vi.fn();
+    const { rerender } = render(<JobBriefCard {...brief} collapsed onCollapsedChange={onCollapsedChange} />);
+    await user.click(screen.getByRole("button", { name: /View brief/ }));
+    expect(onCollapsedChange).toHaveBeenLastCalledWith(false);
+    // Still the strip until the host says otherwise.
+    expect(screen.queryByText(description)).toBeNull();
+
+    rerender(<JobBriefCard {...brief} collapsed={false} onCollapsedChange={onCollapsedChange} />);
+    expect(screen.getByText(description)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Hide" }));
+    expect(onCollapsedChange).toHaveBeenLastCalledWith(true);
+  });
+
+  it("never closes down unless the host asks for it, nor while there is no brief to say in a line", () => {
+    const { rerender } = render(<JobBriefCard {...brief} />);
+    expect(screen.queryByRole("button", { name: "Hide" })).toBeNull();
+    expect(screen.getByText(description)).toBeInTheDocument();
+
+    rerender(<JobBriefCard presentation="preview" title="Working brief" defaultCollapsed />);
+    expect(screen.getByText("No brief yet")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /View brief/ })).toBeNull();
+  });
+
+  it("is the page section's own card when collapsible: no strip, no eyebrow", () => {
+    const { container } = render(<JobBriefCard {...brief} presentation="collapsible" defaultCollapsed />);
+    expect(container.firstElementChild).toHaveAttribute("data-presentation", "collapsible");
+    expect(container.querySelector('[data-slot="job-brief-eyebrow"]')).toBeNull();
+    expect(screen.getByRole("button", { name: /Working brief/ })).toBeInTheDocument();
   });
 });
 
@@ -595,7 +675,7 @@ describe("job brief card, one look", () => {
     expect(screen.getByRole("region", { name: "Fictional brief v2" })).toBeInTheDocument();
   });
 
-  it("draws the same title row, inset and body in both presentations", () => {
+  it("holds the same title, status, facts, lists and sections in both presentations, on the same inset", () => {
     const { container, rerender } = render(card("collapsible"));
     const trigger = screen.getByRole("button", { name: /Account Executive/ });
     const read = () => {
@@ -656,33 +736,41 @@ describe("job brief card, one look", () => {
     expect(screen.getByRole("textbox", { name: "New nice-to-have" })).toBeInTheDocument();
   });
 
-  it("shows an earlier brief's title and description until opened, and the whole brief once it is", async () => {
+  it("starts an earlier brief as its strip, then its description, and the whole brief once that is opened", async () => {
     const user = userEvent.setup();
     render(<JobBriefCard {...jobBriefView(content, { current: false })} presentation="preview" />);
+    // The strip: the brief in jobBriefView's one line, and nothing else of it.
+    expect(screen.queryByText(description)).toBeNull();
+    expect(document.querySelector('[data-slot="job-brief-summary"]')).toHaveTextContent(jobBriefView(content).summary!);
+    await user.click(screen.getByRole("button", { name: /View brief/ }));
     expect(screen.getByText(description)).toHaveClass("line-clamp-2");
     expect(screen.queryByText("Location")).toBeNull();
     expect(document.querySelector('[data-slot="job-brief-rule-list"]')).toBeNull();
-    await user.click(screen.getByRole("button", { name: /Show full brief/ }));
+    await user.click(screen.getByRole("button", { name: "Full brief" }));
     expect(listItems("mustHaves")).toEqual(mustHaves.slice(0, 2));
     // Opened, an earlier brief is the whole brief, its description included.
     expect(screen.getByText(description)).not.toHaveClass("line-clamp-2");
     expect(screen.getByText("Location")).toBeInTheDocument();
   });
 
-  it("draws no empty body under the title row of a closed preview with nothing to show before its toggle", async () => {
+  it("draws no empty body under the title of a closed preview with nothing to show before its toggle", async () => {
     const user = userEvent.setup();
     const { container } = render(
-      <JobBriefCard {...jobBriefView({ ...content, roleDescription: null }, { current: false })} presentation="preview" />,
+      <JobBriefCard
+        {...jobBriefView({ ...content, roleDescription: null }, { current: false })}
+        defaultCollapsed={false}
+        presentation="preview"
+      />,
     );
-    // The card's rows: the title row and the toggle, one gap apart.
+    // The card's rows: the eyebrow row, which holds the toggle, and the title.
     const rows = () => [...container.querySelector('[data-slot="card"]')!.firstElementChild!.children];
-    const toggle = screen.getByRole("button", { name: /Show full brief/ });
+    const toggle = screen.getByRole("button", { name: "Full brief" });
     expect(rows()).toHaveLength(2);
-    expect(rows()[1]).toContainElement(toggle);
+    expect(rows()[0]).toContainElement(toggle);
 
     await user.click(toggle);
     expect(rows()).toHaveLength(3);
-    expect(rows()[1]).toBe(document.getElementById(toggle.getAttribute("aria-controls")!));
+    expect(rows()[2]).toBe(document.getElementById(toggle.getAttribute("aria-controls")!));
     await user.click(toggle);
     expect(rows()).toHaveLength(2);
   });
@@ -758,7 +846,7 @@ describe("job brief card, long sections", () => {
         labels={{ sectionMore: (hidden) => `${hidden} more companies`, sectionLess: "Fewer companies" }}
       />,
     );
-    await user.click(screen.getByRole("button", { name: "Show full brief (5 more)" }));
+    await user.click(screen.getByRole("button", { name: "Full brief" }));
     expect(sectionItems("Target companies")).toEqual(companies.slice(0, 5));
     await user.click(screen.getByRole("button", { name: "2 more companies" }));
     expect(screen.getByRole("button", { name: "Fewer companies" })).toBeInTheDocument();
@@ -774,27 +862,28 @@ describe("job brief card, version", () => {
     return className;
   }
 
-  it("draws the version in force now as a success badge, and names the section with it", () => {
-    const success = toneClass("success");
+  it("says the version in force now in the preview's eyebrow, its number in the primary, and names the section with it", () => {
     render(<JobBriefCard title="Fictional brief" presentation="preview" version={{ number: 3, current: true }} />);
-    const badge = screen.getByText("v3 · Current");
-    expect(badge).toHaveAttribute("data-slot", "status-badge");
-    expect(badge.className).toBe(success);
-    expect(badge.closest('[data-slot="job-brief-version"]')).toHaveAttribute("data-current", "true");
+    const version = document.querySelector('[data-slot="job-brief-version"]') as HTMLElement;
+    expect(version).toHaveAttribute("data-current", "true");
+    expect(version.closest('[data-slot="job-brief-eyebrow"]')).not.toBeNull();
+    expect(within(version).getByText("v3")).toHaveClass("text-primary");
+    expect(within(version).getByText("Current")).not.toHaveClass("text-primary");
+    // One wording for a screen reader, as the page section's badge reads; the parts are for the eye.
+    expect(within(version).getByText("v3 · Current")).toHaveClass("sr-only");
+    expect(within(version).getByText("v3")).toHaveAttribute("aria-hidden", "true");
     expect(screen.getByRole("region", { name: "Fictional brief v3 · Current" })).toBeInTheDocument();
   });
 
-  it("draws an earlier version as a neutral badge, worded so in words as well as colour", () => {
-    const neutral = toneClass("neutral");
+  it("says an earlier version in words, never by colour alone", () => {
     render(<JobBriefCard title="Fictional brief" presentation="preview" version={{ number: 2, current: false }} />);
-    const badge = screen.getByText("v2 · Earlier");
-    expect(badge.className).toBe(neutral);
-    expect(badge.closest('[data-slot="job-brief-version"]')).toHaveAttribute("data-current", "false");
+    const version = document.querySelector('[data-slot="job-brief-version"]') as HTMLElement;
+    expect(version).toHaveAttribute("data-current", "false");
+    expect(within(version).getByText("Earlier")).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Fictional brief v2 · Earlier" })).toBeInTheDocument();
   });
 
-  it("draws a second label as a neutral badge after the version, and its own label in place of the wording", () => {
-    const neutral = toneClass("neutral");
+  it("puts a second label after the version, and the version's own label in place of its wording", () => {
     const { rerender } = render(
       <JobBriefCard
         title="Fictional brief"
@@ -802,18 +891,29 @@ describe("job brief card, version", () => {
         version={{ number: 55, current: true, secondaryLabel: "Partner v48" }}
       />,
     );
-    const version = document.querySelector('[data-slot="job-brief-version"]')!;
-    expect([...version.children].map((badge) => badge.textContent)).toEqual(["v55 · Current", "Partner v48"]);
-    expect(screen.getByText("Partner v48").className).toBe(neutral);
+    const version = () => document.querySelector('[data-slot="job-brief-version"]') as HTMLElement;
+    expect(within(version()).getByText("Partner v48")).not.toHaveClass("text-primary");
     expect(screen.getByRole("region", { name: "Fictional brief v55 · Current Partner v48" })).toBeInTheDocument();
 
     rerender(<JobBriefCard title="Fictional brief" presentation="preview" version={{ number: 4, current: false, label: "Draft" }} />);
     expect(screen.getByRole("region", { name: "Fictional brief Draft" })).toBeInTheDocument();
-    expect(screen.getByText("Draft").className).toBe(neutral);
+    expect(within(version()).getAllByText("Draft").at(-1)).toHaveClass("text-primary");
+    expect(within(version()).queryByText("Earlier")).toBeNull();
 
     // A blank second label is none.
     rerender(<JobBriefCard title="Fictional brief" presentation="preview" version={{ number: 4, current: true, secondaryLabel: " " }} />);
-    expect(document.querySelector('[data-slot="job-brief-version"]')!.children).toHaveLength(1);
+    expect(screen.getByRole("region", { name: "Fictional brief v4 · Current" })).toBeInTheDocument();
+  });
+
+  it("draws the version as the kit's status badges in the page section: success for the one in force, neutral for an earlier one", () => {
+    const success = toneClass("success");
+    const neutral = toneClass("neutral");
+    const { rerender } = render(<JobBriefCard title="Fictional brief" version={{ number: 3, current: true, secondaryLabel: "Partner v48" }} />);
+    expect(screen.getByText("v3 · Current")).toHaveAttribute("data-slot", "status-badge");
+    expect(screen.getByText("v3 · Current").className).toBe(success);
+    expect(screen.getByText("Partner v48").className).toBe(neutral);
+    rerender(<JobBriefCard title="Fictional brief" version={{ number: 2, current: false }} />);
+    expect(screen.getByText("v2 · Earlier").className).toBe(neutral);
   });
 
   it("words the version as jobBriefVersionLabel does, so a host's own wording comes in as its label", () => {

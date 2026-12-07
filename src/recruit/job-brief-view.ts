@@ -119,6 +119,8 @@ export interface JobBriefLabels {
   niceToHaveItem: string;
   /** What one red flag is called. */
   redFlagItem: string;
+  /** How many must-haves a brief has, in its one-line summary: "17 must-haves", "1 must-have". */
+  mustHaveCount: (count: number) => string;
   location: string;
   salary: string;
   /** A salary with only a floor, given the formatted amount. */
@@ -174,6 +176,7 @@ export const jobBriefLabels: Readonly<JobBriefLabels> = Object.freeze({
   mustHaveItem: "must-have",
   niceToHaveItem: "nice-to-have",
   redFlagItem: "red flag",
+  mustHaveCount: (count: number) => `${count} must-have${count === 1 ? "" : "s"}`,
   location: "Location",
   salary: "Salary",
   salaryFrom: (amount: string) => `From ${amount}`,
@@ -254,6 +257,21 @@ export interface JobBriefView {
    */
   sections: JobBriefViewSection[];
   previewCount: number;
+  /**
+   * The brief in one line, for a JobBriefCard closed down to a strip
+   * (`jobBriefSummary`): its location, how many must-haves it has and its
+   * salary, each only when the brief has it. Not the brief's own prose
+   * `summary`, which is the description when there is no role description.
+   * Left out when the brief has none of the three.
+   */
+  summary?: string;
+  /**
+   * Whether a preview card starts closed down to its strip: an earlier brief
+   * does, so a history of briefs stays short. Left out for the brief in
+   * force now, which starts as the card and offers no way to hide it unless
+   * the host asks for one.
+   */
+  defaultCollapsed?: boolean;
   /** The lists' names and what one entry of each is called, from `labels`. */
   ruleLabels: JobBriefRuleLabels;
 }
@@ -423,6 +441,25 @@ const ALL_RULES: readonly JobBriefRuleKind[] = ["mustHaves", "niceToHaves", "red
 const PUBLIC_RULES: readonly JobBriefRuleKind[] = ["mustHaves", "niceToHaves"];
 
 /**
+ * A brief in one line, from its own values and nothing else: its location,
+ * how many must-haves it has ("17 must-haves") and its salary
+ * (`formatJobBriefSalary`), joined by " · " and each left out when the brief
+ * has none. Undefined for a brief with none of the three.
+ */
+export function jobBriefSummary(
+  content: Pick<JobBriefContent, "location" | "mustHaves" | "salaryMin" | "salaryMax" | "currency">,
+  labels: Partial<Pick<JobBriefLabels, "mustHaveCount" | "salaryFrom" | "salaryUpTo">> = {},
+): string | undefined {
+  const count = content.mustHaves?.length ?? 0;
+  const parts = [
+    text(content.location),
+    count > 0 ? (labels.mustHaveCount ?? jobBriefLabels.mustHaveCount)(count) : undefined,
+    formatJobBriefSalary(content, labels),
+  ].filter((part): part is string => Boolean(part));
+  return parts.length > 0 ? parts.join(" · ") : undefined;
+}
+
+/**
  * What a JobBriefCard shows for a brief, so the same brief reads the same
  * wherever it appears: spread the result onto the card and add only the
  * host's own props (presentation, status, editing, footer, open state).
@@ -440,6 +477,8 @@ const PUBLIC_RULES: readonly JobBriefRuleKind[] = ["mustHaves", "niceToHaves"];
  *   process in step order and the company, then `extraSections`; only those
  *   with something in them.
  * - A current brief previews three facts and entries, an earlier one none.
+ * - The one-line `summary` is `jobBriefSummary`'s, and an earlier brief
+ *   starts closed down to its strip (`defaultCollapsed`).
  * - The lists are named, and their entries called, by `labels`, so the
  *   card's controls ("Add must-have…") read the same as the brief.
  *
@@ -499,6 +538,8 @@ export function jobBriefView(content: JobBriefContent, options: JobBriefViewOpti
     rules: [...(internal ? ALL_RULES : PUBLIC_RULES)],
     sections: sections.filter((section) => (section.facts?.length ?? 0) + (section.items?.length ?? 0) > 0),
     previewCount: current ? 3 : 0,
+    ...summaryOf(content, labels),
+    ...(current ? {} : { defaultCollapsed: true }),
     ruleLabels: {
       mustHaves: labels.mustHaves,
       niceToHaves: labels.niceToHaves,
@@ -508,6 +549,11 @@ export function jobBriefView(content: JobBriefContent, options: JobBriefViewOpti
       redFlagItem: labels.redFlagItem,
     },
   };
+}
+
+function summaryOf(content: JobBriefContent, labels: JobBriefLabels): { summary?: string } {
+  const summary = jobBriefSummary(content, labels);
+  return summary ? { summary } : {};
 }
 
 /* ---------- versions ---------- */
@@ -563,12 +609,29 @@ export function jobBriefVersionLabel(
   version: Pick<JobBriefVersion, "number" | "current" | "label">,
   labels: Partial<JobBriefVersionLabels> = {},
 ): string {
-  const own = text(version.label);
-  if (own) return own;
+  const { label, number, mark } = jobBriefVersionParts(version, labels);
+  if (label) return label;
   const words = { ...jobBriefVersionLabels, ...labels };
-  const number = validVersion(version.number) ? words.number(version.number) : "";
-  const mark = version.current ? words.current : words.earlier;
   return [number, mark].filter(Boolean).join(words.separator);
+}
+
+/**
+ * A version's wording in its parts, for a card that sets them apart (the
+ * number in one colour, its mark in another): the number ("v3", empty when
+ * it isn't a whole number from 1), the mark ("Current" or "Earlier"), and
+ * the version's own `label` when it has one, which then stands for both.
+ */
+export function jobBriefVersionParts(
+  version: Pick<JobBriefVersion, "number" | "current" | "label">,
+  labels: Partial<JobBriefVersionLabels> = {},
+): { label?: string; number: string; mark: string } {
+  const words = { ...jobBriefVersionLabels, ...labels };
+  const own = text(version.label);
+  return {
+    ...(own ? { label: own } : {}),
+    number: validVersion(version.number) ? words.number(version.number) : "",
+    mark: version.current ? words.current : words.earlier,
+  };
 }
 
 function validVersion(value: unknown): value is number {

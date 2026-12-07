@@ -55,7 +55,7 @@ import {
 } from "../chunk-GZ572PJH.js";
 import {
   JobBriefChanges
-} from "../chunk-E7ENIJVS.js";
+} from "../chunk-ICCDBXS4.js";
 import {
   JobClientBadge
 } from "../chunk-4DPYKJJE.js";
@@ -64,10 +64,10 @@ import {
 } from "../chunk-VYIPKB27.js";
 import {
   ClientSearchPage
-} from "../chunk-3FWJC7MU.js";
+} from "../chunk-L4UCHA6E.js";
 import {
   ClientSearchConversation
-} from "../chunk-PG27SBNO.js";
+} from "../chunk-EFGQ6KV4.js";
 import {
   ClientSearchBriefPanel,
   ClientSearchCallButton,
@@ -79,7 +79,7 @@ import {
   ClientSearchProgressPanel,
   ClientSearchQuestion,
   clientSearchLabels
-} from "../chunk-FNXVQBFH.js";
+} from "../chunk-6AQUAIWK.js";
 import {
   SourcingTrace,
   sourcingStepShownStatus,
@@ -91,18 +91,20 @@ import {
 } from "../chunk-TPB2PWPX.js";
 import {
   JobBriefCard
-} from "../chunk-UEPDO3XM.js";
+} from "../chunk-6BKLHBJK.js";
 import {
   formatJobBriefSalary,
   groupJobBriefChanges,
   jobBriefChangeLabels,
   jobBriefChangeText,
   jobBriefLabels,
+  jobBriefSummary,
   jobBriefTitle,
   jobBriefVersionLabel,
   jobBriefVersionLabels,
+  jobBriefVersionParts,
   jobBriefView
-} from "../chunk-5F2DPU3C.js";
+} from "../chunk-4CVWVIEJ.js";
 import {
   clientSearchThread
 } from "../chunk-5OU6GGD4.js";
@@ -508,9 +510,11 @@ export {
   jobBriefChangeLabels,
   jobBriefChangeText,
   jobBriefLabels,
+  jobBriefSummary,
   jobBriefTitle,
   jobBriefVersionLabel,
   jobBriefVersionLabels,
+  jobBriefVersionParts,
   jobBriefView,
   leadBoardEmpty,
   leadBoardLabels,

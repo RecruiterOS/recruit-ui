@@ -1,7 +1,8 @@
 "use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _nullishCoalesce(lhs, rhsFn) { if (lhs != null) { return lhs; } else { return rhsFn(); } } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }
 
 
-var _chunkCP5HCQPWcjs = require('./chunk-CP5HCQPW.cjs');
+
+var _chunkRJK6Y2IOcjs = require('./chunk-RJK6Y2IO.cjs');
 
 
 
@@ -18,9 +19,12 @@ var _collapsiblesection = require('@epicbagel/saas-kit/primitives/collapsible-se
 var _definitionlist = require('@epicbagel/saas-kit/primitives/definition-list');
 var _editablelist = require('@epicbagel/saas-kit/primitives/editable-list');
 var _emptystate = require('@epicbagel/saas-kit/primitives/empty-state');
+var _eyebrow = require('@epicbagel/saas-kit/primitives/eyebrow');
 var _heading = require('@epicbagel/saas-kit/primitives/heading');
 var _icon = require('@epicbagel/saas-kit/primitives/icon');
+var _interactivecard = require('@epicbagel/saas-kit/primitives/interactive-card');
 var _list = require('@epicbagel/saas-kit/primitives/list');
+var _richtext = require('@epicbagel/saas-kit/primitives/rich-text');
 var _skeleton = require('@epicbagel/saas-kit/primitives/skeleton');
 var _stack = require('@epicbagel/saas-kit/primitives/stack');
 var _statusbadge = require('@epicbagel/saas-kit/primitives/status-badge');
@@ -32,8 +36,12 @@ var DEFAULT_LABELS = {
   processing: "Reading your document. The brief will fill in shortly.",
   processingTitle: "Reading your document",
   processingDescription: "The brief will fill in shortly.",
-  showMore: (hidden) => hidden > 0 ? `Show full brief (${hidden} more)` : "Show full brief",
+  showMore: () => "Full brief",
   showLess: "Show less",
+  brief: "Brief",
+  listMore: (hidden) => `+${hidden} more`,
+  viewBrief: "View brief",
+  hideBrief: "Hide",
   sectionMore: (hidden) => `Show ${hidden} more`,
   sectionLess: "Show fewer"
 };
@@ -59,6 +67,12 @@ var EDITABLE_LIST = [
   "pointer-coarse:[&_input]:min-h-[max(44px,2.75rem)]",
   _chunkD5BXTRVNcjs.COARSE_POINTER_TOUCH_TARGETS_WITHIN
 ].join(" ");
+var EYEBROW = "inline-flex min-w-0 items-center gap-x-1.5";
+var QUIET_ROW = "justify-start gap-4 py-1";
+var QUIET_VALUE = "max-w-none min-w-0 flex-1 text-left font-normal text-foreground";
+var QUIET_LIST = "leading-snug [--rich-text-row:0.15em]";
+var STRIP = "px-5 py-2.5";
+var STRIP_ACTION = "inline-flex items-center gap-1";
 function present(value) {
   return value != null && value !== false && value !== "";
 }
@@ -88,7 +102,7 @@ function versionBadges(version) {
         gap: "xs",
         align: "center",
         children: [
-          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _statusbadge.StatusBadge, { as: "span", tone: version.current ? "success" : "neutral", children: _chunkCP5HCQPWcjs.jobBriefVersionLabel.call(void 0, version) }),
+          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _statusbadge.StatusBadge, { as: "span", tone: version.current ? "success" : "neutral", children: _chunkRJK6Y2IOcjs.jobBriefVersionLabel.call(void 0, version) }),
           secondary ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _statusbadge.StatusBadge, { as: "span", tone: "neutral", children: secondary }) : null
         ]
       }
@@ -193,7 +207,7 @@ function BriefSection({
 }
 function JobBriefCard({
   presentation = "collapsible",
-  title = _chunkCP5HCQPWcjs.jobBriefLabels.title,
+  title = _chunkRJK6Y2IOcjs.jobBriefLabels.title,
   titleLevel = 2,
   status,
   version,
@@ -212,19 +226,24 @@ function JobBriefCard({
   defaultOpen = false,
   onOpenChange,
   previewCount = 3,
+  hideTitle = false,
+  summary,
+  collapsed,
+  defaultCollapsed,
+  onCollapsedChange,
   empty = { title: "No brief yet" },
   ruleLabels,
   labels,
   ...props
 }) {
   const text = { ...DEFAULT_LABELS, ...labels };
-  const ruleText = { ..._chunkCP5HCQPWcjs.jobBriefLabels, ...ruleLabels };
+  const ruleText = { ..._chunkRJK6Y2IOcjs.jobBriefLabels, ...ruleLabels };
   const titleId = _react.useId.call(void 0, );
   const statusId = _react.useId.call(void 0, );
   const bodyId = _react.useId.call(void 0, );
   const versionStatus = versionBadges(version);
   const labelledBy = versionStatus || present(status) ? `${titleId} ${statusId}` : titleId;
-  const header = (heading) => /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
+  const header = (heading2) => /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
     BriefHeader,
     {
       title,
@@ -232,7 +251,7 @@ function JobBriefCard({
       version: versionStatus,
       titleId,
       statusId,
-      heading
+      heading: heading2
     }
   );
   const [openState, setOpenState] = _react.useState.call(void 0, defaultOpen);
@@ -241,13 +260,21 @@ function JobBriefCard({
     if (open === void 0) setOpenState(next);
     _optionalChain([onOpenChange, 'optionalCall', _12 => _12(next)]);
   };
-  const returnTo = _react.useRef.call(void 0, null);
+  const [collapsedState, setCollapsedState] = _react.useState.call(void 0, _nullishCoalesce(defaultCollapsed, () => ( false)));
+  const setCollapsed = (next) => {
+    if (collapsed === void 0) setCollapsedState(next);
+    _optionalChain([onCollapsedChange, 'optionalCall', _13 => _13(next)]);
+  };
+  const stripRef = _react.useRef.call(void 0, null);
+  const toggleRef = _react.useRef.call(void 0, null);
+  const focusAfter = _react.useRef.call(void 0, null);
+  const shownCollapsed = _nullishCoalesce(collapsed, () => ( collapsedState));
   _react.useEffect.call(void 0, () => {
-    const card = returnTo.current;
-    if (expanded || !card) return;
-    returnTo.current = null;
-    if (typeof card.scrollIntoView === "function") card.scrollIntoView({ block: "nearest" });
-  }, [expanded]);
+    const target = focusAfter.current;
+    if (!target) return;
+    focusAfter.current = null;
+    _optionalChain([(target === "strip" ? stripRef.current : toggleRef.current), 'optionalAccess', _14 => _14.focus, 'call', _15 => _15({ preventScroll: true })]);
+  }, [shownCollapsed]);
   const lists = { mustHaves, niceToHaves, redFlags };
   const shownRules = rules.filter((kind, index) => RULE_KINDS.includes(kind) && rules.indexOf(kind) === index);
   const editable = onRulesChange != null;
@@ -343,47 +370,173 @@ function JobBriefCard({
   sections.reduce((sum, section) => sum + sectionOpenRows(section), 0);
   const hasToggle = state === "content" && (hidden > 0 || editable);
   const full = !hasToggle || expanded;
-  const hasBody = full || notice !== null || hasDescription || count > 0 && (facts.length > 0 || first !== void 0 && lists[first].length > 0);
+  const previewFacts = count > 0 ? facts.slice(0, count) : NO_FACTS;
+  const previewList = count > 0 && first && lists[first].length > 0 ? lists[first].slice(0, count) : NO_ITEMS;
+  const hasPreviewRows = previewFacts.length > 0 || previewList.length > 0;
+  const hasBody = full || notice !== null || hasDescription || hasPreviewRows;
+  const canCollapse = collapsed !== void 0 || defaultCollapsed !== void 0 || onCollapsedChange != null;
+  const isCollapsed = canCollapse && state === "content" && (_nullishCoalesce(collapsed, () => ( collapsedState)));
+  const versionId = `${statusId}-version`;
+  const parts = version ? _chunkRJK6Y2IOcjs.jobBriefVersionParts.call(void 0, version) : void 0;
+  const secondary = _optionalChain([version, 'optionalAccess', _16 => _16.secondaryLabel, 'optionalAccess', _17 => _17.trim, 'call', _18 => _18()]);
+  const dot = /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { as: "span", variant: "inherit", "aria-hidden": true, children: "\xB7" });
+  const eyebrow = /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _eyebrow.Eyebrow, { as: "span", size: "sm", "data-slot": "job-brief-eyebrow", className: EYEBROW, children: [
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { as: "span", variant: "inherit", tone: "primary", children: text.brief }),
+    version && parts ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _text.Text, { as: "span", variant: "inherit", "data-slot": "job-brief-version", "data-current": version.current ? "true" : "false", className: EYEBROW, children: [
+      /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _text.Text, { as: "span", variant: "inherit", id: versionId, className: "sr-only", children: [
+        _chunkRJK6Y2IOcjs.jobBriefVersionLabel.call(void 0, version),
+        secondary ? ` ${secondary}` : ""
+      ] }),
+      parts.label ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _jsxruntime.Fragment, { children: [
+        dot,
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { as: "span", variant: "inherit", tone: "primary", "aria-hidden": true, children: parts.label })
+      ] }) : /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _jsxruntime.Fragment, { children: [
+        parts.number ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _jsxruntime.Fragment, { children: [
+          dot,
+          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { as: "span", variant: "inherit", tone: "primary", "aria-hidden": true, children: parts.number })
+        ] }) : null,
+        parts.mark ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _jsxruntime.Fragment, { children: [
+          dot,
+          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { as: "span", variant: "inherit", "aria-hidden": true, children: parts.mark })
+        ] }) : null
+      ] }),
+      secondary ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _jsxruntime.Fragment, { children: [
+        dot,
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { as: "span", variant: "inherit", "aria-hidden": true, children: secondary })
+      ] }) : null
+    ] }) : null
+  ] });
+  const heading = /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _heading.Heading, { id: titleId, level: 3, as: `h${titleLevel}`, visuallyHidden: hideTitle || isCollapsed, children: title });
+  const named = [titleId, version ? versionId : null, present(status) ? statusId : null].filter(Boolean).join(" ");
+  if (isCollapsed) {
+    return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0,
+      _stack.Stack,
+      {
+        as: "section",
+        "data-slot": "job-brief-card",
+        "data-presentation": "preview",
+        "data-state": "collapsed",
+        "aria-labelledby": named,
+        gap: "none",
+        ...props,
+        children: [
+          heading,
+          /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
+            _interactivecard.InteractiveCard,
+            {
+              ref: stripRef,
+              "data-slot": "card",
+              display: "block",
+              padding: "row",
+              radius: "lg",
+              borderWidth: "thin",
+              surface: "subtle",
+              "aria-expanded": false,
+              onClick: () => {
+                focusAfter.current = "card";
+                setCollapsed(false);
+              },
+              className: STRIP,
+              children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _stack.Stack, { as: "span", direction: "horizontal", gap: "md", align: "center", children: [
+                /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _stack.Stack, { as: "span", direction: "horizontal", gap: "sm", align: "center", shrink: false, children: [
+                  eyebrow,
+                  present(status) ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _stack.Stack, { as: "span", id: statusId, shrink: false, children: status }) : null
+                ] }),
+                present(summary) ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { as: "span", size: "sm", leading: "snug", truncate: true, grow: true, minWidth: "zero", "data-slot": "job-brief-summary", children: summary }) : /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _stack.Stack, { as: "span", grow: true }),
+                /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _text.Text, { as: "span", size: "sm", leading: "snug", tone: "primary", weight: "medium", shrink: false, className: STRIP_ACTION, children: [
+                  text.viewBrief,
+                  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _icon.Icon, { icon: _lucidereact.ChevronDown, size: "xs" })
+                ] })
+              ] })
+            }
+          )
+        ]
+      }
+    );
+  }
+  const quietFact = (fact) => /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _definitionlist.DefinitionItem, { label: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, QuietLabel, { children: fact.label }), className: QUIET_ROW, valueClassName: QUIET_VALUE, children: fact.value }, fact.id);
+  const previewRows = hasPreviewRows ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _definitionlist.DefinitionList, { variant: "plain", "data-slot": "job-brief-preview", children: [
+    previewFacts.map(quietFact),
+    first && previewList.length > 0 ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _definitionlist.DefinitionItem, { label: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, QuietLabel, { children: ruleText[first] }), className: QUIET_ROW, valueClassName: QUIET_VALUE, children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _stack.Stack, { "data-slot": "job-brief-rule-list", "data-kind": first, gap: "none", children: [
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _richtext.RichText, { variant: "prose", size: "sm", className: QUIET_LIST, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "ul", { children: previewList.map((item, index) => /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "li", { children: item }, index)) }) }),
+      lists[first].length > previewList.length ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { as: "span", variant: "caption", leading: "snug", className: "pt-1 pl-[1.625em]", children: text.listMore(lists[first].length - previewList.length) }) : null
+    ] }) }) : null
+  ] }) : null;
   return /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
     _stack.Stack,
     {
       as: "section",
       "data-slot": "job-brief-card",
       "data-presentation": "preview",
-      "aria-labelledby": labelledBy,
+      "data-state": full && hasToggle ? "full" : "card",
+      "aria-labelledby": named,
       gap: "none",
       ...props,
-      children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _card.Card, { padding: "md", children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _stack.Stack, { gap: "md", children: [
-        header(`h${titleLevel}`),
-        _nullishCoalesce(blank, () => ( (hasBody ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _stack.Stack, { id: bodyId, gap: "md", children: full ? fullBody : /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _jsxruntime.Fragment, { children: [
-          notice,
-          hasDescription ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { as: "div", variant: "caption", lineClamp: 2, children: description }) : null,
-          count > 0 && facts.length > 0 ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, BriefFacts, { facts: facts.slice(0, count), bordered: true }) : null,
-          count > 0 && first ? ruleList(first, lists[first].slice(0, count), false) : null
-        ] }) }) : null))),
-        hasToggle ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _stack.Stack, { direction: "horizontal", gap: "none", children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-          _button.Button,
-          {
-            type: "button",
-            variant: "link-muted",
-            size: "bare",
-            align: "start",
-            "aria-expanded": expanded,
-            "aria-controls": expanded ? bodyId : void 0,
-            onClick: (event) => {
-              if (expanded) {
-                returnTo.current = event.currentTarget.closest('[data-slot="job-brief-card"]');
+      children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _card.Card, { padding: "md", surface: "muted", children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _stack.Stack, { gap: "md", children: [
+        /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _stack.Stack, { direction: "horizontal", gap: "md", align: "center", justify: "between", children: [
+          /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _stack.Stack, { direction: "horizontal", gap: "sm", align: "center", minWidth: "zero", children: [
+            eyebrow,
+            present(status) ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _stack.Stack, { id: statusId, shrink: false, children: status }) : null
+          ] }),
+          hasToggle || canCollapse ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _stack.Stack, { direction: "horizontal", gap: "md", align: "center", shrink: false, children: [
+            canCollapse && state === "content" ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0,
+              _button.Button,
+              {
+                type: "button",
+                variant: "link-muted",
+                size: "bare",
+                onClick: () => {
+                  focusAfter.current = "strip";
+                  setCollapsed(true);
+                },
+                className: _chunkD5BXTRVNcjs.COARSE_POINTER_TOUCH_TARGET,
+                children: [
+                  text.hideBrief,
+                  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _icon.Icon, { icon: _lucidereact.ChevronUp, size: "xs" })
+                ]
               }
-              setExpanded(!expanded);
-            },
-            className: _chunkD5BXTRVNcjs.COARSE_POINTER_TOUCH_TARGET,
-            children: expanded ? text.showLess : text.showMore(hidden)
-          }
-        ) }) : null,
+            ) : null,
+            hasToggle ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0,
+              _button.Button,
+              {
+                ref: toggleRef,
+                type: "button",
+                variant: "link",
+                size: "bare",
+                "aria-expanded": expanded,
+                "aria-controls": expanded ? bodyId : void 0,
+                onClick: () => setExpanded(!expanded),
+                className: _chunkD5BXTRVNcjs.COARSE_POINTER_TOUCH_TARGET,
+                children: [
+                  expanded ? text.showLess : text.showMore(hidden),
+                  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _icon.Icon, { icon: expanded ? _lucidereact.ChevronUp : _lucidereact.ChevronRight, size: "xs" })
+                ]
+              }
+            ) : null
+          ] }) : null
+        ] }),
+        heading,
+        _nullishCoalesce(blank, () => ( (hasBody ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _stack.Stack, { id: bodyId, gap: "md", children: full ? (
+          // The whole brief, its facts set as the closed card sets them.
+          /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _jsxruntime.Fragment, { children: [
+            notice,
+            hasDescription ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { as: "div", variant: "caption", leading: "snug", children: description }) : null,
+            facts.length > 0 ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _stack.Stack, { border: hasDescription ? "top" : "none", paddingTop: hasDescription ? "base" : "none", gap: "none", children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _definitionlist.DefinitionList, { variant: "plain", children: facts.map(quietFact) }) }) : null,
+            shownRules.map((kind) => ruleList(kind, lists[kind], editable)),
+            sections.map((section) => /* @__PURE__ */ _jsxruntime.jsx.call(void 0, BriefSection, { section, level: subLevel, labels: text }, section.id))
+          ] })
+        ) : /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _jsxruntime.Fragment, { children: [
+          notice,
+          hasDescription ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { as: "div", variant: "caption", leading: "snug", lineClamp: 2, children: description }) : null,
+          previewRows ? hasDescription ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _stack.Stack, { border: "top", paddingTop: "base", gap: "none", children: previewRows }) : previewRows : null
+        ] }) }) : null))),
         state === "loading" ? null : footer
       ] }) })
     }
   );
+}
+function QuietLabel({ children }) {
+  return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { as: "span", variant: "inherit", className: "inline-block w-24", children });
 }
 
 

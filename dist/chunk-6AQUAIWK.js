@@ -6,10 +6,10 @@ import {
 } from "./chunk-TPB2PWPX.js";
 import {
   JobBriefCard
-} from "./chunk-UEPDO3XM.js";
+} from "./chunk-6BKLHBJK.js";
 import {
   jobBriefView
-} from "./chunk-5F2DPU3C.js";
+} from "./chunk-4CVWVIEJ.js";
 import {
   candidateShortlistProgress
 } from "./chunk-7IDGU2NG.js";

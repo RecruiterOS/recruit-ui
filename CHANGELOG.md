@@ -5,6 +5,63 @@ from a GitHub commit, so pin the commit that carries the version you want.
 Until 1.0, a minor release may change the public API; each such change is
 listed under **Breaking**, with what to do instead.
 
+## 0.47.0
+
+- `JobBriefCard`'s `presentation="preview"` is redrawn as a quiet card for a
+  message, and can close down to a one-line strip. `presentation="collapsible"`
+  is unchanged.
+  - The card sits on the kit's muted surface. It opens on a mono eyebrow,
+    "Brief · v3 · Current" ("Brief" and the number in the primary, the mark
+    quiet, any `secondaryLabel` after it), with the toggle at its end as a
+    link in the primary, "Full brief". Then the title, the description in two
+    lines, and under a rule the first `previewCount` facts and entries of the
+    first list as labelled rows: the list's name is a row label, its entries
+    sit on square bullets in the primary (the kit's prose list) and "+14
+    more" says how many the full brief still holds. "Full brief" opens the
+    whole brief in place, with every fact set the same way, and "Show less"
+    closes it.
+  - `hideTitle` keeps the title for a screen reader only, for a card under a
+    page or a thread whose own header names the role. The title is still the
+    section's heading and still names the section.
+  - The strip: `collapsed`, `defaultCollapsed` and `onCollapsedChange`. One
+    row, all of it one control, holding the eyebrow, the brief in one line
+    (`summary`, cut short with an ellipsis) and "View brief", which opens the
+    card. Given any of the three props, the open card offers "Hide", which
+    closes it down again; without them it never closes down. Focus follows
+    each way. A brief with nothing in it never closes down.
+  - `labels` gains `brief`, `listMore`, `viewBrief` and `hideBrief`.
+- `jobBriefView` returns `summary`, the brief in one line from its own values
+  (`jobBriefSummary`: its location, how many must-haves it has, its salary,
+  joined by " · ", each only when the brief has it), and `defaultCollapsed:
+  true` for an earlier brief, so a history of briefs is a list of strips.
+  `jobBriefLabels` gains `mustHaveCount` ("17 must-haves").
+- `jobBriefVersionParts` gives a version's wording in its parts (the number,
+  the mark, its own label), which `jobBriefVersionLabel` joins.
+- The minimum supported SaaS Kit version is 1.68.2: the preview's list is the
+  kit's prose list, whose square bullets without rules arrived there. On an
+  older kit the card still works and the list falls back to that kit's own.
+
+**Breaking**
+
+- A preview's toggle sits in the card's header, not under its body, and its
+  default wording is "Full brief" rather than "Show full brief (14 more)".
+  `labels.showMore` still receives how many rows the full brief adds, for a
+  host that wants to say so. A test that finds the toggle by its old name
+  needs the new one.
+- A preview no longer scrolls itself back into view when closed: its toggle
+  is at its top, where the reader already is.
+- A preview's version is words in its eyebrow, not status badges: a test
+  that reads `[data-slot="status-badge"]` inside a preview finds none. The
+  wording, the section's name and `data-slot="job-brief-version"` with
+  `data-current` are as before.
+- A preview's closed facts are labelled rows (label, then value), not the
+  page's divided list with the value at the row's end, and its closed list
+  is a `ul` inside the kit's `RichText`, still inside
+  `data-slot="job-brief-rule-list"` with its `data-kind`.
+- `jobBriefView(brief, { current: false })` now starts a preview as its
+  strip. Pass `defaultCollapsed={false}` after the spread to keep an earlier
+  brief open as a card.
+
 ## 0.46.0
 
 - Added `LeadCard`, board labels and empty states, `LeadHeader` and `LeadContactChannels` for a hiring contact and the role a company is filling.

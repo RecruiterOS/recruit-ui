@@ -2,13 +2,13 @@ import * as react from 'react';
 import { HTMLAttributes, ReactNode } from 'react';
 import { C as CandidateEmptyCopy } from '../candidate-empty-copy-CZmg2ZoX.cjs';
 import { JobBriefVersion, JobBriefRuleKind, JobBriefRuleLabels } from './job-brief-view.cjs';
-export { JobBriefChange, JobBriefChangeKind, JobBriefChangeLabels, JobBriefChangeValue, JobBriefCompanyOverview, JobBriefContent, JobBriefInterviewStep, JobBriefLabels, JobBriefPersona, JobBriefRoleDetails, JobBriefTitleStyle, JobBriefVersionLabels, JobBriefView, JobBriefViewFact, JobBriefViewOptions, JobBriefViewSection, formatJobBriefSalary, groupJobBriefChanges, jobBriefChangeLabels, jobBriefChangeText, jobBriefLabels, jobBriefTitle, jobBriefVersionLabel, jobBriefVersionLabels, jobBriefView } from './job-brief-view.cjs';
+export { JobBriefChange, JobBriefChangeKind, JobBriefChangeLabels, JobBriefChangeValue, JobBriefCompanyOverview, JobBriefContent, JobBriefInterviewStep, JobBriefLabels, JobBriefPersona, JobBriefRoleDetails, JobBriefTitleStyle, JobBriefVersionLabels, JobBriefView, JobBriefViewFact, JobBriefViewOptions, JobBriefViewSection, formatJobBriefSalary, groupJobBriefChanges, jobBriefChangeLabels, jobBriefChangeText, jobBriefLabels, jobBriefSummary, jobBriefTitle, jobBriefVersionLabel, jobBriefVersionLabels, jobBriefVersionParts, jobBriefView } from './job-brief-view.cjs';
 
 /**
  * How a JobBriefCard sits. `collapsible` is a card whose whole body folds
- * under its title, for a section of a page. `preview` is a card that shows
- * the start of the brief and opens the rest in place, for a message in a
- * conversation.
+ * under its title, for a section of a page. `preview` is a quiet card for a
+ * message in a conversation: it shows the start of the brief and opens the
+ * rest in place, and can close down to a one-line strip.
  */
 type JobBriefCardPresentation = "collapsible" | "preview";
 /** One labelled fact about a role, such as its location or salary, worded by the host. */
@@ -60,6 +60,14 @@ interface JobBriefCardLabels {
     showMore: (hidden: number) => ReactNode;
     /** The preview's toggle while the whole brief is shown. */
     showLess: ReactNode;
+    /** The word that opens the preview's eyebrow, before its version: "Brief". */
+    brief: ReactNode;
+    /** After a preview's list, how many of its entries the full brief still holds: "+14 more". */
+    listMore: (hidden: number) => ReactNode;
+    /** The strip's action, which opens the card: "View brief". */
+    viewBrief: ReactNode;
+    /** The card's action that closes it down to its strip again: "Hide". */
+    hideBrief: ReactNode;
     /** A long section's toggle while some of its items are folded, by how many: "Show 7 more". */
     sectionMore: (hidden: number) => ReactNode;
     /** A long section's toggle while all its items show. */
@@ -73,6 +81,29 @@ interface JobBriefCardProps extends Omit<HTMLAttributes<HTMLElement>, "title" | 
      * section. Defaults to "Job brief".
      */
     title?: ReactNode;
+    /**
+     * `preview` only: leave the title out of sight, for a card under a page or
+     * a thread whose own header already names the role. It is still the
+     * section's heading and still names the section, for a screen reader.
+     */
+    hideTitle?: boolean;
+    /**
+     * `preview` only: the brief in one line, shown while the card is closed
+     * down to its strip, such as `jobBriefView`'s (location, how many
+     * must-haves, salary). One line: it is cut short with an ellipsis.
+     */
+    summary?: ReactNode;
+    /**
+     * `preview` only: whether the card is closed down to its strip, one row
+     * holding the eyebrow, the `summary` and "View brief", which opens the
+     * card. Given this, `defaultCollapsed` or `onCollapsedChange`, the open
+     * card also offers "Hide", which closes it down again; without any of
+     * them the card never closes down.
+     */
+    collapsed?: boolean;
+    /** Whether the card starts as its strip when `collapsed` is left to it, such as `jobBriefView`'s for an earlier brief. */
+    defaultCollapsed?: boolean;
+    onCollapsedChange?: (collapsed: boolean) => void;
     /**
      * The title's heading level: 2 (the default), or 3 or 4 where the card sits
      * deeper in the page's outline. Only the tags change, never the look. In
@@ -93,7 +124,10 @@ interface JobBriefCardProps extends Omit<HTMLAttributes<HTMLElement>, "title" | 
      */
     status?: ReactNode;
     /**
-     * Which version of the brief this is, drawn at the title's end before any
+     * Which version of the brief this is. In `preview` it follows "Brief" in
+     * the eyebrow, its number in the primary and its mark ("Current",
+     * "Earlier") quiet, with any `secondaryLabel` after it. In `collapsible`
+     * it is drawn at the title's end before any
      * `status`, as the kit StatusBadge: `jobBriefVersionLabel`'s wording ("v3 ·
      * Current" or "v2 · Earlier", or the version's own `label`), in the success
      * tone on the version in force now and the neutral tone on an earlier one,
@@ -171,20 +205,27 @@ interface JobBriefCardProps extends Omit<HTMLAttributes<HTMLElement>, "title" | 
  * display value or a slot, worded by the host; `jobBriefView` maps a brief's
  * fields onto them, so one brief reads the same in every host.
  *
- * Two presentations share one look: the same title row (the title in the
- * card-title type, the version and status at its end), inset and body, and
- * differ only in what folds. `collapsible` is a kit Card holding a
- * CollapsibleSection, for a page: the title row is the trigger and the whole
- * body folds under it. `preview` is a kit Card with the title as a heading,
- * for a message: closed, it shows the description (two lines), the first
- * `previewCount` facts and entries of the first shown list that has any,
- * then a toggle that opens the full brief in place; with nothing hidden, the
- * full brief shows and no toggle does. Closing it from the toggle brings the
- * card back into view, since a long brief's toggle sits far below its top.
+ * Two presentations hold the same brief and name their section the same
+ * way. `collapsible` is a kit Card holding a CollapsibleSection, for a page:
+ * the title row (the title in the card-title type, the version and status
+ * at its end) is the trigger and the whole body folds under it.
+ *
+ * `preview` is a quiet kit Card, for a message. It opens on a mono eyebrow
+ * ("Brief · v3 · Current") with its toggle at the end, then the title as a
+ * heading (`hideTitle` keeps it for a screen reader only). Closed, it shows
+ * the description (two lines) and, under a rule, the first `previewCount`
+ * facts and entries of the first shown list that has any, as labelled rows:
+ * the list on the kit prose list's square bullets, and after it how many
+ * more the brief holds ("+14 more"). The toggle ("Full brief") opens the
+ * whole brief in place; with nothing hidden, the full brief shows and no
+ * toggle does. Given `collapsed`, `defaultCollapsed` or `onCollapsedChange`
+ * it can also close down to a strip: one row, all of it one control, holding
+ * the eyebrow, the brief in one line (`summary`) and "View brief", which
+ * opens the card; the open card then offers "Hide". Focus follows each way.
  * A section with a `previewCount` shows that many items and folds the rest
  * under its own toggle, which counts them ("Show 7 more"), in both
  * presentations, so a long list such as dozens of target companies stays
- * short; the preview's own count includes only the items opening it shows.
+ * short.
  *
  * Given `onRulesChange`, the lists are editable in place, and saving stays
  * with the host. A read-only empty list draws nothing; an editable one keeps
@@ -192,19 +233,21 @@ interface JobBriefCardProps extends Omit<HTMLAttributes<HTMLElement>, "title" | 
  * notice. A read-only brief with nothing to show is the kit's empty state,
  * or an in-progress one while `processing`; while `loading`, skeleton rows.
  *
- * Given a `version`, its badges lead the status: "v3 · Current" in the
- * success tone, or "v2 · Earlier" in the neutral one (`jobBriefVersionLabel`),
- * and any second label beside it, neutral.
+ * Given a `version`, the page section's badges lead the status: "v3 ·
+ * Current" in the success tone, or "v2 · Earlier" in the neutral one
+ * (`jobBriefVersionLabel`), and any second label beside it, neutral. The
+ * preview says the same in its eyebrow, in words (`jobBriefVersionParts`).
  *
  * The root is a `section` named by the title, the version and the status
  * together, and marked `data-slot="job-brief-card"`, with
- * `data-presentation`; the version's badges are marked
+ * `data-presentation` (a preview also says its `data-state`: `collapsed`,
+ * `card` or `full`); the version is marked
  * `data-slot="job-brief-version"` with `data-current`, each list's wrapper
  * `data-slot="job-brief-rule-list"` with its `data-kind`, each section
  * `data-slot="job-brief-section"`, and the skeleton
  * `data-slot="job-brief-loading"`. The kit Card and badges inside keep their
  * own.
  */
-declare function JobBriefCard({ presentation, title, titleLevel, status, version, description, facts, mustHaves, niceToHaves, redFlags, rules, onRulesChange, sections, footer, processing, loading, open, defaultOpen, onOpenChange, previewCount, empty, ruleLabels, labels, ...props }: JobBriefCardProps): react.JSX.Element;
+declare function JobBriefCard({ presentation, title, titleLevel, status, version, description, facts, mustHaves, niceToHaves, redFlags, rules, onRulesChange, sections, footer, processing, loading, open, defaultOpen, onOpenChange, previewCount, hideTitle, summary, collapsed, defaultCollapsed, onCollapsedChange, empty, ruleLabels, labels, ...props }: JobBriefCardProps): react.JSX.Element;
 
 export { JobBriefCard, type JobBriefCardLabels, type JobBriefCardPresentation, type JobBriefCardProps, type JobBriefFact, JobBriefRuleKind, JobBriefRuleLabels, type JobBriefSection, JobBriefVersion };

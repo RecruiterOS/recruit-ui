@@ -2,7 +2,7 @@
 "use strict";Object.defineProperty(exports, "__esModule", {value: true});"use client";
 
 
-var _chunk5DEY2CD6cjs = require('../chunk-5DEY2CD6.cjs');
+var _chunkNPN6GZ5Fcjs = require('../chunk-NPN6GZ5F.cjs');
 
 
 
@@ -13,7 +13,9 @@ var _chunk5DEY2CD6cjs = require('../chunk-5DEY2CD6.cjs');
 
 
 
-var _chunkCP5HCQPWcjs = require('../chunk-CP5HCQPW.cjs');
+
+
+var _chunkRJK6Y2IOcjs = require('../chunk-RJK6Y2IO.cjs');
 require('../chunk-D5BXTRVN.cjs');
 require('../chunk-X6GX3U3X.cjs');
 
@@ -27,4 +29,6 @@ require('../chunk-X6GX3U3X.cjs');
 
 
 
-exports.JobBriefCard = _chunk5DEY2CD6cjs.JobBriefCard; exports.formatJobBriefSalary = _chunkCP5HCQPWcjs.formatJobBriefSalary; exports.groupJobBriefChanges = _chunkCP5HCQPWcjs.groupJobBriefChanges; exports.jobBriefChangeLabels = _chunkCP5HCQPWcjs.jobBriefChangeLabels; exports.jobBriefChangeText = _chunkCP5HCQPWcjs.jobBriefChangeText; exports.jobBriefLabels = _chunkCP5HCQPWcjs.jobBriefLabels; exports.jobBriefTitle = _chunkCP5HCQPWcjs.jobBriefTitle; exports.jobBriefVersionLabel = _chunkCP5HCQPWcjs.jobBriefVersionLabel; exports.jobBriefVersionLabels = _chunkCP5HCQPWcjs.jobBriefVersionLabels; exports.jobBriefView = _chunkCP5HCQPWcjs.jobBriefView;
+
+
+exports.JobBriefCard = _chunkNPN6GZ5Fcjs.JobBriefCard; exports.formatJobBriefSalary = _chunkRJK6Y2IOcjs.formatJobBriefSalary; exports.groupJobBriefChanges = _chunkRJK6Y2IOcjs.groupJobBriefChanges; exports.jobBriefChangeLabels = _chunkRJK6Y2IOcjs.jobBriefChangeLabels; exports.jobBriefChangeText = _chunkRJK6Y2IOcjs.jobBriefChangeText; exports.jobBriefLabels = _chunkRJK6Y2IOcjs.jobBriefLabels; exports.jobBriefSummary = _chunkRJK6Y2IOcjs.jobBriefSummary; exports.jobBriefTitle = _chunkRJK6Y2IOcjs.jobBriefTitle; exports.jobBriefVersionLabel = _chunkRJK6Y2IOcjs.jobBriefVersionLabel; exports.jobBriefVersionLabels = _chunkRJK6Y2IOcjs.jobBriefVersionLabels; exports.jobBriefVersionParts = _chunkRJK6Y2IOcjs.jobBriefVersionParts; exports.jobBriefView = _chunkRJK6Y2IOcjs.jobBriefView;
