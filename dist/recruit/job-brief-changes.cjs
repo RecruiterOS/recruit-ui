@@ -2,15 +2,15 @@
 "use strict";Object.defineProperty(exports, "__esModule", {value: true});"use client";
 
 
-var _chunkCOHYVDIUcjs = require('../chunk-COHYVDIU.cjs');
+var _chunkH2JVIFTNcjs = require('../chunk-H2JVIFTN.cjs');
 
 
 
 
-var _chunkCP5HCQPWcjs = require('../chunk-CP5HCQPW.cjs');
+var _chunkRJK6Y2IOcjs = require('../chunk-RJK6Y2IO.cjs');
 
 
 
 
 
-exports.JobBriefChanges = _chunkCOHYVDIUcjs.JobBriefChanges; exports.groupJobBriefChanges = _chunkCP5HCQPWcjs.groupJobBriefChanges; exports.jobBriefChangeLabels = _chunkCP5HCQPWcjs.jobBriefChangeLabels; exports.jobBriefChangeText = _chunkCP5HCQPWcjs.jobBriefChangeText;
+exports.JobBriefChanges = _chunkH2JVIFTNcjs.JobBriefChanges; exports.groupJobBriefChanges = _chunkRJK6Y2IOcjs.groupJobBriefChanges; exports.jobBriefChangeLabels = _chunkRJK6Y2IOcjs.jobBriefChangeLabels; exports.jobBriefChangeText = _chunkRJK6Y2IOcjs.jobBriefChangeText;

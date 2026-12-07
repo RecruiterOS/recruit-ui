@@ -339,12 +339,11 @@ describe("client search conversation", () => {
     expect(screen.queryByRole("button", { name: "Yes" })).toBeNull();
     expect(screen.getByText("Said Yes")).toBeInTheDocument();
     expect(screen.getByText("No answer yet")).toBeInTheDocument();
-    // What is left only opens or scrolls: each brief's toggle, and the way back to the latest turn.
-    expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual([
-      "Show full brief (1 more)",
-      "Show full brief (1 more)",
-      "Scroll to latest message",
-    ]);
+    // What is left only opens or scrolls: the earlier brief's strip, the current brief's toggle, and the way back to the latest turn.
+    expect(screen.getAllByRole("button").map((button) => button.getAttribute("aria-label") ?? button.textContent)).toHaveLength(3);
+    expect(screen.getByRole("button", { name: /^Brief v1 · Earlier .*View brief$/ })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("button", { name: "Full brief" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Scroll to latest message" })).toBeInTheDocument();
   });
 
   it("still says a reply is being written on a page that is only read", () => {

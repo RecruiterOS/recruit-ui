@@ -647,6 +647,14 @@ lucide-react/dist/esm/icons/rows-3.js:
    * See the LICENSE file in the root directory of this source tree.
    */
 
+lucide-react/dist/esm/icons/scan.js:
+  /**
+   * @license lucide-react v0.400.0 - ISC
+   *
+   * This source code is licensed under the ISC license.
+   * See the LICENSE file in the root directory of this source tree.
+   */
+
 lucide-react/dist/esm/icons/search-x.js:
   /**
    * @license lucide-react v0.400.0 - ISC

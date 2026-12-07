@@ -4,19 +4,23 @@ import {
   jobBriefChangeLabels,
   jobBriefChangeText,
   jobBriefLabels,
+  jobBriefSummary,
   jobBriefTitle,
   jobBriefVersionLabel,
   jobBriefVersionLabels,
+  jobBriefVersionParts,
   jobBriefView
-} from "../chunk-5F2DPU3C.js";
+} from "../chunk-4CVWVIEJ.js";
 export {
   formatJobBriefSalary,
   groupJobBriefChanges,
   jobBriefChangeLabels,
   jobBriefChangeText,
   jobBriefLabels,
+  jobBriefSummary,
   jobBriefTitle,
   jobBriefVersionLabel,
   jobBriefVersionLabels,
+  jobBriefVersionParts,
   jobBriefView
 };

@@ -117,6 +117,8 @@ interface JobBriefLabels {
     niceToHaveItem: string;
     /** What one red flag is called. */
     redFlagItem: string;
+    /** How many must-haves a brief has, in its one-line summary: "17 must-haves", "1 must-have". */
+    mustHaveCount: (count: number) => string;
     location: string;
     salary: string;
     /** A salary with only a floor, given the formatted amount. */
@@ -205,6 +207,21 @@ interface JobBriefView {
      */
     sections: JobBriefViewSection[];
     previewCount: number;
+    /**
+     * The brief in one line, for a JobBriefCard closed down to a strip
+     * (`jobBriefSummary`): its location, how many must-haves it has and its
+     * salary, each only when the brief has it. Not the brief's own prose
+     * `summary`, which is the description when there is no role description.
+     * Left out when the brief has none of the three.
+     */
+    summary?: string;
+    /**
+     * Whether a preview card starts closed down to its strip: an earlier brief
+     * does, so a history of briefs stays short. Left out for the brief in
+     * force now, which starts as the card and offers no way to hide it unless
+     * the host asks for one.
+     */
+    defaultCollapsed?: boolean;
     /** The lists' names and what one entry of each is called, from `labels`. */
     ruleLabels: JobBriefRuleLabels;
 }
@@ -224,6 +241,13 @@ declare function jobBriefTitle(content: Pick<JobBriefContent, "roleTitle" | "com
  */
 declare function formatJobBriefSalary(content: Pick<JobBriefContent, "salaryMin" | "salaryMax" | "currency">, labels?: Partial<Pick<JobBriefLabels, "salaryFrom" | "salaryUpTo">>): string | null;
 /**
+ * A brief in one line, from its own values and nothing else: its location,
+ * how many must-haves it has ("17 must-haves") and its salary
+ * (`formatJobBriefSalary`), joined by " · " and each left out when the brief
+ * has none. Undefined for a brief with none of the three.
+ */
+declare function jobBriefSummary(content: Pick<JobBriefContent, "location" | "mustHaves" | "salaryMin" | "salaryMax" | "currency">, labels?: Partial<Pick<JobBriefLabels, "mustHaveCount" | "salaryFrom" | "salaryUpTo">>): string | undefined;
+/**
  * What a JobBriefCard shows for a brief, so the same brief reads the same
  * wherever it appears: spread the result onto the card and add only the
  * host's own props (presentation, status, editing, footer, open state).
@@ -241,6 +265,8 @@ declare function formatJobBriefSalary(content: Pick<JobBriefContent, "salaryMin"
  *   process in step order and the company, then `extraSections`; only those
  *   with something in them.
  * - A current brief previews three facts and entries, an earlier one none.
+ * - The one-line `summary` is `jobBriefSummary`'s, and an earlier brief
+ *   starts closed down to its strip (`defaultCollapsed`).
  * - The lists are named, and their entries called, by `labels`, so the
  *   card's controls ("Add must-have…") read the same as the brief.
  *
@@ -289,6 +315,17 @@ interface JobBriefVersion {
  * number alone ("v2"). The version's own `label`, when it has one, wins.
  */
 declare function jobBriefVersionLabel(version: Pick<JobBriefVersion, "number" | "current" | "label">, labels?: Partial<JobBriefVersionLabels>): string;
+/**
+ * A version's wording in its parts, for a card that sets them apart (the
+ * number in one colour, its mark in another): the number ("v3", empty when
+ * it isn't a whole number from 1), the mark ("Current" or "Earlier"), and
+ * the version's own `label` when it has one, which then stands for both.
+ */
+declare function jobBriefVersionParts(version: Pick<JobBriefVersion, "number" | "current" | "label">, labels?: Partial<JobBriefVersionLabels>): {
+    label?: string;
+    number: string;
+    mark: string;
+};
 /**
  * What one change did: `set` a field's value, `cleared` it, `added` or
  * `removed` a list's entry, `reworded` one, `moved` one, or `replaced` a
@@ -441,4 +478,4 @@ declare function jobBriefChangeText(change: JobBriefChange, labels?: Partial<Job
  */
 declare function groupJobBriefChanges(changes: readonly JobBriefChange[], above?: number): JobBriefChange[];
 
-export { type JobBriefChange, type JobBriefChangeKind, type JobBriefChangeLabels, type JobBriefChangeValue, type JobBriefCompanyOverview, type JobBriefContent, type JobBriefInterviewStep, type JobBriefLabels, type JobBriefPersona, type JobBriefRoleDetails, type JobBriefRuleKind, type JobBriefRuleLabels, type JobBriefTitleStyle, type JobBriefVersion, type JobBriefVersionLabels, type JobBriefView, type JobBriefViewFact, type JobBriefViewOptions, type JobBriefViewSection, formatJobBriefSalary, groupJobBriefChanges, jobBriefChangeLabels, jobBriefChangeText, jobBriefLabels, jobBriefTitle, jobBriefVersionLabel, jobBriefVersionLabels, jobBriefView };
+export { type JobBriefChange, type JobBriefChangeKind, type JobBriefChangeLabels, type JobBriefChangeValue, type JobBriefCompanyOverview, type JobBriefContent, type JobBriefInterviewStep, type JobBriefLabels, type JobBriefPersona, type JobBriefRoleDetails, type JobBriefRuleKind, type JobBriefRuleLabels, type JobBriefTitleStyle, type JobBriefVersion, type JobBriefVersionLabels, type JobBriefView, type JobBriefViewFact, type JobBriefViewOptions, type JobBriefViewSection, formatJobBriefSalary, groupJobBriefChanges, jobBriefChangeLabels, jobBriefChangeText, jobBriefLabels, jobBriefSummary, jobBriefTitle, jobBriefVersionLabel, jobBriefVersionLabels, jobBriefVersionParts, jobBriefView };

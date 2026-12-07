@@ -7,21 +7,25 @@ import { CollapsibleSection } from "@epicbagel/saas-kit/primitives/collapsible-s
 import { DefinitionItem, DefinitionList } from "@epicbagel/saas-kit/primitives/definition-list";
 import { EditableList } from "@epicbagel/saas-kit/primitives/editable-list";
 import { EmptyState } from "@epicbagel/saas-kit/primitives/empty-state";
+import { Eyebrow } from "@epicbagel/saas-kit/primitives/eyebrow";
 import { Heading } from "@epicbagel/saas-kit/primitives/heading";
 import { Icon } from "@epicbagel/saas-kit/primitives/icon";
+import { InteractiveCard } from "@epicbagel/saas-kit/primitives/interactive-card";
 import { List, ListItem } from "@epicbagel/saas-kit/primitives/list";
+import { RichText } from "@epicbagel/saas-kit/primitives/rich-text";
 import type { Sentiment } from "@epicbagel/saas-kit/primitives/sentiment-dot";
 import { Skeleton } from "@epicbagel/saas-kit/primitives/skeleton";
 import { Stack } from "@epicbagel/saas-kit/primitives/stack";
 import { StatusBadge } from "@epicbagel/saas-kit/primitives/status-badge";
 import { Text } from "@epicbagel/saas-kit/primitives/text";
-import { FileText, Loader2 } from "lucide-react";
+import { ChevronDown, ChevronRight, ChevronUp, FileText, Loader2 } from "lucide-react";
 import { useEffect, useId, useRef, useState, type HTMLAttributes, type ReactNode } from "react";
 
 import type { CandidateEmptyCopy } from "./candidate-empty-copy";
 import {
   jobBriefLabels,
   jobBriefVersionLabel,
+  jobBriefVersionParts,
   type JobBriefRuleKind,
   type JobBriefRuleLabels,
   type JobBriefVersion,
@@ -36,9 +40,9 @@ export * from "./job-brief-view";
 
 /**
  * How a JobBriefCard sits. `collapsible` is a card whose whole body folds
- * under its title, for a section of a page. `preview` is a card that shows
- * the start of the brief and opens the rest in place, for a message in a
- * conversation.
+ * under its title, for a section of a page. `preview` is a quiet card for a
+ * message in a conversation: it shows the start of the brief and opens the
+ * rest in place, and can close down to a one-line strip.
  */
 export type JobBriefCardPresentation = "collapsible" | "preview";
 
@@ -93,6 +97,14 @@ export interface JobBriefCardLabels {
   showMore: (hidden: number) => ReactNode;
   /** The preview's toggle while the whole brief is shown. */
   showLess: ReactNode;
+  /** The word that opens the preview's eyebrow, before its version: "Brief". */
+  brief: ReactNode;
+  /** After a preview's list, how many of its entries the full brief still holds: "+14 more". */
+  listMore: (hidden: number) => ReactNode;
+  /** The strip's action, which opens the card: "View brief". */
+  viewBrief: ReactNode;
+  /** The card's action that closes it down to its strip again: "Hide". */
+  hideBrief: ReactNode;
   /** A long section's toggle while some of its items are folded, by how many: "Show 7 more". */
   sectionMore: (hidden: number) => ReactNode;
   /** A long section's toggle while all its items show. */
@@ -103,8 +115,12 @@ const DEFAULT_LABELS: JobBriefCardLabels = {
   processing: "Reading your document. The brief will fill in shortly.",
   processingTitle: "Reading your document",
   processingDescription: "The brief will fill in shortly.",
-  showMore: (hidden) => (hidden > 0 ? `Show full brief (${hidden} more)` : "Show full brief"),
+  showMore: () => "Full brief",
   showLess: "Show less",
+  brief: "Brief",
+  listMore: (hidden) => `+${hidden} more`,
+  viewBrief: "View brief",
+  hideBrief: "Hide",
   sectionMore: (hidden) => `Show ${hidden} more`,
   sectionLess: "Show fewer",
 };
@@ -118,6 +134,29 @@ export interface JobBriefCardProps
    * section. Defaults to "Job brief".
    */
   title?: ReactNode;
+  /**
+   * `preview` only: leave the title out of sight, for a card under a page or
+   * a thread whose own header already names the role. It is still the
+   * section's heading and still names the section, for a screen reader.
+   */
+  hideTitle?: boolean;
+  /**
+   * `preview` only: the brief in one line, shown while the card is closed
+   * down to its strip, such as `jobBriefView`'s (location, how many
+   * must-haves, salary). One line: it is cut short with an ellipsis.
+   */
+  summary?: ReactNode;
+  /**
+   * `preview` only: whether the card is closed down to its strip, one row
+   * holding the eyebrow, the `summary` and "View brief", which opens the
+   * card. Given this, `defaultCollapsed` or `onCollapsedChange`, the open
+   * card also offers "Hide", which closes it down again; without any of
+   * them the card never closes down.
+   */
+  collapsed?: boolean;
+  /** Whether the card starts as its strip when `collapsed` is left to it, such as `jobBriefView`'s for an earlier brief. */
+  defaultCollapsed?: boolean;
+  onCollapsedChange?: (collapsed: boolean) => void;
   /**
    * The title's heading level: 2 (the default), or 3 or 4 where the card sits
    * deeper in the page's outline. Only the tags change, never the look. In
@@ -138,7 +177,10 @@ export interface JobBriefCardProps
    */
   status?: ReactNode;
   /**
-   * Which version of the brief this is, drawn at the title's end before any
+   * Which version of the brief this is. In `preview` it follows "Brief" in
+   * the eyebrow, its number in the primary and its mark ("Current",
+   * "Earlier") quiet, with any `secondaryLabel` after it. In `collapsible`
+   * it is drawn at the title's end before any
    * `status`, as the kit StatusBadge: `jobBriefVersionLabel`'s wording ("v3 ·
    * Current" or "v2 · Earlier", or the version's own `label`), in the success
    * tone on the version in force now and the neutral tone on an earlier one,
@@ -250,6 +292,21 @@ const EDITABLE_LIST = [
   "pointer-coarse:[&_input]:min-h-[max(44px,2.75rem)]",
   COARSE_POINTER_TOUCH_TARGETS_WITHIN,
 ].join(" ");
+
+// The preview's eyebrow: its parts on one line, a dot between each.
+const EYEBROW = "inline-flex min-w-0 items-center gap-x-1.5";
+
+// A closed preview's rows, on the kit's definition list: the label in a
+// column of its own and the value straight after it, in the body's weight,
+// rather than the page's label and right-aligned value.
+const QUIET_ROW = "justify-start gap-4 py-1";
+const QUIET_VALUE = "max-w-none min-w-0 flex-1 text-left font-normal text-foreground";
+// The prose style's list, at a card's line height rather than a long read's.
+const QUIET_LIST = "leading-snug [--rich-text-row:0.15em]";
+
+// The strip: the kit's row inset widened to the card's own, and its action's chevron beside its words.
+const STRIP = "px-5 py-2.5";
+const STRIP_ACTION = "inline-flex items-center gap-1";
 
 type SubheadingLevel = 2 | 3 | 4 | 5;
 
@@ -452,20 +509,27 @@ function BriefSection({
  * display value or a slot, worded by the host; `jobBriefView` maps a brief's
  * fields onto them, so one brief reads the same in every host.
  *
- * Two presentations share one look: the same title row (the title in the
- * card-title type, the version and status at its end), inset and body, and
- * differ only in what folds. `collapsible` is a kit Card holding a
- * CollapsibleSection, for a page: the title row is the trigger and the whole
- * body folds under it. `preview` is a kit Card with the title as a heading,
- * for a message: closed, it shows the description (two lines), the first
- * `previewCount` facts and entries of the first shown list that has any,
- * then a toggle that opens the full brief in place; with nothing hidden, the
- * full brief shows and no toggle does. Closing it from the toggle brings the
- * card back into view, since a long brief's toggle sits far below its top.
+ * Two presentations hold the same brief and name their section the same
+ * way. `collapsible` is a kit Card holding a CollapsibleSection, for a page:
+ * the title row (the title in the card-title type, the version and status
+ * at its end) is the trigger and the whole body folds under it.
+ *
+ * `preview` is a quiet kit Card, for a message. It opens on a mono eyebrow
+ * ("Brief · v3 · Current") with its toggle at the end, then the title as a
+ * heading (`hideTitle` keeps it for a screen reader only). Closed, it shows
+ * the description (two lines) and, under a rule, the first `previewCount`
+ * facts and entries of the first shown list that has any, as labelled rows:
+ * the list on the kit prose list's square bullets, and after it how many
+ * more the brief holds ("+14 more"). The toggle ("Full brief") opens the
+ * whole brief in place; with nothing hidden, the full brief shows and no
+ * toggle does. Given `collapsed`, `defaultCollapsed` or `onCollapsedChange`
+ * it can also close down to a strip: one row, all of it one control, holding
+ * the eyebrow, the brief in one line (`summary`) and "View brief", which
+ * opens the card; the open card then offers "Hide". Focus follows each way.
  * A section with a `previewCount` shows that many items and folds the rest
  * under its own toggle, which counts them ("Show 7 more"), in both
  * presentations, so a long list such as dozens of target companies stays
- * short; the preview's own count includes only the items opening it shows.
+ * short.
  *
  * Given `onRulesChange`, the lists are editable in place, and saving stays
  * with the host. A read-only empty list draws nothing; an editable one keeps
@@ -473,13 +537,15 @@ function BriefSection({
  * notice. A read-only brief with nothing to show is the kit's empty state,
  * or an in-progress one while `processing`; while `loading`, skeleton rows.
  *
- * Given a `version`, its badges lead the status: "v3 · Current" in the
- * success tone, or "v2 · Earlier" in the neutral one (`jobBriefVersionLabel`),
- * and any second label beside it, neutral.
+ * Given a `version`, the page section's badges lead the status: "v3 ·
+ * Current" in the success tone, or "v2 · Earlier" in the neutral one
+ * (`jobBriefVersionLabel`), and any second label beside it, neutral. The
+ * preview says the same in its eyebrow, in words (`jobBriefVersionParts`).
  *
  * The root is a `section` named by the title, the version and the status
  * together, and marked `data-slot="job-brief-card"`, with
- * `data-presentation`; the version's badges are marked
+ * `data-presentation` (a preview also says its `data-state`: `collapsed`,
+ * `card` or `full`); the version is marked
  * `data-slot="job-brief-version"` with `data-current`, each list's wrapper
  * `data-slot="job-brief-rule-list"` with its `data-kind`, each section
  * `data-slot="job-brief-section"`, and the skeleton
@@ -507,6 +573,11 @@ export function JobBriefCard({
   defaultOpen = false,
   onOpenChange,
   previewCount = 3,
+  hideTitle = false,
+  summary,
+  collapsed,
+  defaultCollapsed,
+  onCollapsedChange,
   empty = { title: "No brief yet" },
   ruleLabels,
   labels,
@@ -536,16 +607,24 @@ export function JobBriefCard({
     if (open === undefined) setOpenState(next);
     onOpenChange?.(next);
   };
-  // A preview closed from its toggle, which sat at the foot of the full
-  // brief: once it has closed, bring the card back into view, or the reader
-  // is left far below it. "nearest" leaves a card that is in view alone.
-  const returnTo = useRef<HTMLElement | null>(null);
+  const [collapsedState, setCollapsedState] = useState(defaultCollapsed ?? false);
+  const setCollapsed = (next: boolean) => {
+    if (collapsed === undefined) setCollapsedState(next);
+    onCollapsedChange?.(next);
+  };
+  // Opening the strip removes the control that was pressed, and hiding the
+  // card removes its own: focus goes to what took its place, so a keyboard
+  // is never left on nothing.
+  const stripRef = useRef<HTMLElement | null>(null);
+  const toggleRef = useRef<HTMLButtonElement | null>(null);
+  const focusAfter = useRef<"card" | "strip" | null>(null);
+  const shownCollapsed = collapsed ?? collapsedState;
   useEffect(() => {
-    const card = returnTo.current;
-    if (expanded || !card) return;
-    returnTo.current = null;
-    if (typeof card.scrollIntoView === "function") card.scrollIntoView({ block: "nearest" });
-  }, [expanded]);
+    const target = focusAfter.current;
+    if (!target) return;
+    focusAfter.current = null;
+    (target === "strip" ? stripRef.current : toggleRef.current)?.focus({ preventScroll: true });
+  }, [shownCollapsed]);
 
   const lists: Record<JobBriefRuleKind, readonly string[]> = { mustHaves, niceToHaves, redFlags };
   const shownRules = rules.filter((kind, index) => RULE_KINDS.includes(kind) && rules.indexOf(kind) === index);
@@ -676,69 +755,224 @@ export function JobBriefCard({
   // Editing happens in the full brief, so an editable preview always offers it.
   const hasToggle = state === "content" && (hidden > 0 || editable);
   const full = !hasToggle || expanded;
+  const previewFacts = count > 0 ? facts.slice(0, count) : NO_FACTS;
+  const previewList = count > 0 && first && lists[first].length > 0 ? lists[first].slice(0, count) : NO_ITEMS;
+  const hasPreviewRows = previewFacts.length > 0 || previewList.length > 0;
   // Closed with nothing to show before the toggle (no description, and a
-  // `previewCount` of 0 or nothing to count), there is no body, so the toggle
-  // sits one gap under the title row, not two. Nothing points at it: the
-  // toggle's `aria-controls` is set only while open.
-  const hasBody =
-    full ||
-    notice !== null ||
-    hasDescription ||
-    (count > 0 && (facts.length > 0 || (first !== undefined && lists[first].length > 0)));
+  // `previewCount` of 0 or nothing to count), there is no body. Nothing
+  // points at it: the toggle's `aria-controls` is set only while open.
+  const hasBody = full || notice !== null || hasDescription || hasPreviewRows;
+
+  // The strip: only a brief with something in it closes down, and only where the host asked for it.
+  const canCollapse = collapsed !== undefined || defaultCollapsed !== undefined || onCollapsedChange != null;
+  const isCollapsed = canCollapse && state === "content" && (collapsed ?? collapsedState);
+
+  const versionId = `${statusId}-version`;
+  // The eyebrow both states open on: "Brief", then the version in its parts.
+  // The version's wording for a screen reader, and for the section's name, is
+  // the one line `jobBriefVersionLabel` gives, as the badges read before.
+  const parts = version ? jobBriefVersionParts(version) : undefined;
+  const secondary = version?.secondaryLabel?.trim();
+  const dot = <Text as="span" variant="inherit" aria-hidden>·</Text>;
+  const eyebrow = (
+    <Eyebrow as="span" size="sm" data-slot="job-brief-eyebrow" className={EYEBROW}>
+      <Text as="span" variant="inherit" tone="primary">{text.brief}</Text>
+      {version && parts ? (
+        <Text as="span" variant="inherit" data-slot="job-brief-version" data-current={version.current ? "true" : "false"} className={EYEBROW}>
+          <Text as="span" variant="inherit" id={versionId} className="sr-only">{jobBriefVersionLabel(version)}{secondary ? ` ${secondary}` : ""}</Text>
+          {parts.label ? (
+            <>{dot}<Text as="span" variant="inherit" tone="primary" aria-hidden>{parts.label}</Text></>
+          ) : (
+            <>
+              {parts.number ? <>{dot}<Text as="span" variant="inherit" tone="primary" aria-hidden>{parts.number}</Text></> : null}
+              {parts.mark ? <>{dot}<Text as="span" variant="inherit" aria-hidden>{parts.mark}</Text></> : null}
+            </>
+          )}
+          {secondary ? <>{dot}<Text as="span" variant="inherit" aria-hidden>{secondary}</Text></> : null}
+        </Text>
+      ) : null}
+    </Eyebrow>
+  );
+  // The title is the section's heading in both states; out of sight where the page already names the role.
+  const heading = (
+    <Heading id={titleId} level={3} as={`h${titleLevel}`} visuallyHidden={hideTitle || isCollapsed}>{title}</Heading>
+  );
+  // Named as the page section is: by its title, its version and its status.
+  const named = [titleId, version ? versionId : null, present(status) ? statusId : null].filter(Boolean).join(" ");
+
+  if (isCollapsed) {
+    return (
+      <Stack
+        as="section"
+        data-slot="job-brief-card"
+        data-presentation="preview"
+        data-state="collapsed"
+        aria-labelledby={named}
+        gap="none"
+        {...props}
+      >
+        {heading}
+        {/* One row, all of it the control: the kit's interactive card, squared with the palette's cards. */}
+        <InteractiveCard
+          ref={stripRef}
+          data-slot="card"
+          display="block"
+          padding="row"
+          radius="lg"
+          borderWidth="thin"
+          surface="subtle"
+          aria-expanded={false}
+          onClick={() => {
+            focusAfter.current = "card";
+            setCollapsed(false);
+          }}
+          className={STRIP}
+        >
+          <Stack as="span" direction="horizontal" gap="md" align="center">
+            <Stack as="span" direction="horizontal" gap="sm" align="center" shrink={false}>
+              {eyebrow}
+              {present(status) ? <Stack as="span" id={statusId} shrink={false}>{status}</Stack> : null}
+            </Stack>
+            {present(summary) ? (
+              <Text as="span" size="sm" leading="snug" truncate grow minWidth="zero" data-slot="job-brief-summary">{summary}</Text>
+            ) : (
+              <Stack as="span" grow />
+            )}
+            <Text as="span" size="sm" leading="snug" tone="primary" weight="medium" shrink={false} className={STRIP_ACTION}>
+              {text.viewBrief}
+              <Icon icon={ChevronDown} size="xs" />
+            </Text>
+          </Stack>
+        </InteractiveCard>
+      </Stack>
+    );
+  }
+
+  // A fact as the quiet card sets it: its label in a column, its value straight after.
+  const quietFact = (fact: JobBriefFact) => (
+    <DefinitionItem key={fact.id} label={<QuietLabel>{fact.label}</QuietLabel>} className={QUIET_ROW} valueClassName={QUIET_VALUE}>
+      {fact.value}
+    </DefinitionItem>
+  );
+  // The closed card's rows: the facts, then the first list under its name,
+  // as one label and value list, the list's entries on the prose style's
+  // square bullets in the primary.
+  const previewRows = hasPreviewRows ? (
+    <DefinitionList variant="plain" data-slot="job-brief-preview">
+      {previewFacts.map(quietFact)}
+      {first && previewList.length > 0 ? (
+        <DefinitionItem label={<QuietLabel>{ruleText[first]}</QuietLabel>} className={QUIET_ROW} valueClassName={QUIET_VALUE}>
+          <Stack data-slot="job-brief-rule-list" data-kind={first} gap="none">
+            <RichText variant="prose" size="sm" className={QUIET_LIST}>
+              <ul>
+                {previewList.map((item, index) => (
+                  <li key={index}>{item}</li>
+                ))}
+              </ul>
+            </RichText>
+            {lists[first].length > previewList.length ? (
+              <Text as="span" variant="caption" leading="snug" className="pt-1 pl-[1.625em]">
+                {text.listMore(lists[first].length - previewList.length)}
+              </Text>
+            ) : null}
+          </Stack>
+        </DefinitionItem>
+      ) : null}
+    </DefinitionList>
+  ) : null;
 
   return (
     <Stack
       as="section"
       data-slot="job-brief-card"
       data-presentation="preview"
-      aria-labelledby={labelledBy}
+      data-state={full && hasToggle ? "full" : "card"}
+      aria-labelledby={named}
       gap="none"
       {...props}
     >
-      <Card padding="md">
+      <Card padding="md" surface="muted">
         <Stack gap="md">
-          {header(`h${titleLevel}`)}
+          <Stack direction="horizontal" gap="md" align="center" justify="between">
+            <Stack direction="horizontal" gap="sm" align="center" minWidth="zero">
+              {eyebrow}
+              {present(status) ? <Stack id={statusId} shrink={false}>{status}</Stack> : null}
+            </Stack>
+            {hasToggle || canCollapse ? (
+              <Stack direction="horizontal" gap="md" align="center" shrink={false}>
+                {canCollapse && state === "content" ? (
+                  <Button
+                    type="button"
+                    variant="link-muted"
+                    size="bare"
+                    onClick={() => {
+                      focusAfter.current = "strip";
+                      setCollapsed(true);
+                    }}
+                    className={COARSE_POINTER_TOUCH_TARGET}
+                  >
+                    {text.hideBrief}
+                    <Icon icon={ChevronUp} size="xs" />
+                  </Button>
+                ) : null}
+                {hasToggle ? (
+                  <Button
+                    ref={toggleRef}
+                    type="button"
+                    variant="link"
+                    size="bare"
+                    aria-expanded={expanded}
+                    aria-controls={expanded ? bodyId : undefined}
+                    onClick={() => setExpanded(!expanded)}
+                    className={COARSE_POINTER_TOUCH_TARGET}
+                  >
+                    {expanded ? text.showLess : text.showMore(hidden)}
+                    <Icon icon={expanded ? ChevronUp : ChevronRight} size="xs" />
+                  </Button>
+                ) : null}
+              </Stack>
+            ) : null}
+          </Stack>
+          {heading}
           {blank ??
             (hasBody ? (
               <Stack id={bodyId} gap="md">
                 {full ? (
-                  fullBody
+                  // The whole brief, its facts set as the closed card sets them.
+                  <>
+                    {notice}
+                    {hasDescription ? <Text as="div" variant="caption" leading="snug">{description}</Text> : null}
+                    {facts.length > 0 ? (
+                      <Stack border={hasDescription ? "top" : "none"} paddingTop={hasDescription ? "base" : "none"} gap="none">
+                        <DefinitionList variant="plain">{facts.map(quietFact)}</DefinitionList>
+                      </Stack>
+                    ) : null}
+                    {shownRules.map((kind) => ruleList(kind, lists[kind], editable))}
+                    {sections.map((section) => (
+                      <BriefSection key={section.id} section={section} level={subLevel} labels={text} />
+                    ))}
+                  </>
                 ) : (
                   <>
                     {notice}
                     {hasDescription ? (
-                      <Text as="div" variant="caption" lineClamp={2}>{description}</Text>
+                      <Text as="div" variant="caption" leading="snug" lineClamp={2}>{description}</Text>
                     ) : null}
-                    {count > 0 && facts.length > 0 ? <BriefFacts facts={facts.slice(0, count)} bordered /> : null}
-                    {count > 0 && first ? ruleList(first, lists[first].slice(0, count), false) : null}
+                    {previewRows ? (
+                      hasDescription ? <Stack border="top" paddingTop="base" gap="none">{previewRows}</Stack> : previewRows
+                    ) : null}
                   </>
                 )}
               </Stack>
             ) : null)}
-          {hasToggle ? (
-            <Stack direction="horizontal" gap="none">
-              <Button
-                type="button"
-                variant="link-muted"
-                size="bare"
-                align="start"
-                aria-expanded={expanded}
-                aria-controls={expanded ? bodyId : undefined}
-                onClick={(event) => {
-                  if (expanded) {
-                    returnTo.current = event.currentTarget.closest<HTMLElement>('[data-slot="job-brief-card"]');
-                  }
-                  setExpanded(!expanded);
-                }}
-                className={COARSE_POINTER_TOUCH_TARGET}
-              >
-                {expanded ? text.showLess : text.showMore(hidden)}
-              </Button>
-            </Stack>
-          ) : null}
           {state === "loading" ? null : footer}
         </Stack>
       </Card>
     </Stack>
   );
+}
+
+/** A quiet row's label: the muted name of a fact or a list, in a column of its own. */
+function QuietLabel({ children }: { children: ReactNode }) {
+  return <Text as="span" variant="inherit" className="inline-block w-24">{children}</Text>;
 }

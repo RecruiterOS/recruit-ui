@@ -1,18 +1,20 @@
 "use client";
 import {
   JobBriefCard
-} from "../chunk-UEPDO3XM.js";
+} from "../chunk-6BKLHBJK.js";
 import {
   formatJobBriefSalary,
   groupJobBriefChanges,
   jobBriefChangeLabels,
   jobBriefChangeText,
   jobBriefLabels,
+  jobBriefSummary,
   jobBriefTitle,
   jobBriefVersionLabel,
   jobBriefVersionLabels,
+  jobBriefVersionParts,
   jobBriefView
-} from "../chunk-5F2DPU3C.js";
+} from "../chunk-4CVWVIEJ.js";
 import "../chunk-YKEE5RQG.js";
 import "../chunk-WMD6M2IP.js";
 export {
@@ -22,8 +24,10 @@ export {
   jobBriefChangeLabels,
   jobBriefChangeText,
   jobBriefLabels,
+  jobBriefSummary,
   jobBriefTitle,
   jobBriefVersionLabel,
   jobBriefVersionLabels,
+  jobBriefVersionParts,
   jobBriefView
 };

@@ -6,9 +6,11 @@ import {
   jobBriefChangeLabels,
   jobBriefChangeText,
   jobBriefLabels,
+  jobBriefSummary,
   jobBriefTitle,
   jobBriefVersionLabel,
   jobBriefVersionLabels,
+  jobBriefVersionParts,
   jobBriefView,
   type JobBriefChange,
   type JobBriefContent,
@@ -250,8 +252,25 @@ describe("jobBriefView", () => {
     // An earlier brief keeps its description, so opening it shows the whole brief.
     expect(earlier.description).toBe(brief.roleDescription);
     expect(jobBriefView({ ...brief, roleDescription: null }, { current: false }).description).toBe(brief.summary);
+    // An earlier brief starts closed down to its strip; the one in force starts as the card.
+    expect(earlier.defaultCollapsed).toBe(true);
+    expect(now).not.toHaveProperty("defaultCollapsed");
     // Everything else is the same brief.
-    expect({ ...earlier, previewCount: 3 }).toEqual(now);
+    const { defaultCollapsed: _, ...rest } = earlier;
+    expect({ ...rest, previewCount: 3 }).toEqual(now);
+  });
+
+  it("says the brief in one line from its own values: location, how many must-haves, salary", () => {
+    expect(jobBriefView(brief).summary).toBe("Example City · hybrid · 4 must-haves · 60,000–80,000");
+    expect(jobBriefSummary(brief)).toBe(jobBriefView(brief).summary);
+    // Each part only when the brief has it, and no line at all for a brief with none.
+    expect(jobBriefSummary({ location: " ", mustHaves: ["Travel"], salaryMax: 80000 })).toBe("1 must-have · Up to 80,000");
+    expect(jobBriefSummary({ location: "Example City" })).toBe("Example City");
+    expect(jobBriefSummary({ mustHaves: [] })).toBeUndefined();
+    expect(jobBriefView({ roleTitle: "Account Executive" })).not.toHaveProperty("summary");
+    // In the host's words for a count, and its currency when the brief has one.
+    expect(jobBriefView({ mustHaves: ["A", "B"], salaryMin: 50000, currency: "GBP" }, { labels: { mustHaveCount: (count) => `${count} essentials` } }).summary)
+      .toBe("2 essentials · From £50,000");
   });
 
   it("describes the role by its description, else the brief's summary", () => {
@@ -280,6 +299,7 @@ describe("jobBriefView", () => {
       mustHaves: brief.mustHaves,
       niceToHaves: brief.niceToHaves,
       redFlags: [],
+      summary: "Example City · hybrid · 4 must-haves · 60,000–80,000",
       rules: ["mustHaves", "niceToHaves"],
       sections: [
         { id: "target-company-types", title: "Target company types", items: brief.icp },
@@ -429,6 +449,15 @@ describe("jobBriefVersionLabel", () => {
     expect(jobBriefVersionLabel({ number: 4, current: true }, labels)).toBe("Version 4 – Live");
     expect(jobBriefVersionLabel({ number: 2, current: false }, { earlier: "" })).toBe("v2");
     expect(jobBriefVersionLabel({ number: 0, current: false }, { earlier: "" })).toBe("");
+  });
+
+  it("gives a version's wording in its parts, for a card that sets them apart", () => {
+    expect(jobBriefVersionParts({ number: 3, current: true })).toEqual({ number: "v3", mark: "Current" });
+    expect(jobBriefVersionParts({ number: 2, current: false })).toEqual({ number: "v2", mark: "Earlier" });
+    expect(jobBriefVersionParts({ number: 0, current: true })).toEqual({ number: "", mark: "Current" });
+    expect(jobBriefVersionParts({ number: 2, current: false }, { number: (number) => `Version ${number}`, earlier: "" })).toEqual({ number: "Version 2", mark: "" });
+    // Its own label stands for both.
+    expect(jobBriefVersionParts({ number: 3, current: true, label: " Draft " })).toEqual({ label: "Draft", number: "v3", mark: "Current" });
   });
 
   it("uses the version's own label when it has one", () => {
