@@ -736,16 +736,16 @@ describe("job brief card, one look", () => {
     expect(screen.getByRole("textbox", { name: "New nice-to-have" })).toBeInTheDocument();
   });
 
-  it("starts an earlier brief as its strip, then its description, and the whole brief once that is opened", async () => {
+  it("starts an earlier brief as its strip, then the card the current brief shows, and the whole brief once that is opened", async () => {
     const user = userEvent.setup();
     render(<JobBriefCard {...jobBriefView(content, { current: false })} presentation="preview" />);
     // The strip: the brief in jobBriefView's one line, and nothing else of it.
     expect(screen.queryByText(description)).toBeNull();
     expect(document.querySelector('[data-slot="job-brief-summary"]')).toHaveTextContent(jobBriefView(content).summary!);
     await user.click(screen.getByRole("button", { name: /View brief/ }));
+    // The strip opens to the card: the description clamped, the facts, and the start of the first list.
     expect(screen.getByText(description)).toHaveClass("line-clamp-2");
-    expect(screen.queryByText("Location")).toBeNull();
-    expect(document.querySelector('[data-slot="job-brief-rule-list"]')).toBeNull();
+    expect(screen.getByText("Location")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Full brief" }));
     expect(listItems("mustHaves")).toEqual(mustHaves.slice(0, 2));
     // Opened, an earlier brief is the whole brief, its description included.
@@ -759,6 +759,7 @@ describe("job brief card, one look", () => {
       <JobBriefCard
         {...jobBriefView({ ...content, roleDescription: null }, { current: false })}
         defaultCollapsed={false}
+        previewCount={0}
         presentation="preview"
       />,
     );

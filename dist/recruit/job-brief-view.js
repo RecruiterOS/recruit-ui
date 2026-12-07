@@ -10,7 +10,7 @@ import {
   jobBriefVersionLabels,
   jobBriefVersionParts,
   jobBriefView
-} from "../chunk-4CVWVIEJ.js";
+} from "../chunk-6H2BWV35.js";
 export {
   formatJobBriefSalary,
   groupJobBriefChanges,

@@ -2,12 +2,12 @@
 "use strict";Object.defineProperty(exports, "__esModule", {value: true});"use client";
 
 
-var _chunkQ2FQGTTOcjs = require('../chunk-Q2FQGTTO.cjs');
-require('../chunk-ARRHHJGH.cjs');
+var _chunkBRK67O26cjs = require('../chunk-BRK67O26.cjs');
+require('../chunk-O7EXPZWB.cjs');
 require('../chunk-TAFMPPOT.cjs');
 require('../chunk-WSPL3WKE.cjs');
-require('../chunk-NPN6GZ5F.cjs');
-require('../chunk-RJK6Y2IO.cjs');
+require('../chunk-C3H327FC.cjs');
+require('../chunk-MIEV24FV.cjs');
 
 
 var _chunkZ4QKZA7Acjs = require('../chunk-Z4QKZA7A.cjs');
@@ -26,4 +26,4 @@ require('../chunk-K4NZRRJK.cjs');
 
 
 
-exports.ClientSearchConversation = _chunkQ2FQGTTOcjs.ClientSearchConversation; exports.clientSearchThread = _chunkZ4QKZA7Acjs.clientSearchThread;
+exports.ClientSearchConversation = _chunkBRK67O26cjs.ClientSearchConversation; exports.clientSearchThread = _chunkZ4QKZA7Acjs.clientSearchThread;

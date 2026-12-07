@@ -242,14 +242,14 @@ describe("jobBriefView", () => {
     expect(tied.items).toEqual(["Intro call", "Case study", "Team lunch", "Final panel"]);
   });
 
-  it("previews three facts and entries of the current brief, and only the title and description of an earlier one", () => {
+  it("previews three facts and entries of a brief, and starts an earlier one closed down to its strip", () => {
     const now = jobBriefView(brief);
     expect(now.previewCount).toBe(3);
     expect(now.description).toBe(brief.roleDescription);
 
     const earlier = jobBriefView(brief, { current: false });
-    expect(earlier.previewCount).toBe(0);
-    // An earlier brief keeps its description, so opening it shows the whole brief.
+    // An earlier brief's strip opens to the card the current one shows.
+    expect(earlier.previewCount).toBe(3);
     expect(earlier.description).toBe(brief.roleDescription);
     expect(jobBriefView({ ...brief, roleDescription: null }, { current: false }).description).toBe(brief.summary);
     // An earlier brief starts closed down to its strip; the one in force starts as the card.
@@ -257,7 +257,7 @@ describe("jobBriefView", () => {
     expect(now).not.toHaveProperty("defaultCollapsed");
     // Everything else is the same brief.
     const { defaultCollapsed: _, ...rest } = earlier;
-    expect({ ...rest, previewCount: 3 }).toEqual(now);
+    expect(rest).toEqual(now);
   });
 
   it("says the brief in one line from its own values: location, how many must-haves, salary", () => {

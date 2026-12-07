@@ -1,39 +1,39 @@
-import {
-  ClientSearchConversation
-} from "./chunk-EFGQ6KV4.js";
-import {
-  ClientSearchBriefPanel,
-  ClientSearchCallButton,
-  ClientSearchCallPrompt,
-  ClientSearchDelivery,
-  ClientSearchDeliveryReview,
-  ClientSearchLive,
-  ClientSearchNextActions,
-  ClientSearchProgressPanel,
-  ClientSearchQuestion,
-  clientSearchLabels
-} from "./chunk-6AQUAIWK.js";
-import {
-  SourcingTrace
-} from "./chunk-JVTDFZNJ.js";
-import {
-  JobBriefCard
-} from "./chunk-6BKLHBJK.js";
-import {
-  jobBriefView
-} from "./chunk-4CVWVIEJ.js";
-import {
-  CandidateShortlistCard
-} from "./chunk-7IDGU2NG.js";
+"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _nullishCoalesce(lhs, rhsFn) { if (lhs != null) { return lhs; } else { return rhsFn(); } } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }
+
+var _chunkBRK67O26cjs = require('./chunk-BRK67O26.cjs');
+
+
+
+
+
+
+
+
+
+
+
+var _chunkO7EXPZWBcjs = require('./chunk-O7EXPZWB.cjs');
+
+
+var _chunkTAFMPPOTcjs = require('./chunk-TAFMPPOT.cjs');
+
+
+var _chunkC3H327FCcjs = require('./chunk-C3H327FC.cjs');
+
+
+var _chunkMIEV24FVcjs = require('./chunk-MIEV24FV.cjs');
+
+
+var _chunkVRW3ET77cjs = require('./chunk-VRW3ET77.cjs');
 
 // src/recruit/client-search-page.tsx
-import { FlexItem } from "@epicbagel/saas-kit/primitives/flex-item";
-import { PageHeader } from "@epicbagel/saas-kit/primitives/page-header";
-import { PageShell } from "@epicbagel/saas-kit/primitives/page-shell";
-import { Stack } from "@epicbagel/saas-kit/primitives/stack";
-import { Text } from "@epicbagel/saas-kit/primitives/text";
-import { useEffect, useRef, useState } from "react";
-import { Fragment, jsx, jsxs } from "react/jsx-runtime";
+var _flexitem = require('@epicbagel/saas-kit/primitives/flex-item');
+var _pageheader = require('@epicbagel/saas-kit/primitives/page-header');
+var _pageshell = require('@epicbagel/saas-kit/primitives/page-shell');
+var _stack = require('@epicbagel/saas-kit/primitives/stack');
+var _text = require('@epicbagel/saas-kit/primitives/text');
+var _react = require('react');
+var _jsxruntime = require('react/jsx-runtime');
 var NO_STEPS = [];
 var NO_THREAD = [];
 var NO_ACTIONS = [];
@@ -47,7 +47,7 @@ function isPromiseLike(value) {
   return value != null && typeof value.then === "function";
 }
 function useInFlight() {
-  const [count, setCount] = useState(0);
+  const [count, setCount] = _react.useState.call(void 0, 0);
   const track = (result) => {
     if (isPromiseLike(result)) {
       setCount((now) => now + 1);
@@ -97,18 +97,18 @@ function ClientSearchPage({
   progressLabels,
   ...props
 }) {
-  const text = { ...clientSearchLabels, ...labels };
+  const text = { ..._chunkO7EXPZWBcjs.clientSearchLabels, ...labels };
   const [busy, track] = useInFlight();
-  const [promptState, setPromptState] = useState(false);
-  const promptOpen = callPromptOpen ?? promptState;
+  const [promptState, setPromptState] = _react.useState.call(void 0, false);
+  const promptOpen = _nullishCoalesce(callPromptOpen, () => ( promptState));
   const setPromptOpen = (open) => {
     if (callPromptOpen === void 0) setPromptState(open);
-    onCallPromptOpenChange?.(open);
+    _optionalChain([onCallPromptOpenChange, 'optionalCall', _ => _(open)]);
   };
   const bookable = !readOnly && call != null && (call.href != null || call.onSelect != null) ? call : null;
   const current = steps.find((step) => step.state === "current");
   const now = current ? text.now(current.title) : null;
-  const description = present(subtitle) && present(now) ? /* @__PURE__ */ jsxs(Fragment, { children: [
+  const description = present(subtitle) && present(now) ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _jsxruntime.Fragment, { children: [
     subtitle,
     " \xB7 ",
     now
@@ -121,33 +121,33 @@ function ClientSearchPage({
     if (draft && bookable && step.state === "current" && step.action == null && present(text.callInstead)) {
       return {
         ...step,
-        action: /* @__PURE__ */ jsx(ClientSearchCallButton, { call: bookable, variant: "outline", size: "sm", children: text.callInstead })
+        action: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _chunkO7EXPZWBcjs.ClientSearchCallButton, { call: bookable, variant: "outline", size: "sm", children: text.callInstead })
       };
     }
     return step;
   });
-  const answer = onAnswer ?? (onReply ? (words) => onReply(words, []) : void 0);
+  const answer = _nullishCoalesce(onAnswer, () => ( (onReply ? (words) => onReply(words, []) : void 0)));
   const ask = onAction || actionsNeedCall ? (action) => {
     if (actionsNeedCall) {
       setPromptOpen(true);
       return void 0;
     }
-    return track(onAction?.(action));
+    return track(_optionalChain([onAction, 'optionalCall', _2 => _2(action)]));
   } : void 0;
-  const [reviewing, setReviewing] = useState(null);
-  const reviewButtons = useRef(/* @__PURE__ */ new Map());
-  const returnTo = useRef(null);
+  const [reviewing, setReviewing] = _react.useState.call(void 0, null);
+  const reviewButtons = _react.useRef.call(void 0, /* @__PURE__ */ new Map());
+  const returnTo = _react.useRef.call(void 0, null);
   const reviewed = !draft && deliveryView === "review" ? deliveries.find((delivery) => delivery.id === reviewing) : void 0;
-  useEffect(() => {
+  _react.useEffect.call(void 0, () => {
     if (reviewed || returnTo.current === null) return;
-    reviewButtons.current.get(returnTo.current)?.focus();
+    _optionalChain([reviewButtons, 'access', _3 => _3.current, 'access', _4 => _4.get, 'call', _5 => _5(returnTo.current), 'optionalAccess', _6 => _6.focus, 'call', _7 => _7()]);
     returnTo.current = null;
   }, [reviewed]);
   const showsCall = bookable !== null && !draft;
   const hasHeaderActions = Boolean(brief) || showsCall || steps.length > 0;
   if (reviewed) {
-    return /* @__PURE__ */ jsx(
-      Stack,
+    return /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
+      _stack.Stack,
       {
         "data-slot": "client-search-page",
         "data-view": "review",
@@ -157,8 +157,8 @@ function ClientSearchPage({
         height: "full",
         minHeight: "zero",
         ...props,
-        children: /* @__PURE__ */ jsx(
-          ClientSearchDeliveryReview,
+        children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
+          _chunkO7EXPZWBcjs.ClientSearchDeliveryReview,
           {
             title: reviewed.title,
             subtitle: title,
@@ -179,8 +179,8 @@ function ClientSearchPage({
       }
     );
   }
-  return /* @__PURE__ */ jsxs(
-    Stack,
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0,
+    _stack.Stack,
     {
       "data-slot": "client-search-page",
       "data-view": draft ? "conversation" : "open",
@@ -191,23 +191,23 @@ function ClientSearchPage({
       minHeight: "zero",
       ...props,
       children: [
-        /* @__PURE__ */ jsx(PageShell, { as: "div", width: "narrow", spacing: "compact", className: HEADER_SHELL, children: /* @__PURE__ */ jsx(
-          PageHeader,
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _pageshell.PageShell, { as: "div", width: "narrow", spacing: "compact", className: HEADER_SHELL, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
+          _pageheader.PageHeader,
           {
             spacing: "compact",
             actionsLayout: "responsive",
             eyebrow,
             title,
             description,
-            children: hasHeaderActions ? /* @__PURE__ */ jsxs(Fragment, { children: [
-              brief ? /* @__PURE__ */ jsx(ClientSearchBriefPanel, { brief, briefOptions, labels }) : null,
-              showsCall && bookable ? /* @__PURE__ */ jsx(ClientSearchCallButton, { call: bookable, variant: "outline", size: "sm", children: text.call }) : null,
-              steps.length > 0 ? /* @__PURE__ */ jsx(ClientSearchProgressPanel, { steps: progressSteps, labels, progressLabels }) : null
+            children: hasHeaderActions ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _jsxruntime.Fragment, { children: [
+              brief ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _chunkO7EXPZWBcjs.ClientSearchBriefPanel, { brief, briefOptions, labels }) : null,
+              showsCall && bookable ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _chunkO7EXPZWBcjs.ClientSearchCallButton, { call: bookable, variant: "outline", size: "sm", children: text.call }) : null,
+              steps.length > 0 ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _chunkO7EXPZWBcjs.ClientSearchProgressPanel, { steps: progressSteps, labels, progressLabels }) : null
             ] }) : null
           }
         ) }),
-        draft ? /* @__PURE__ */ jsx(
-          ClientSearchConversation,
+        draft ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
+          _chunkBRK67O26cjs.ClientSearchConversation,
           {
             thread,
             agentName,
@@ -229,8 +229,8 @@ function ClientSearchPage({
         ) : (
           // The one part of an open search that scrolls, so the keyboard can
           // reach it to scroll, as it can the kit's own thread.
-          /* @__PURE__ */ jsx(
-            FlexItem,
+          /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
+            _flexitem.FlexItem,
             {
               grow: true,
               minHeight: "zero",
@@ -238,9 +238,9 @@ function ClientSearchPage({
               role: "region",
               "aria-label": text.sections,
               tabIndex: 0,
-              children: /* @__PURE__ */ jsxs(PageShell, { as: "div", width: "narrow", children: [
-                question ? /* @__PURE__ */ jsx(
-                  ClientSearchQuestion,
+              children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _pageshell.PageShell, { as: "div", width: "narrow", children: [
+                question ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
+                  _chunkO7EXPZWBcjs.ClientSearchQuestion,
                   {
                     question,
                     agentName,
@@ -251,9 +251,9 @@ function ClientSearchPage({
                     markdownComponents,
                     labels
                   }
-                ) : awaitingReply ? /* @__PURE__ */ jsx(Text, { tone: "muted", role: "status", children: text.reading }) : null,
-                searching || liveSteps && liveSteps.length > 0 ? /* @__PURE__ */ jsx(
-                  ClientSearchLive,
+                ) : awaitingReply ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { tone: "muted", role: "status", children: text.reading }) : null,
+                searching || liveSteps && liveSteps.length > 0 ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
+                  _chunkO7EXPZWBcjs.ClientSearchLive,
                   {
                     agentName,
                     steps: liveSteps,
@@ -263,8 +263,8 @@ function ClientSearchPage({
                     traceLabels
                   }
                 ) : null,
-                /* @__PURE__ */ jsx(
-                  ClientSearchNextActions,
+                /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
+                  _chunkO7EXPZWBcjs.ClientSearchNextActions,
                   {
                     actions,
                     onAction: ask,
@@ -274,9 +274,9 @@ function ClientSearchPage({
                   }
                 ),
                 [...deliveries].reverse().map(
-                  (delivery) => deliveryView === "review" ? /* @__PURE__ */ jsxs(Stack, { gap: "md", "data-slot": "client-search-delivery", children: [
-                    /* @__PURE__ */ jsx(
-                      CandidateShortlistCard,
+                  (delivery) => deliveryView === "review" ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _stack.Stack, { gap: "md", "data-slot": "client-search-delivery", children: [
+                    /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
+                      _chunkVRW3ET77cjs.CandidateShortlistCard,
                       {
                         title: delivery.title,
                         description: present(delivery.description) ? delivery.description : text.deliveryDescription,
@@ -293,8 +293,8 @@ function ClientSearchPage({
                         empty: text.deliveryEmpty
                       }
                     ),
-                    delivery.runSteps && delivery.runSteps.length > 0 ? /* @__PURE__ */ jsx(
-                      SourcingTrace,
+                    delivery.runSteps && delivery.runSteps.length > 0 ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
+                      _chunkTAFMPPOTcjs.SourcingTrace,
                       {
                         steps: delivery.runSteps,
                         agentName,
@@ -302,8 +302,8 @@ function ClientSearchPage({
                         markdownComponents
                       }
                     ) : null
-                  ] }, delivery.id) : /* @__PURE__ */ jsx(
-                    ClientSearchDelivery,
+                  ] }, delivery.id) : /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
+                    _chunkO7EXPZWBcjs.ClientSearchDelivery,
                     {
                       title: delivery.title,
                       description: delivery.description,
@@ -322,8 +322,8 @@ function ClientSearchPage({
                     delivery.id
                   )
                 ),
-                otherRuns.map((run) => /* @__PURE__ */ jsx(
-                  SourcingTrace,
+                otherRuns.map((run) => /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
+                  _chunkTAFMPPOTcjs.SourcingTrace,
                   {
                     steps: run.steps,
                     agentName,
@@ -332,17 +332,17 @@ function ClientSearchPage({
                   },
                   run.id
                 )),
-                brief ? /* @__PURE__ */ jsx(JobBriefCard, { ...jobBriefView(brief, briefOptions), presentation: "preview" }) : null
+                brief ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _chunkC3H327FCcjs.JobBriefCard, { ..._chunkMIEV24FVcjs.jobBriefView.call(void 0, brief, briefOptions), presentation: "preview" }) : null
               ] })
             }
           )
         ),
-        draft || readOnly ? null : /* @__PURE__ */ jsx(
-          ClientSearchCallPrompt,
+        draft || readOnly ? null : /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
+          _chunkO7EXPZWBcjs.ClientSearchCallPrompt,
           {
             open: promptOpen,
             onOpenChange: setPromptOpen,
-            call: bookable ?? void 0,
+            call: _nullishCoalesce(bookable, () => ( void 0)),
             labels
           }
         )
@@ -351,6 +351,6 @@ function ClientSearchPage({
   );
 }
 
-export {
-  ClientSearchPage
-};
+
+
+exports.ClientSearchPage = ClientSearchPage;

@@ -2,7 +2,7 @@ import {
   jobBriefLabels,
   jobBriefVersionLabel,
   jobBriefVersionParts
-} from "./chunk-4CVWVIEJ.js";
+} from "./chunk-6H2BWV35.js";
 import {
   COARSE_POINTER_TOUCH_TARGET,
   COARSE_POINTER_TOUCH_TARGETS_WITHIN

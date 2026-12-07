@@ -264,9 +264,10 @@ declare function jobBriefSummary(content: Pick<JobBriefContent, "location" | "mu
  *   the rest folded), target company types, buying personas, the interview
  *   process in step order and the company, then `extraSections`; only those
  *   with something in them.
- * - A current brief previews three facts and entries, an earlier one none.
+ * - A brief's card previews three facts and entries, whichever version it is.
  * - The one-line `summary` is `jobBriefSummary`'s, and an earlier brief
- *   starts closed down to its strip (`defaultCollapsed`).
+ *   starts closed down to its strip (`defaultCollapsed`), which opens to
+ *   that same card.
  * - The lists are named, and their entries called, by `labels`, so the
  *   card's controls ("Add must-have…") read the same as the brief.
  *

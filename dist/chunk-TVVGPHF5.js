@@ -1,13 +1,13 @@
 import {
   ClientSearchDelivery,
   clientSearchLabels
-} from "./chunk-6AQUAIWK.js";
+} from "./chunk-F5JHXVBP.js";
 import {
   JobBriefCard
-} from "./chunk-6BKLHBJK.js";
+} from "./chunk-H5AITS2R.js";
 import {
   jobBriefView
-} from "./chunk-4CVWVIEJ.js";
+} from "./chunk-6H2BWV35.js";
 
 // src/recruit/client-search-conversation.tsx
 import {
