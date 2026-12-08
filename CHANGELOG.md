@@ -5,6 +5,21 @@ from a GitHub commit, so pin the commit that carries the version you want.
 Until 1.0, a minor release may change the public API; each such change is
 listed under **Breaking**, with what to do instead.
 
+## 0.49.0
+
+- `CandidateShortlistReview`'s header is the way back, the title and one
+  cluster: previous, the actions, next.
+  - Previous and next sit either side of the actions (they followed them).
+    The cluster forms once the review is 48rem wide (it was 64rem, with the
+    progress in the row); until then previous and next stay in the header row
+    and the actions take a row of their own under it, as before.
+  - "k of N decided" and its bar moved out of the header to the foot of the
+    list, where they stay while the people scroll. A review with no `list`
+    keeps them in the header. A phone is unchanged: the words under the title.
+- `CandidateShortlistQueue`: on a row with a cover, the `avatar` sits half
+  over the cover, ringed in the card's surface, with the name and headline
+  under it (it was beside the name). A row with `cover: null` is unchanged.
+
 ## 0.48.0
 
 - `CandidateShortlistReview`'s header takes the chosen person's actions, so

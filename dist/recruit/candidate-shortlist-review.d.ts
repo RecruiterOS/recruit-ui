@@ -61,9 +61,9 @@ interface CandidateShortlistReviewProps extends Omit<HTMLAttributes<HTMLElement>
     /** Under the detail, such as a control that moves on without deciding. */
     footer?: ReactNode;
     /**
-     * The header's actions, such as the chosen person's Yes and No: after the
-     * progress where the header has room for them, on a row of their own under
-     * it where it hasn't (a phone, a narrow pane). A control whose state lives
+     * The header's actions, such as the chosen person's Yes and No: between
+     * previous and next where the header has room for them, on a row of their
+     * own under it where it hasn't (a phone, a narrow pane). A control whose state lives
      * under the detail is drawn there through CandidateShortlistReviewActions
      * instead; both land in the same place.
      */
@@ -96,8 +96,9 @@ interface CandidateShortlistReviewProps extends Omit<HTMLAttributes<HTMLElement>
 }
 /**
  * Reviewing a shortlist one person at a time, as a view of its own: a header
- * with a way back, the shortlist's name, how many are decided (in words over a
- * thin bar), the host's actions and previous and next buttons; under it the list of people
+ * with a way back, the shortlist's name, and previous and next buttons either
+ * side of the host's actions; under it the list of people, with how many are
+ * decided (in words over a thin bar) at its foot,
  * beside the detail the host draws, usually the chosen person's card. It
  * fills its container's height, the header staying put while the list and
  * the detail each scroll, so it needs a container with a height of its own.
@@ -154,8 +155,9 @@ interface CandidateShortlistQueueProps extends Omit<HTMLAttributes<HTMLElement>,
 }
 /**
  * The people of a shortlist as rows to pick from, for a review's list: each
- * row the kit's InteractiveCard (a button) with the person's cover over their
- * face, name and headline, their grade, and Yes or No once they have one. The
+ * row the kit's InteractiveCard (a button) with the person's cover, their face
+ * half over it, then their name and headline, their grade, and Yes or No once
+ * they have one (a row with no cover keeps the face beside the name). The
  * cover is the one their card wears, in the same frame: their own, or the
  * kit's stock banner dealt by the same seed. The chosen row
  * takes the card's selected border and is marked `aria-current`. The rows are

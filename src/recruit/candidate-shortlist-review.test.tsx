@@ -48,27 +48,28 @@ describe("CandidateShortlistReview", () => {
     const header = root.querySelector("[data-slot='candidate-shortlist-review-header']")!;
     const heading = within(header as HTMLElement).getByRole("heading", { level: 1, name: "Example shortlist" });
     expect(within(header as HTMLElement).getByText("Fictional Engineer, Example City")).toBeInTheDocument();
-    // Over the bar, at a desktop's width: the words, then the bar under them, in one column.
-    const words = within(header as HTMLElement).getAllByText("2 of 6 decided");
-    expect(words).toHaveLength(1);
-    const bar = within(header as HTMLElement).getByRole("progressbar", { name: "Decided" });
+    // How many are decided is at the foot of the list, not in the header: the
+    // words, then the bar under them, in one column, under the people who scroll.
+    expect(within(header as HTMLElement).queryByText("2 of 6 decided")).toBeNull();
+    expect(within(header as HTMLElement).queryByRole("progressbar")).toBeNull();
+    const listPanel = root.querySelector<HTMLElement>("[data-slot='candidate-shortlist-review-list']")!;
+    const progress = listPanel.querySelector<HTMLElement>("[data-slot='candidate-shortlist-review-progress']")!;
+    const words = within(progress).getByText("2 of 6 decided");
+    const bar = within(progress).getByRole("progressbar", { name: "Decided" });
     expect(bar).toHaveAttribute("aria-valuenow", "33");
-    expect(bar.parentElement).toBe(words[0]!.parentElement);
+    expect(bar.parentElement).toBe(words.parentElement);
     expect(bar.parentElement).toHaveClass("flex-col");
-    expect(follows(bar, words[0]!)).toBe(true);
-    // The progress is one of the header row's own items, sized by the row and
-    // allowed to give way, so it never spills over the previous and next buttons.
-    const progress = header.querySelector("[data-slot='candidate-shortlist-review-progress']")!;
-    expect(progress.parentElement).toBe(header);
-    expect(progress).toContainElement(bar);
-    expect(progress).toHaveClass("min-w-0", "overflow-hidden");
-    expect(progress).not.toHaveClass("shrink-0");
+    expect(follows(bar, words)).toBe(true);
+    expect(progress).toHaveClass("border-t");
+    const people = within(listPanel).getByText("Fictional list");
+    expect(follows(progress, people)).toBe(true);
+    expect(people.parentElement).toHaveClass("overflow-y-auto", "min-h-0");
+    expect(people.parentElement).not.toContainElement(progress);
 
     const back = within(header as HTMLElement).getByRole("button", { name: "Back to the example" });
     expect(follows(heading, back)).toBe(true);
 
-    const list = root.querySelector("[data-slot='candidate-shortlist-review-list']")!;
-    expect(list.textContent).toBe("Fictional list");
+    expect(listPanel.textContent).toBe("Fictional list2 of 6 decided");
 
     const detail = screen.getByRole("region", { name: "Alex Example" });
     expect(detail).toHaveAttribute("data-slot", "candidate-shortlist-review-detail");
@@ -132,21 +133,34 @@ describe("CandidateShortlistReview", () => {
     expect(container.querySelector("[data-slot='candidate-shortlist-review-list']")).toBeNull();
   });
 
-  it("draws the host's actions in the header, after the progress and before previous and next, and nothing while there are none", () => {
+  it("draws the host's actions in the header between previous and next, and nothing while there are none", () => {
     const { container, rerender } = render(
       <CandidateShortlistReview title="Example shortlist" progress={candidateShortlistProgress(3)} onBack={() => undefined} actions={<button type="button">Yes</button>}>
         <p>Fictional card</p>
       </CandidateShortlistReview>,
     );
     const header = container.querySelector("[data-slot='candidate-shortlist-review-header']")!;
-    const actions = header.querySelector("[data-slot='candidate-shortlist-review-actions']")!;
-    expect(actions.parentElement).toBe(header);
+    const controls = header.querySelector("[data-slot='candidate-shortlist-review-controls']")!;
+    const actions = controls.querySelector("[data-slot='candidate-shortlist-review-actions']")!;
+    expect(controls.parentElement).toBe(header);
+    expect(actions.parentElement).toBe(controls);
     const yes = within(actions as HTMLElement).getByRole("button", { name: "Yes" });
-    expect(follows(yes, within(header as HTMLElement).getByRole("progressbar"))).toBe(true);
-    expect(follows(screen.getByRole("button", { name: "Previous person" }), yes)).toBe(true);
-    // A row of its own under the header until the review is wide enough, and gone while empty.
-    expect(actions).toHaveClass("order-last", "basis-full", "empty:hidden", "@5xl/shortlist-review:order-none", "@5xl/shortlist-review:basis-auto");
+    const previous = screen.getByRole("button", { name: "Previous person" });
+    const next = screen.getByRole("button", { name: "Next person" });
+    expect(follows(yes, previous)).toBe(true);
+    expect(follows(next, yes)).toBe(true);
+    // One cluster once the review is wide enough; until then the cluster is no
+    // box, the two buttons stay in the header row (4px apart, as a pair) and the
+    // actions take a row of their own under it. Gone while empty.
+    expect(controls).toHaveClass("contents", "@3xl/shortlist-review:flex");
+    expect(actions).toHaveClass("order-last", "basis-full", "empty:hidden", "@3xl/shortlist-review:order-none", "@3xl/shortlist-review:basis-auto");
+    expect(next).toHaveClass("-ml-2", "@3xl/shortlist-review:ml-0");
     expect(container.querySelector("[data-slot='candidate-shortlist-review']")).toHaveClass("@container/shortlist-review");
+    // With no list to stand under, the progress is in the header, before the cluster.
+    const progress = header.querySelector("[data-slot='candidate-shortlist-review-progress']")!;
+    expect(progress.parentElement).toBe(header);
+    expect(progress).toHaveClass("min-w-0", "overflow-hidden");
+    expect(follows(previous, within(progress as HTMLElement).getByRole("progressbar"))).toBe(true);
 
     rerender(
       <CandidateShortlistReview title="Example shortlist" progress={candidateShortlistProgress(3)} onBack={() => undefined}>
@@ -342,9 +356,9 @@ describe("CandidateShortlistQueue, covers", () => {
         selectedId="p1"
         onSelect={() => undefined}
         items={[
-          { id: "p1", name: "Alex Example", cover: <img src="https://example.com/fictional-cover.png" alt="" /> },
-          { id: "p2", name: "Sam Sample", coverSeed: "p2" },
-          { id: "p3", name: "Taylor Fictional", cover: null },
+          { id: "p1", name: "Alex Example", avatar: <i>AE</i>, cover: <img src="https://example.com/fictional-cover.png" alt="" /> },
+          { id: "p2", name: "Sam Sample", avatar: <i>SS</i>, coverSeed: "p2" },
+          { id: "p3", name: "Taylor Fictional", avatar: <i>TF</i>, cover: null },
         ]}
       />,
     );
@@ -360,6 +374,15 @@ describe("CandidateShortlistQueue, covers", () => {
     expect(standIn).toHaveClass("print:hidden");
     expect(standIn.querySelector("[data-slot='candidate-cover-image']")).toHaveClass("aspect-[6/1]");
     expect(none!.querySelector("[data-slot='candidate-cover-image']")).toBeNull();
+    // The face sits half over the cover, ringed, with the name under it; with no cover it is beside the name.
+    const face = (row: HTMLElement) => row.querySelector("[data-slot='candidate-shortlist-queue-avatar']");
+    for (const row of [own!, stock!]) {
+      expect(face(row)).toHaveClass("relative", "-mt-6", "ring-2", "ring-card");
+      expect(face(row)!.textContent).toBe(row === own ? "AE" : "SS");
+      expect(follows(within(row).getByText(row === own ? "Alex Example" : "Sam Sample"), face(row)!)).toBe(true);
+    }
+    expect(face(none!)).toBeNull();
+    expect(none!.textContent).toBe("TFTaylor Fictional");
     // Each row clips its cover to its corners, and is still one tab stop that Enter picks.
     expect(own).toHaveClass("overflow-hidden");
     expect(own).toHaveAttribute("tabindex", "0");

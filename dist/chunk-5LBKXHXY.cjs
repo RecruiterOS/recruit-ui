@@ -17,7 +17,7 @@ var _chunkVRW3ET77cjs = require('./chunk-VRW3ET77.cjs');
 
 
 
-var _chunkVU565GF3cjs = require('./chunk-VU565GF3.cjs');
+var _chunk7VQHYEHDcjs = require('./chunk-7VQHYEHD.cjs');
 
 
 var _chunkI53Z6SAJcjs = require('./chunk-I53Z6SAJ.cjs');
@@ -430,7 +430,7 @@ function ClientSearchDeliveryReview({
     else step(1);
   };
   return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _stack.Stack, { "data-slot": "client-search-delivery-review", grow: true, minHeight: "zero", height: "full", ...props, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-    _chunkVU565GF3cjs.CandidateShortlistReview,
+    _chunk7VQHYEHDcjs.CandidateShortlistReview,
     {
       title,
       subtitle,
@@ -440,7 +440,7 @@ function ClientSearchDeliveryReview({
       onPrevious: people.length > 1 || done ? () => step(-1) : void 0,
       onNext: people.length > 1 || done ? () => step(1) : void 0,
       list: people.length > 0 ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-        _chunkVU565GF3cjs.CandidateShortlistQueue,
+        _chunk7VQHYEHDcjs.CandidateShortlistQueue,
         {
           selectedId: done ? null : _optionalChain([current, 'optionalAccess', _9 => _9.id]),
           onSelect: show,
@@ -462,7 +462,7 @@ function ClientSearchDeliveryReview({
       footer: !done && current && !current.decision && !readOnly && onDecide && people.length > 1 ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _stack.Stack, { direction: "horizontal", justify: "end", children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _button.Button, { variant: "quiet", size: "sm", onClick: decideLater, children: text.decideLater }) }) : null,
       labels: reviewLabels,
       children: done ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-        _chunkVU565GF3cjs.CandidateShortlistReviewSummary,
+        _chunk7VQHYEHDcjs.CandidateShortlistReviewSummary,
         {
           yes: yes.map((person) => ({ id: person.id, name: person.name, reason: _nullishCoalesce(person.reason, () => ( void 0)) })),
           no: no.map((person) => ({ id: person.id, name: person.name, reason: _nullishCoalesce(person.reason, () => ( void 0)) })),
