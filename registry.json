@@ -553,6 +553,11 @@
           "type": "registry:ui"
         },
         {
+          "path": "src/recruit/memory-card.tsx",
+          "target": "components/recruit-ui/recruit/memory-card.tsx",
+          "type": "registry:ui"
+        },
+        {
           "path": "src/recruit/pending-action.ts",
           "target": "components/recruit-ui/recruit/pending-action.ts",
           "type": "registry:ui"

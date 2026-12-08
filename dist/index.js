@@ -1,5 +1,9 @@
 "use client";
-import "./chunk-VCEHWU2R.js";
+import "./chunk-JDEZ4TM4.js";
+import {
+  RecordActivityUndo,
+  RecordQuickActions
+} from "./chunk-MN7P7ZKI.js";
 import {
   RecordNoticeList
 } from "./chunk-ZS27GPAU.js";
@@ -37,13 +41,12 @@ import {
   MatchedCallCard
 } from "./chunk-7LO4BH5R.js";
 import {
+  MemoryCard
+} from "./chunk-ZBJ2FLGE.js";
+import {
   ClientProspectCard,
   ShortlistPreviewCard
 } from "./chunk-PAHQVGSX.js";
-import {
-  RecordActivityUndo,
-  RecordQuickActions
-} from "./chunk-MN7P7ZKI.js";
 import {
   CurrentCompanyPopover
 } from "./chunk-QXRY3PXD.js";
@@ -481,6 +484,7 @@ export {
   LeadHeader,
   LeadMoveToClient,
   MatchedCallCard,
+  MemoryCard,
   RecordActivityUndo,
   RecordNextStep,
   RecordNoticeList,
