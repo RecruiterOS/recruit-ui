@@ -363,16 +363,16 @@ describe("CandidateShortlistQueue, covers", () => {
       />,
     );
     const [own, stock, none] = screen.getAllByRole("button");
-    // The cover's own frame, as a band, with the row's padding under it.
+    // The cover's own frame at the banner's 4:1, so it shows whole, with the row's padding under it.
     const frame = own!.querySelector("[data-slot='candidate-cover-image']")!;
-    expect(frame).toHaveClass("aspect-[6/1]");
+    expect(frame).toHaveClass("aspect-[4/1]", "max-h-[96px]");
     expect(frame.querySelector("img")).toHaveAttribute("src", "https://example.com/fictional-cover.png");
     expect(own!.querySelector("[data-slot='candidate-cover-stock']")).toBeNull();
     expect(own!.querySelector("[data-slot='candidate-cover-header']")!.lastElementChild).toHaveClass("px-3", "py-2");
     // Nobody's own: the kit's stock banner in the same frame, left off paper.
     const standIn = stock!.querySelector("[data-slot='candidate-cover-stock']")!;
     expect(standIn).toHaveClass("print:hidden");
-    expect(standIn.querySelector("[data-slot='candidate-cover-image']")).toHaveClass("aspect-[6/1]");
+    expect(standIn.querySelector("[data-slot='candidate-cover-image']")).toHaveClass("aspect-[4/1]", "max-h-[96px]");
     expect(none!.querySelector("[data-slot='candidate-cover-image']")).toBeNull();
     // The face sits half over the cover, ringed, with the name under it; with no cover it is beside the name.
     const face = (row: HTMLElement) => row.querySelector("[data-slot='candidate-shortlist-queue-avatar']");

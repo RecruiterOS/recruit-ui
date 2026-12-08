@@ -5,6 +5,12 @@ from a GitHub commit, so pin the commit that carries the version you want.
 Until 1.0, a minor release may change the public API; each such change is
 listed under **Breaking**, with what to do instead.
 
+## 0.49.1
+
+- `CandidateShortlistQueue`'s rows wear the cover at its own 4:1 (they cut
+  it to a 6:1 band), so a person's banner shows whole, words and all. A row
+  is about 23px taller. `size="strip"` stays for a host that wants the band.
+
 ## 0.49.0
 
 - `CandidateShortlistReview`'s header is the way back, the title and one

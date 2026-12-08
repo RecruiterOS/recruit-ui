@@ -287,7 +287,7 @@ function CandidateShortlistQueue({
             cover: item.cover,
             coverFallback: "stock",
             coverSeed: candidateCoverSeed(item.coverSeed, item.name),
-            coverSize: "strip",
+            coverSize: "compact",
             padding: "row",
             children: [
               covered && item.avatar != null ? (
