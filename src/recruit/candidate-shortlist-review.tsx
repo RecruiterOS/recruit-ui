@@ -487,7 +487,8 @@ export interface CandidateShortlistQueueProps
  * row the kit's InteractiveCard (a button) with the person's cover, their face
  * half over it, then their name and headline, their grade, and Yes or No once
  * they have one (a row with no cover keeps the face beside the name). The
- * cover is the one their card wears, in the same frame: their own, or the
+ * cover is the one their card wears, in the same frame at its own 4:1 (so a
+ * banner with words on it shows whole): their own, or the
  * kit's stock banner dealt by the same seed. The chosen row
  * takes the card's selected border and is marked `aria-current`. The rows are
  * a list in a `nav` named by `labels.list` and marked
@@ -526,7 +527,9 @@ export function CandidateShortlistQueue({
                   cover={item.cover}
                   coverFallback="stock"
                   coverSeed={candidateCoverSeed(item.coverSeed, item.name)}
-                  coverSize="strip"
+                  // The banner's own 4:1, so a person's banner shows whole; a row is
+                  // never wide enough to reach the cap.
+                  coverSize="compact"
                   padding="row"
                 >
                   {covered && item.avatar != null ? (

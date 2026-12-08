@@ -1,6 +1,6 @@
 "use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _nullishCoalesce(lhs, rhsFn) { if (lhs != null) { return lhs; } else { return rhsFn(); } } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }
 
-var _chunkKTOQ3V6Gcjs = require('./chunk-KTOQ3V6G.cjs');
+var _chunkINM4WB3Bcjs = require('./chunk-INM4WB3B.cjs');
 
 
 
@@ -12,7 +12,7 @@ var _chunkKTOQ3V6Gcjs = require('./chunk-KTOQ3V6G.cjs');
 
 
 
-var _chunk5LBKXHXYcjs = require('./chunk-5LBKXHXY.cjs');
+var _chunkT5WFV32Ncjs = require('./chunk-T5WFV32N.cjs');
 
 
 var _chunkTAFMPPOTcjs = require('./chunk-TAFMPPOT.cjs');
@@ -97,7 +97,7 @@ function ClientSearchPage({
   progressLabels,
   ...props
 }) {
-  const text = { ..._chunk5LBKXHXYcjs.clientSearchLabels, ...labels };
+  const text = { ..._chunkT5WFV32Ncjs.clientSearchLabels, ...labels };
   const [busy, track] = useInFlight();
   const [promptState, setPromptState] = _react.useState.call(void 0, false);
   const promptOpen = _nullishCoalesce(callPromptOpen, () => ( promptState));
@@ -121,7 +121,7 @@ function ClientSearchPage({
     if (draft && bookable && step.state === "current" && step.action == null && present(text.callInstead)) {
       return {
         ...step,
-        action: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _chunk5LBKXHXYcjs.ClientSearchCallButton, { call: bookable, variant: "outline", size: "sm", children: text.callInstead })
+        action: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _chunkT5WFV32Ncjs.ClientSearchCallButton, { call: bookable, variant: "outline", size: "sm", children: text.callInstead })
       };
     }
     return step;
@@ -158,7 +158,7 @@ function ClientSearchPage({
         minHeight: "zero",
         ...props,
         children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-          _chunk5LBKXHXYcjs.ClientSearchDeliveryReview,
+          _chunkT5WFV32Ncjs.ClientSearchDeliveryReview,
           {
             title: reviewed.title,
             subtitle: title,
@@ -200,14 +200,14 @@ function ClientSearchPage({
             title,
             description,
             children: hasHeaderActions ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _jsxruntime.Fragment, { children: [
-              brief ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _chunk5LBKXHXYcjs.ClientSearchBriefPanel, { brief, briefOptions, labels }) : null,
-              showsCall && bookable ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _chunk5LBKXHXYcjs.ClientSearchCallButton, { call: bookable, variant: "outline", size: "sm", children: text.call }) : null,
-              steps.length > 0 ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _chunk5LBKXHXYcjs.ClientSearchProgressPanel, { steps: progressSteps, labels, progressLabels }) : null
+              brief ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _chunkT5WFV32Ncjs.ClientSearchBriefPanel, { brief, briefOptions, labels }) : null,
+              showsCall && bookable ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _chunkT5WFV32Ncjs.ClientSearchCallButton, { call: bookable, variant: "outline", size: "sm", children: text.call }) : null,
+              steps.length > 0 ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _chunkT5WFV32Ncjs.ClientSearchProgressPanel, { steps: progressSteps, labels, progressLabels }) : null
             ] }) : null
           }
         ) }),
         draft ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-          _chunkKTOQ3V6Gcjs.ClientSearchConversation,
+          _chunkINM4WB3Bcjs.ClientSearchConversation,
           {
             thread,
             agentName,
@@ -240,7 +240,7 @@ function ClientSearchPage({
               tabIndex: 0,
               children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _pageshell.PageShell, { as: "div", width: "narrow", children: [
                 question ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-                  _chunk5LBKXHXYcjs.ClientSearchQuestion,
+                  _chunkT5WFV32Ncjs.ClientSearchQuestion,
                   {
                     question,
                     agentName,
@@ -253,7 +253,7 @@ function ClientSearchPage({
                   }
                 ) : awaitingReply ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { tone: "muted", role: "status", children: text.reading }) : null,
                 searching || liveSteps && liveSteps.length > 0 ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-                  _chunk5LBKXHXYcjs.ClientSearchLive,
+                  _chunkT5WFV32Ncjs.ClientSearchLive,
                   {
                     agentName,
                     steps: liveSteps,
@@ -264,7 +264,7 @@ function ClientSearchPage({
                   }
                 ) : null,
                 /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-                  _chunk5LBKXHXYcjs.ClientSearchNextActions,
+                  _chunkT5WFV32Ncjs.ClientSearchNextActions,
                   {
                     actions,
                     onAction: ask,
@@ -303,7 +303,7 @@ function ClientSearchPage({
                       }
                     ) : null
                   ] }, delivery.id) : /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-                    _chunk5LBKXHXYcjs.ClientSearchDelivery,
+                    _chunkT5WFV32Ncjs.ClientSearchDelivery,
                     {
                       title: delivery.title,
                       description: delivery.description,
@@ -338,7 +338,7 @@ function ClientSearchPage({
           )
         ),
         draft || readOnly ? null : /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-          _chunk5LBKXHXYcjs.ClientSearchCallPrompt,
+          _chunkT5WFV32Ncjs.ClientSearchCallPrompt,
           {
             open: promptOpen,
             onOpenChange: setPromptOpen,
