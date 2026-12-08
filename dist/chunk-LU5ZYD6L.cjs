@@ -1,6 +1,6 @@
 "use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }
 
-var _chunkL4NKRH4Qcjs = require('./chunk-L4NKRH4Q.cjs');
+var _chunkVMUHDHJGcjs = require('./chunk-VMUHDHJG.cjs');
 
 // src/recruit/candidate-voice-note.tsx
 var _hiddencontrol = require('@epicbagel/saas-kit/primitives/hidden-control');
@@ -20,7 +20,7 @@ function useCandidateVoiceNote({
   }, []);
   return {
     open,
-    trigger: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _chunkL4NKRH4Qcjs.CandidateIconAction, { icon: _lucidereact.Mic, title, onClick: open }),
+    trigger: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _chunkVMUHDHJGcjs.CandidateIconAction, { icon: _lucidereact.Mic, title, onClick: open }),
     control: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _hiddencontrol.HiddenControl, { onClick: (event) => event.stopPropagation(), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
       _voicedictationbutton.VoiceDictationButton,
       {

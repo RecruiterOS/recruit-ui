@@ -1,7 +1,8 @@
 "use client";
 import {
   CandidateProfileLinkButton
-} from "../chunk-MQMPVZLZ.js";
+} from "../chunk-BFUHQAJY.js";
+import "../chunk-KRVXD6GZ.js";
 export {
   CandidateProfileLinkButton
 };

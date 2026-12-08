@@ -8,7 +8,7 @@ import {
   candidateShortlistQueueLabels,
   candidateShortlistReviewLabels,
   candidateShortlistReviewSummaryLabels
-} from "../chunk-YCDXRW4N.js";
+} from "../chunk-KGVRAG6X.js";
 import "../chunk-KM4DXNHH.js";
 export {
   CandidateShortlistQueue,

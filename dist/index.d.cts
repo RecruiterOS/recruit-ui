@@ -26,7 +26,7 @@ export { CandidateFact, CandidateFactList, CandidateFactListProps, formatFactVal
 export { CandidateFavouriteButton, CandidateFavouriteButtonLabels, CandidateFavouriteButtonProps } from './recruit/candidate-favourite-button.cjs';
 export { CandidateFilterChipOption, CandidateFilterChips, CandidateFilterChipsProps } from './recruit/candidate-filter-chips.cjs';
 export { CandidateAssessmentPills, CandidateGrade, CandidateGradeBadge, CandidateGradeBadgeProps, CandidateGradeLabels, CandidateGradeSentiment, CandidateGradeTone, candidateGradeDisplay, candidateGradeLabel, candidateGradeLetter, normalizeCandidateGrade } from './recruit/candidate-grade.cjs';
-export { CandidateHeaderActions, CandidateHeaderActionsProps, CandidateIconAction, CandidateIconActionProps } from './recruit/candidate-header-actions.cjs';
+export { CandidateHeaderActions, CandidateHeaderActionsAppearance, CandidateHeaderActionsProps, CandidateIconAction, CandidateIconActionProps, useCandidateHeaderActionsAppearance } from './recruit/candidate-header-actions.cjs';
 export { CandidateInlineCard, CandidateInlineCardActionsAlign, CandidateInlineCardDensity, CandidateInlineCardNameSize, CandidateInlineCardProps } from './recruit/candidate-inline-card.cjs';
 export { CandidateJobEvidence, CandidateJobEvidenceEntry, CandidateJobEvidenceFeedback, CandidateJobEvidenceProps } from './recruit/candidate-job-evidence.cjs';
 export { CandidateNoteCard, CandidateNoteCardLabels, CandidateNoteCardProps, CandidateNoteComposer, CandidateNoteComposerLabels, CandidateNoteComposerProps, CandidateNoteKind, CandidateNoteList, CandidateNoteListProps, CandidateNotePinned, CandidateNoteScope } from './recruit/candidate-notes.cjs';

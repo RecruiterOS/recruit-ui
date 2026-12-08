@@ -67,6 +67,15 @@ describe("CandidateShortlistReview", () => {
     expect(people.parentElement).not.toContainElement(progress);
 
     const back = within(header as HTMLElement).getByRole("button", { name: "Back to the example" });
+    // Every button in the header wears the one border: the page's surface, a border in the rule colour, at its standard size.
+    for (const button of within(header as HTMLElement).getAllByRole("button")) {
+      expect(button).toHaveAttribute("data-variant", "outline-subtle");
+      expect(button).toHaveClass("border-border", "bg-background");
+      expect(button).not.toHaveClass("border-input");
+    }
+    expect(back).toHaveAttribute("data-size", "sm");
+    expect(screen.getByRole("button", { name: "Previous person" })).toHaveAttribute("data-size", "icon");
+    expect(screen.getByRole("button", { name: "Next person" })).toHaveAttribute("data-size", "icon");
     expect(follows(heading, back)).toBe(true);
 
     expect(listPanel.textContent).toBe("Fictional list2 of 6 decided");
@@ -111,6 +120,7 @@ describe("CandidateShortlistReview", () => {
       expect(container.querySelector("[data-slot='candidate-shortlist-review-list']")).toBeNull();
       expect(screen.queryByText("Fictional list")).toBeNull();
       expect(screen.getByRole("button", { name: "Back to the example" }).textContent).toBe("");
+      expect(screen.getByRole("button", { name: "Back to the example" })).toHaveAttribute("data-variant", "outline-subtle");
       expect(screen.getByText("2 of 6 decided")).toBeInTheDocument();
       expect(screen.queryByText("Fictional Engineer, Example City")).toBeNull();
       expect(screen.queryByRole("progressbar")).toBeNull();

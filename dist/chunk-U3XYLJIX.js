@@ -10,7 +10,7 @@ import {
   SHARED_PROFILE_WRAP,
   candidateSharedProfileLabels,
   sharedProfileRootAttributes
-} from "./chunk-NI2OQMKK.js";
+} from "./chunk-VSLVUSIP.js";
 import {
   CandidateCareerHistoryTimeline
 } from "./chunk-6AK4I7KG.js";

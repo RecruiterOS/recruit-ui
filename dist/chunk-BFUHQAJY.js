@@ -1,3 +1,7 @@
+import {
+  useCandidateHeaderActionsAppearance
+} from "./chunk-KRVXD6GZ.js";
+
 // src/recruit/candidate-profile-link-button.tsx
 import { Anchor } from "@epicbagel/saas-kit/primitives/anchor";
 import { Button } from "@epicbagel/saas-kit/primitives/button";
@@ -11,9 +15,11 @@ function CandidateProfileLinkButton({
   presentation = "icon",
   buttonLabel = "Open profile",
   iconTone = "info",
+  appearance,
   onClick,
   ...props
 }) {
+  const outlined = useCandidateHeaderActionsAppearance(appearance) === "outlined";
   if (presentation === "button") {
     return /* @__PURE__ */ jsx(Button, { asChild: true, variant: "outline", size: "sm", shrink: true, children: /* @__PURE__ */ jsxs(Anchor, { href, target: "_blank", rel: "noreferrer", title, onClick, ...props, children: [
       /* @__PURE__ */ jsx(Icon, { icon, size: "md", tone: iconTone }),
@@ -21,7 +27,7 @@ function CandidateProfileLinkButton({
       buttonLabel
     ] }) });
   }
-  return /* @__PURE__ */ jsx(Button, { asChild: true, variant: "ghost", size: size === "lg" ? "icon-md" : "icon-sm", shrink: true, children: /* @__PURE__ */ jsx(
+  return /* @__PURE__ */ jsx(Button, { asChild: true, variant: outlined ? "outline-subtle" : "ghost", size: size === "lg" ? "icon-md" : "icon-sm", shrink: true, children: /* @__PURE__ */ jsx(
     Anchor,
     {
       href,

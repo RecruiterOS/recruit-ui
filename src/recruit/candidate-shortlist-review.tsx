@@ -218,7 +218,8 @@ export interface CandidateShortlistReviewProps
 /**
  * Reviewing a shortlist one person at a time, as a view of its own: a header
  * with a way back, the shortlist's name, and previous and next buttons either
- * side of the host's actions; under it the list of people, with how many are
+ * side of the host's actions (each on the page's surface with a border in
+ * the rule colour, the kit's `outline-subtle`); under it the list of people, with how many are
  * decided (in words over a thin bar) at its foot,
  * beside the detail the host draws, usually the chosen person's card. It
  * fills its container's height, the header staying put while the list and
@@ -314,11 +315,11 @@ export function CandidateShortlistReview({
       >
         {isMobile ? (
           // The arrow alone, so the title keeps its room; the words still name it.
-          <Button type="button" variant="outline" size="icon" shrink onClick={onBack} aria-label={labels.back} title={labels.back}>
+          <Button type="button" variant="outline-subtle" size="icon" shrink onClick={onBack} aria-label={labels.back} title={labels.back}>
             <Icon icon={ArrowLeft} />
           </Button>
         ) : (
-          <Button type="button" variant="outline" size="sm" shrink onClick={onBack}>
+          <Button type="button" variant="outline-subtle" size="sm" shrink onClick={onBack}>
             <Icon icon={ArrowLeft} />
             {labels.back}
           </Button>
@@ -350,7 +351,7 @@ export function CandidateShortlistReview({
           align="center"
           className="contents @3xl/shortlist-review:flex @3xl/shortlist-review:shrink-0"
         >
-          <Button type="button" variant="outline" size="icon" aria-label={labels.previous} title={labels.previous} disabled={!onPrevious} onClick={onPrevious}>
+          <Button type="button" variant="outline-subtle" size="icon" aria-label={labels.previous} title={labels.previous} disabled={!onPrevious} onClick={onPrevious}>
             <Icon icon={ChevronLeft} />
           </Button>
           {/* The host's actions, and those drawn through CandidateShortlistReviewActions;
@@ -367,7 +368,7 @@ export function CandidateShortlistReview({
           </Stack>
           <Button
             type="button"
-            variant="outline"
+            variant="outline-subtle"
             size="icon"
             aria-label={labels.next}
             title={labels.next}

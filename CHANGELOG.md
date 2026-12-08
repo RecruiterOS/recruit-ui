@@ -5,6 +5,26 @@ from a GitHub commit, so pin the commit that carries the version you want.
 Until 1.0, a minor release may change the public API; each such change is
 listed under **Breaking**, with what to do instead.
 
+## 0.50.0
+
+- One border for every button where a view wants it: the page's surface
+  with a border in the rule colour (the kit's `outline-subtle`). No button
+  changes size.
+  - `CandidateShortlistReview`'s way back and its previous and next buttons
+    wear it (they had the input's darker border).
+  - `CandidateHeaderActions` takes `appearance="outlined"`: the
+    `CandidateIconAction`s and icon `CandidateProfileLinkButton`s inside are
+    bordered squares, 8px apart and inside the card's inset. Either control
+    also takes `appearance` itself. The default, `quiet`, is as before.
+  - `CandidateDecisionBar` takes `appearance="uniform"`: Yes and No with that
+    border, the chosen one marked by the primary as its border and text,
+    never a fill.
+
+**Breaking**
+
+- Needs `@epicbagel/saas-kit` 1.77.0 or later (`DecisionActions`'
+  `appearance`).
+
 ## 0.49.2
 
 - The complete build of 0.49.1, whose commit left out the browser bundle and

@@ -5,6 +5,8 @@ import { Button } from "@epicbagel/saas-kit/primitives/button";
 import { Icon } from "@epicbagel/saas-kit/primitives/icon";
 import type { AnchorHTMLAttributes, ElementType, MouseEvent, ReactNode } from "react";
 
+import { useCandidateHeaderActionsAppearance, type CandidateHeaderActionsAppearance } from "./candidate-header-actions";
+
 export interface CandidateProfileLinkButtonProps
   extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "children" | "href" | "title" | "target"> {
   /** Where the profile lives. The host resolves it, including any search fallback. */
@@ -21,6 +23,12 @@ export interface CandidateProfileLinkButtonProps
   buttonLabel?: ReactNode;
   /** Icon colour: `disabled` mutes it, for example when the host has no exact profile. */
   iconTone?: "info" | "disabled";
+  /**
+   * The icon form's look: `quiet` (a borderless glyph) or `outlined` (the
+   * same square with a border in the rule colour). Left out, the surrounding
+   * CandidateHeaderActions' `appearance`.
+   */
+  appearance?: CandidateHeaderActionsAppearance;
 }
 
 /**
@@ -39,9 +47,11 @@ export function CandidateProfileLinkButton({
   presentation = "icon",
   buttonLabel = "Open profile",
   iconTone = "info",
+  appearance,
   onClick,
   ...props
 }: CandidateProfileLinkButtonProps) {
+  const outlined = useCandidateHeaderActionsAppearance(appearance) === "outlined";
   if (presentation === "button") {
     return (
       <Button asChild variant="outline" size="sm" shrink>
@@ -53,7 +63,7 @@ export function CandidateProfileLinkButton({
   }
 
   return (
-    <Button asChild variant="ghost" size={size === "lg" ? "icon-md" : "icon-sm"} shrink>
+    <Button asChild variant={outlined ? "outline-subtle" : "ghost"} size={size === "lg" ? "icon-md" : "icon-sm"} shrink>
       <Anchor
         href={href}
         target="_blank"

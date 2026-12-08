@@ -28,7 +28,7 @@ import {
   LeadDecisionControl,
   LeadMoveToClient,
   leadDecisionOptions
-} from "./chunk-TPXQ7FVU.js";
+} from "./chunk-EMHF5Y37.js";
 import {
   LeadContactChannels,
   LeadHeader
@@ -64,10 +64,10 @@ import {
 } from "./chunk-VYIPKB27.js";
 import {
   ClientSearchPage
-} from "./chunk-WINQGMWM.js";
+} from "./chunk-R54PVYN4.js";
 import {
   ClientSearchConversation
-} from "./chunk-QMRM3LQI.js";
+} from "./chunk-QSYFXVKA.js";
 import {
   ClientSearchBriefPanel,
   ClientSearchCallButton,
@@ -79,7 +79,7 @@ import {
   ClientSearchProgressPanel,
   ClientSearchQuestion,
   clientSearchLabels
-} from "./chunk-YNUQHUI3.js";
+} from "./chunk-ICMH2RKU.js";
 import {
   SourcingTrace,
   sourcingStepShownStatus,
@@ -115,7 +115,7 @@ import {
 } from "./chunk-MJ6W4EZB.js";
 import {
   CandidateSharedProfile
-} from "./chunk-KPLTULDO.js";
+} from "./chunk-U3XYLJIX.js";
 import {
   CandidateShortlistCard,
   candidateShortlistCardLabels,
@@ -134,7 +134,7 @@ import {
   candidateShortlistQueueLabels,
   candidateShortlistReviewLabels,
   candidateShortlistReviewSummaryLabels
-} from "./chunk-YCDXRW4N.js";
+} from "./chunk-KGVRAG6X.js";
 import {
   CandidateShortlist
 } from "./chunk-J6AD2LEO.js";
@@ -179,13 +179,13 @@ import {
   CandidateSharedProfileSwitcher,
   CandidateSharedProfileVoiceNote,
   candidateSharedProfileLabels
-} from "./chunk-NI2OQMKK.js";
+} from "./chunk-VSLVUSIP.js";
 import {
   CurrentCompanyLabel
 } from "./chunk-XTAH2XJR.js";
 import {
   useCandidateVoiceNote
-} from "./chunk-S6VNT7YQ.js";
+} from "./chunk-KH7PFHLQ.js";
 import {
   CandidatePresentationRecorder,
   supportedRecordingMimeType
@@ -195,7 +195,7 @@ import {
 } from "./chunk-JKIRGRRB.js";
 import {
   CandidateProfileLinkButton
-} from "./chunk-MQMPVZLZ.js";
+} from "./chunk-BFUHQAJY.js";
 import {
   CandidateQuote
 } from "./chunk-2TU6TCNM.js";
@@ -204,8 +204,9 @@ import {
 } from "./chunk-YUV6KO7Z.js";
 import {
   CandidateHeaderActions,
-  CandidateIconAction
-} from "./chunk-6DUL7U2Q.js";
+  CandidateIconAction,
+  useCandidateHeaderActionsAppearance
+} from "./chunk-KRVXD6GZ.js";
 import {
   CandidateInlineCard
 } from "./chunk-DBPNP46K.js";
@@ -291,7 +292,7 @@ import {
 } from "./chunk-ESIFTU4K.js";
 import {
   CandidateDecisionBar
-} from "./chunk-TMC65IQ7.js";
+} from "./chunk-RHAFOZGA.js";
 import {
   CandidateDecisionButtons
 } from "./chunk-2LWKIODP.js";
@@ -539,5 +540,6 @@ export {
   sourcingTraceSummary,
   supportedRecordingMimeType,
   useCandidateCardColumns,
+  useCandidateHeaderActionsAppearance,
   useCandidateVoiceNote
 };
