@@ -5,6 +5,11 @@ from a GitHub commit, so pin the commit that carries the version you want.
 Until 1.0, a minor release may change the public API; each such change is
 listed under **Breaking**, with what to do instead.
 
+## 0.49.2
+
+- The complete build of 0.49.1, whose commit left out the browser bundle and
+  the registry files. No source change; pin this one.
+
 ## 0.49.1
 
 - `CandidateShortlistQueue`'s rows wear the cover at its own 4:1 (they cut
