@@ -1,6 +1,6 @@
 import {
   MemoryCard
-} from "../chunk-BY2CQDS3.js";
+} from "../chunk-ZBJ2FLGE.js";
 export {
   MemoryCard
 };

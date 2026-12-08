@@ -7,7 +7,7 @@ var _text = require('@epicbagel/saas-kit/primitives/text');
 var _jsxruntime = require('react/jsx-runtime');
 function MemoryCard({ text, source, badges = [], link, actions, ...props }) {
   const marked = badges.length > 0 || link != null && link !== false;
-  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _card.Card, { "data-slot": "memory-card", width: "full", ...props, children: [
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _card.Card, { "data-memory-card": "", width: "full", ...props, children: [
     /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _stack.Stack, { gap: "xs", padding: "compact", children: [
       /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { variant: "small", children: text }),
       source != null && source !== false ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { variant: "micro", tone: "muted", children: source }) : null,

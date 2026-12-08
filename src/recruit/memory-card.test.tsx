@@ -15,7 +15,9 @@ describe("MemoryCard", () => {
         actions={<><button type="button">Delete</button><button type="button">Edit</button></>}
       />,
     );
-    const card = container.querySelector("[data-slot='memory-card']")!;
+    const card = container.querySelector("[data-memory-card]")!;
+    // The kit Card itself, with the kit's own slot: themes and hosts select on it.
+    expect(card).toHaveAttribute("data-slot", "card");
     expect(card).toHaveAttribute("id", "fictional-memory");
     expect(card).toHaveClass("w-full");
     expect(card).toHaveTextContent("Fictional roles are always remote.");
@@ -30,7 +32,7 @@ describe("MemoryCard", () => {
 
   it("is a memory to read with nothing else given: no source, no badge row and no footer", () => {
     const { container } = render(<MemoryCard text="Fictional rule." />);
-    const card = container.querySelector("[data-slot='memory-card']")!;
+    const card = container.querySelector("[data-memory-card]")!;
     expect(card.querySelector("[data-slot='memory-card-badges']")).toBeNull();
     expect(within(card as HTMLElement).queryByRole("button")).toBeNull();
     expect(card.children).toHaveLength(1);

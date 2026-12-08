@@ -7,7 +7,7 @@ import { Text } from "@epicbagel/saas-kit/primitives/text";
 import { jsx, jsxs } from "react/jsx-runtime";
 function MemoryCard({ text, source, badges = [], link, actions, ...props }) {
   const marked = badges.length > 0 || link != null && link !== false;
-  return /* @__PURE__ */ jsxs(Card, { "data-slot": "memory-card", width: "full", ...props, children: [
+  return /* @__PURE__ */ jsxs(Card, { "data-memory-card": "", width: "full", ...props, children: [
     /* @__PURE__ */ jsxs(Stack, { gap: "xs", padding: "compact", children: [
       /* @__PURE__ */ jsx(Text, { variant: "small", children: text }),
       source != null && source !== false ? /* @__PURE__ */ jsx(Text, { variant: "micro", tone: "muted", children: source }) : null,

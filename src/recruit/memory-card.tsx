@@ -31,12 +31,14 @@ export interface MemoryCardProps extends Omit<HTMLAttributes<HTMLDivElement>, "c
  * they came from, and small badges saying what it is and whose, with the
  * host's controls in the footer. It holds no state and saves nothing: the
  * host owns the record, the wording of every badge, and what Edit and
- * Delete do. The root is the kit Card, marked `data-slot="memory-card"`.
+ * Delete do. The root is the kit Card and keeps the kit's own
+ * `data-slot="card"`, which theme stylesheets select on; it is marked
+ * `data-memory-card` to tell it from any other card.
  */
 export function MemoryCard({ text, source, badges = [], link, actions, ...props }: MemoryCardProps) {
   const marked = badges.length > 0 || (link != null && link !== false);
   return (
-    <Card data-slot="memory-card" width="full" {...props}>
+    <Card data-memory-card="" width="full" {...props}>
       <Stack gap="xs" padding="compact">
         <Text variant="small">{text}</Text>
         {source != null && source !== false ? <Text variant="micro" tone="muted">{source}</Text> : null}

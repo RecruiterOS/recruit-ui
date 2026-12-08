@@ -42,7 +42,7 @@ import {
 } from "./chunk-7LO4BH5R.js";
 import {
   MemoryCard
-} from "./chunk-BY2CQDS3.js";
+} from "./chunk-ZBJ2FLGE.js";
 import {
   ClientProspectCard,
   ShortlistPreviewCard
