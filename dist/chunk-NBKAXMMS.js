@@ -1,6 +1,6 @@
 import {
   CandidatePipelineCard
-} from "./chunk-ULQJ4EHP.js";
+} from "./chunk-5SLJODSX.js";
 import {
   COARSE_POINTER_TOUCH_TARGET
 } from "./chunk-YKEE5RQG.js";

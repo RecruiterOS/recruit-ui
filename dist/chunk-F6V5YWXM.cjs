@@ -17,13 +17,13 @@ var _chunkVRW3ET77cjs = require('./chunk-VRW3ET77.cjs');
 
 
 
-var _chunkHZ7FIQKYcjs = require('./chunk-HZ7FIQKY.cjs');
+var _chunkVU565GF3cjs = require('./chunk-VU565GF3.cjs');
 
 
 var _chunkI53Z6SAJcjs = require('./chunk-I53Z6SAJ.cjs');
 
 
-var _chunk6CAKWJG4cjs = require('./chunk-6CAKWJG4.cjs');
+var _chunk5PC724SHcjs = require('./chunk-5PC724SH.cjs');
 
 
 var _chunkD5BXTRVNcjs = require('./chunk-D5BXTRVN.cjs');
@@ -335,7 +335,7 @@ function ClientSearchPersonCard({
 }) {
   const text = { ...clientSearchLabels, ...labels };
   return /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-    _chunk6CAKWJG4cjs.CandidateReviewCard,
+    _chunk5PC724SHcjs.CandidateReviewCard,
     {
       name: person.name,
       avatar: person.avatar,
@@ -430,7 +430,7 @@ function ClientSearchDeliveryReview({
     else step(1);
   };
   return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _stack.Stack, { "data-slot": "client-search-delivery-review", grow: true, minHeight: "zero", height: "full", ...props, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-    _chunkHZ7FIQKYcjs.CandidateShortlistReview,
+    _chunkVU565GF3cjs.CandidateShortlistReview,
     {
       title,
       subtitle,
@@ -440,7 +440,7 @@ function ClientSearchDeliveryReview({
       onPrevious: people.length > 1 || done ? () => step(-1) : void 0,
       onNext: people.length > 1 || done ? () => step(1) : void 0,
       list: people.length > 0 ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-        _chunkHZ7FIQKYcjs.CandidateShortlistQueue,
+        _chunkVU565GF3cjs.CandidateShortlistQueue,
         {
           selectedId: done ? null : _optionalChain([current, 'optionalAccess', _9 => _9.id]),
           onSelect: show,
@@ -449,6 +449,9 @@ function ClientSearchDeliveryReview({
             name: person.name,
             headline: person.headline,
             avatar: person.avatar,
+            // The cover their card wears, over their row.
+            cover: person.cover,
+            coverSeed: person.coverSeed,
             decision: _nullishCoalesce(person.decision, () => ( null))
           }))
         }
@@ -459,7 +462,7 @@ function ClientSearchDeliveryReview({
       footer: !done && current && !current.decision && !readOnly && onDecide && people.length > 1 ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _stack.Stack, { direction: "horizontal", justify: "end", children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _button.Button, { variant: "quiet", size: "sm", onClick: decideLater, children: text.decideLater }) }) : null,
       labels: reviewLabels,
       children: done ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-        _chunkHZ7FIQKYcjs.CandidateShortlistReviewSummary,
+        _chunkVU565GF3cjs.CandidateShortlistReviewSummary,
         {
           yes: yes.map((person) => ({ id: person.id, name: person.name, reason: _nullishCoalesce(person.reason, () => ( void 0)) })),
           no: no.map((person) => ({ id: person.id, name: person.name, reason: _nullishCoalesce(person.reason, () => ( void 0)) })),

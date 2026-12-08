@@ -1,11 +1,11 @@
 "use client";
 import {
   CandidateProfileHeader
-} from "./chunk-D6N35K23.js";
+} from "./chunk-X2KY7534.js";
 import {
   useLatestCall
 } from "./chunk-WMD6M2IP.js";
-import "./chunk-WJ22QD5G.js";
+import "./chunk-KM4DXNHH.js";
 import {
   CandidatePipelineList
 } from "./chunk-ERWPC67G.js";

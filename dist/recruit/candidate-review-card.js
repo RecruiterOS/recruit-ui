@@ -2,9 +2,9 @@
 import {
   CandidateReviewCard,
   RecordReviewCard
-} from "../chunk-46LWWQYQ.js";
+} from "../chunk-DA7P4WSV.js";
 import "../chunk-NBZS6VTO.js";
-import "../chunk-WJ22QD5G.js";
+import "../chunk-KM4DXNHH.js";
 export {
   CandidateReviewCard,
   RecordReviewCard

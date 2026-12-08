@@ -1,6 +1,6 @@
 "use strict";Object.defineProperty(exports, "__esModule", {value: true});
 
-var _chunk6CAKWJG4cjs = require('./chunk-6CAKWJG4.cjs');
+var _chunk5PC724SHcjs = require('./chunk-5PC724SH.cjs');
 
 // src/recruit/prospect-card.tsx
 var _react = require('react');
@@ -11,7 +11,7 @@ var _personavatar = require('@epicbagel/saas-kit/primitives/person-avatar');
 var _jsxruntime = require('react/jsx-runtime');
 function ClientProspectCard({ company, logo, role, facts, signal, matches, actions, empty }) {
   return /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-    _chunk6CAKWJG4cjs.RecordReviewCard,
+    _chunk5PC724SHcjs.RecordReviewCard,
     {
       "data-slot": "client-prospect-card",
       name: company,
@@ -38,7 +38,7 @@ function ShortlistPreviewCard({ name, preview, previewTitle = name, openLabel = 
   const [open, setOpen] = _react.useState.call(void 0, false);
   return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _dialog.Dialog, { open, onOpenChange: setOpen, children: [
     /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-      _chunk6CAKWJG4cjs.RecordReviewCard,
+      _chunk5PC724SHcjs.RecordReviewCard,
       {
         ...card,
         "data-slot": "shortlist-preview-card",

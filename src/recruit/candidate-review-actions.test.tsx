@@ -219,6 +219,29 @@ describe("candidate review action row", () => {
     expect(content.className).toContain("[&_[data-slot=candidate-review-action-row-controls]]:pt-0");
     expect(content.contains(controls)).toBe(true);
   });
+
+  it("ends a card with no actions on its insight, and keeps the rule and the space under one that has them", () => {
+    const insight = { label: "Why", value: "A fictional reason." };
+    const { container, rerender } = render(<CandidateReviewCard name="Fictional Person" insight={insight} />);
+    const panel = () => container.querySelector("[data-slot='candidate-review-card-insight']")!;
+    expect(panel()).not.toHaveClass("border-b");
+    const space = () => container.querySelector("[data-slot='candidate-review-card-content'] > div > [aria-hidden]");
+    expect(space()).toBeNull();
+
+    rerender(
+      <CandidateReviewCard
+        name="Fictional Person"
+        insight={insight}
+        actions={
+          <CandidateReviewActionRow>
+            <CandidateDecisionButtons onChoose={vi.fn()} />
+          </CandidateReviewActionRow>
+        }
+      />,
+    );
+    expect(panel()).toHaveClass("border-b");
+    expect(space()).not.toBeNull();
+  });
 });
 
 describe("candidate stage actions", () => {

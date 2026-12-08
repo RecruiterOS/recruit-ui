@@ -6,7 +6,7 @@ var _chunkK3VUGGWHcjs = require('./chunk-K3VUGGWH.cjs');
 var _chunkD5BXTRVNcjs = require('./chunk-D5BXTRVN.cjs');
 
 
-var _chunkK4NZRRJKcjs = require('./chunk-K4NZRRJK.cjs');
+var _chunkI7ZMBYGAcjs = require('./chunk-I7ZMBYGA.cjs');
 
 // src/recruit/candidate-inline-card.tsx
 var _flexitem = require('@epicbagel/saas-kit/primitives/flex-item');
@@ -153,7 +153,7 @@ function CandidateInlineCard({
           }
         ) : null,
         hasCover ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-          _chunkK4NZRRJKcjs.CandidateCoverHeader,
+          _chunkI7ZMBYGAcjs.CandidateCoverHeader,
           {
             cover,
             coverSize,

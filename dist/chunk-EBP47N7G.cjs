@@ -5,7 +5,7 @@ var _chunkK3VUGGWHcjs = require('./chunk-K3VUGGWH.cjs');
 
 
 
-var _chunkK4NZRRJKcjs = require('./chunk-K4NZRRJK.cjs');
+var _chunkI7ZMBYGAcjs = require('./chunk-I7ZMBYGA.cjs');
 
 // src/recruit/candidate-relationship-card.tsx
 var _badge = require('@epicbagel/saas-kit/primitives/badge');
@@ -64,11 +64,11 @@ function CandidateRelationshipCard({
       ..._chunkK3VUGGWHcjs.candidateCardSelectProps.call(void 0, onSelect, { onKeyDown }),
       children: [
         /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-          _chunkK4NZRRJKcjs.CandidateCoverHeader,
+          _chunkI7ZMBYGAcjs.CandidateCoverHeader,
           {
             cover,
             coverFallback: "stock",
-            coverSeed: _chunkK4NZRRJKcjs.candidateCoverSeed.call(void 0, coverSeed, name),
+            coverSeed: _chunkI7ZMBYGAcjs.candidateCoverSeed.call(void 0, coverSeed, name),
             coverSize,
             padding: "lg",
             softenCoverUntilHover: true,

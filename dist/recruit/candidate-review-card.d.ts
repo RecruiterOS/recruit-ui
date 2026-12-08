@@ -31,7 +31,11 @@ interface CandidateReviewCardProps extends Omit<HTMLAttributes<HTMLElement>, "on
     beforeFacts?: ReactNode;
     facts?: readonly CandidateReviewFact[];
     insight?: CandidateReviewFact;
-    /** Rendered verbatim so a caller-owned action section is never double padded. */
+    /**
+     * Rendered verbatim so a caller-owned action section is never double padded.
+     * Left out on a card with an `insight`, the insight ends the card: its
+     * surface runs to the card's edge, with no rule or strip under it.
+     */
     actions?: ReactNode;
     selected?: boolean;
     subdued?: boolean;

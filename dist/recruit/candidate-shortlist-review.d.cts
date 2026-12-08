@@ -1,10 +1,24 @@
 import * as react from 'react';
 import { HTMLAttributes, ReactNode, Key } from 'react';
+import { CandidateCoverSeed } from './candidate-cover-header.cjs';
 import { CandidateShortlistProgress } from './candidate-shortlist-card.cjs';
 import '../candidate-empty-copy-CZmg2ZoX.cjs';
 
 /** How far a finger must travel sideways, in CSS pixels, for a swipe to count. */
 declare const SHORTLIST_SWIPE_DISTANCE = 60;
+interface CandidateShortlistReviewActionsProps {
+    /** The controls, in order, such as a CandidateDecisionBar. */
+    children?: ReactNode;
+}
+/**
+ * Puts its children in the header of the CandidateShortlistReview it is drawn
+ * inside, from anywhere under it: the chosen person's Yes and No, kept at the
+ * top while their card scrolls. The host draws it where the controls' state
+ * lives (beside the person's card, not inside a clickable one: a click on a
+ * control still travels up through where it was drawn). Outside a review the
+ * children are drawn in place.
+ */
+declare function CandidateShortlistReviewActions({ children }: CandidateShortlistReviewActionsProps): react.JSX.Element | null;
 /** The words on a CandidateShortlistReview's header. */
 interface CandidateShortlistReviewLabels {
     /** The way back to where the review opened from. */
@@ -47,6 +61,14 @@ interface CandidateShortlistReviewProps extends Omit<HTMLAttributes<HTMLElement>
     /** Under the detail, such as a control that moves on without deciding. */
     footer?: ReactNode;
     /**
+     * The header's actions, such as the chosen person's Yes and No: after the
+     * progress where the header has room for them, on a row of their own under
+     * it where it hasn't (a phone, a narrow pane). A control whose state lives
+     * under the detail is drawn there through CandidateShortlistReviewActions
+     * instead; both land in the same place.
+     */
+    actions?: ReactNode;
+    /**
      * Names what the detail shows, such as the chosen person's id. When it
      * changes, the detail scrolls back to its top, and focus that was in the
      * detail (or was lost with it) moves to the detail, so a keyboard carries
@@ -74,8 +96,8 @@ interface CandidateShortlistReviewProps extends Omit<HTMLAttributes<HTMLElement>
 }
 /**
  * Reviewing a shortlist one person at a time, as a view of its own: a header
- * with a way back, the shortlist's name, how many are decided (in words and a
- * thin bar) and previous and next buttons; under it the list of people
+ * with a way back, the shortlist's name, how many are decided (in words over a
+ * thin bar), the host's actions and previous and next buttons; under it the list of people
  * beside the detail the host draws, usually the chosen person's card. It
  * fills its container's height, the header staying put while the list and
  * the detail each scroll, so it needs a container with a height of its own.
@@ -87,7 +109,7 @@ interface CandidateShortlistReviewProps extends Omit<HTMLAttributes<HTMLElement>
  * decision and owns what back means. The root is marked
  * `data-slot="candidate-shortlist-review"`.
  */
-declare function CandidateShortlistReview({ title, subtitle, titleLevel, progress, onBack, onPrevious, onNext, list, alert, children, footer, detailKey, detailLabel, autoFocus, swipe, labels: labelOverrides, ...props }: CandidateShortlistReviewProps): react.JSX.Element;
+declare function CandidateShortlistReview({ title, subtitle, titleLevel, progress, onBack, onPrevious, onNext, list, alert, children, footer, actions, detailKey, detailLabel, autoFocus, swipe, labels: labelOverrides, ...props }: CandidateShortlistReviewProps): react.JSX.Element;
 /** One person in a CandidateShortlistQueue. */
 interface CandidateShortlistQueueItem {
     /** A stable key, such as the person's id; `onSelect` is given it. */
@@ -97,11 +119,24 @@ interface CandidateShortlistQueueItem {
     headline?: ReactNode;
     /** Their face, as media the host owns, such as the kit's PersonAvatar. */
     avatar?: ReactNode;
+    /**
+     * Their own cover, as media the host owns, over the row. Left out, the
+     * kit's stock banner is drawn in its place, so every row is the same
+     * height; `null` draws no cover.
+     */
+    cover?: ReactNode | null;
+    /**
+     * Deals the stock banner its design, the same one their card gets: the
+     * person's id, say. Left out, the name is the seed where it is plain text.
+     */
+    coverSeed?: CandidateShortlistQueueSeed;
     /** Their grade, such as a compact CandidateGradeBadge. */
     grade?: ReactNode;
     /** Their recorded answer, shown at the row's end. Left out (or null), they are still to decide. */
     decision?: "yes" | "no" | null;
 }
+/** What deals a queue row's stock banner its design; see `CandidateCoverSeed`. */
+type CandidateShortlistQueueSeed = CandidateCoverSeed;
 /** The words on a CandidateShortlistQueue. */
 interface CandidateShortlistQueueLabels {
     /** The list's accessible name. */
@@ -119,8 +154,10 @@ interface CandidateShortlistQueueProps extends Omit<HTMLAttributes<HTMLElement>,
 }
 /**
  * The people of a shortlist as rows to pick from, for a review's list: each
- * row the kit's InteractiveCard (a button) holding the person's face, name and
- * headline, their grade, and Yes or No once they have one. The chosen row
+ * row the kit's InteractiveCard (a button) with the person's cover over their
+ * face, name and headline, their grade, and Yes or No once they have one. The
+ * cover is the one their card wears, in the same frame: their own, or the
+ * kit's stock banner dealt by the same seed. The chosen row
  * takes the card's selected border and is marked `aria-current`. The rows are
  * a list in a `nav` named by `labels.list` and marked
  * `data-slot="candidate-shortlist-queue"`.
@@ -169,4 +206,4 @@ interface CandidateShortlistReviewSummaryProps extends Omit<HTMLAttributes<HTMLE
  */
 declare function CandidateShortlistReviewSummary({ yes, no, onBack, onReviewAgain, titleLevel, labels: labelOverrides, ...props }: CandidateShortlistReviewSummaryProps): react.JSX.Element;
 
-export { CandidateShortlistQueue, type CandidateShortlistQueueItem, type CandidateShortlistQueueLabels, type CandidateShortlistQueueProps, CandidateShortlistReview, type CandidateShortlistReviewLabels, type CandidateShortlistReviewProps, CandidateShortlistReviewSummary, type CandidateShortlistReviewSummaryLabels, type CandidateShortlistReviewSummaryPerson, type CandidateShortlistReviewSummaryProps, SHORTLIST_SWIPE_DISTANCE, candidateShortlistQueueLabels, candidateShortlistReviewLabels, candidateShortlistReviewSummaryLabels };
+export { CandidateShortlistQueue, type CandidateShortlistQueueItem, type CandidateShortlistQueueLabels, type CandidateShortlistQueueProps, type CandidateShortlistQueueSeed, CandidateShortlistReview, CandidateShortlistReviewActions, type CandidateShortlistReviewActionsProps, type CandidateShortlistReviewLabels, type CandidateShortlistReviewProps, CandidateShortlistReviewSummary, type CandidateShortlistReviewSummaryLabels, type CandidateShortlistReviewSummaryPerson, type CandidateShortlistReviewSummaryProps, SHORTLIST_SWIPE_DISTANCE, candidateShortlistQueueLabels, candidateShortlistReviewLabels, candidateShortlistReviewSummaryLabels };

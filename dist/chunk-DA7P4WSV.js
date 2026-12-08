@@ -4,7 +4,7 @@ import {
 import {
   CandidateCoverHeader,
   candidateCoverSeed
-} from "./chunk-WJ22QD5G.js";
+} from "./chunk-KM4DXNHH.js";
 
 // src/recruit/candidate-review-card.tsx
 import { cn } from "@epicbagel/saas-kit/lib/utils";
@@ -47,6 +47,7 @@ function RecordReviewCard({
   const nameId = `${generatedId}-name`;
   const actionId = `${generatedId}-action`;
   const ruled = facts.length > 0 || insight != null;
+  const endsOnInsight = insight != null && (actions == null || actions === false);
   return /* @__PURE__ */ jsxs(
     InteractiveCard,
     {
@@ -136,14 +137,14 @@ function RecordReviewCard({
                 ) : null,
                 insight != null ? /* @__PURE__ */ jsxs(Fragment, { children: [
                   /* @__PURE__ */ jsx(Spacer, { size: "xs" }),
-                  /* @__PURE__ */ jsxs(PanelSection, { border: "bottom", surface: "muted", padding: "default", children: [
+                  /* @__PURE__ */ jsxs(PanelSection, { "data-slot": "candidate-review-card-insight", border: endsOnInsight ? "none" : "bottom", surface: "muted", padding: "default", children: [
                     /* @__PURE__ */ jsx(Text, { variant: "eyebrow", marginBottom: "sm", children: insight.label }),
                     /* @__PURE__ */ jsx(Text, { variant: "muted", size: "sm", children: insight.value })
                   ] })
                 ] }) : null
               ] }),
               actions,
-              /* @__PURE__ */ jsx(Spacer, { size: "md" })
+              endsOnInsight ? null : /* @__PURE__ */ jsx(Spacer, { size: "md" })
             ] })
           }
         )

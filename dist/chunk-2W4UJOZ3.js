@@ -1,6 +1,6 @@
 import {
   ClientSearchConversation
-} from "./chunk-IZO7RCJB.js";
+} from "./chunk-2TWOK4NS.js";
 import {
   ClientSearchBriefPanel,
   ClientSearchCallButton,
@@ -12,7 +12,7 @@ import {
   ClientSearchProgressPanel,
   ClientSearchQuestion,
   clientSearchLabels
-} from "./chunk-VAGNAI5Q.js";
+} from "./chunk-6MK5FZY7.js";
 import {
   SourcingTrace
 } from "./chunk-JVTDFZNJ.js";

@@ -6,7 +6,7 @@ import {
 } from "./chunk-YKEE5RQG.js";
 import {
   CandidateCoverHeader
-} from "./chunk-WJ22QD5G.js";
+} from "./chunk-KM4DXNHH.js";
 
 // src/recruit/candidate-inline-card.tsx
 import { FlexItem } from "@epicbagel/saas-kit/primitives/flex-item";

@@ -4,7 +4,7 @@ var _chunkK3VUGGWHcjs = require('./chunk-K3VUGGWH.cjs');
 
 
 
-var _chunkK4NZRRJKcjs = require('./chunk-K4NZRRJK.cjs');
+var _chunkI7ZMBYGAcjs = require('./chunk-I7ZMBYGA.cjs');
 
 // src/recruit/candidate-review-card.tsx
 var _utils = require('@epicbagel/saas-kit/lib/utils');
@@ -47,6 +47,7 @@ function RecordReviewCard({
   const nameId = `${generatedId}-name`;
   const actionId = `${generatedId}-action`;
   const ruled = facts.length > 0 || insight != null;
+  const endsOnInsight = insight != null && (actions == null || actions === false);
   return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0,
     _interactivecard.InteractiveCard,
     {
@@ -85,11 +86,11 @@ function RecordReviewCard({
             children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _stack.Stack, { gap: "none", height: "full", children: [
               /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _flexitem.FlexItem, { grow: true, minHeight: "zero", children: [
                 /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-                  _chunkK4NZRRJKcjs.CandidateCoverHeader,
+                  _chunkI7ZMBYGAcjs.CandidateCoverHeader,
                   {
                     cover,
                     coverFallback: "stock",
-                    coverSeed: _chunkK4NZRRJKcjs.candidateCoverSeed.call(void 0, coverSeed, name),
+                    coverSeed: _chunkI7ZMBYGAcjs.candidateCoverSeed.call(void 0, coverSeed, name),
                     coverSize,
                     padding: "lg",
                     children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0,
@@ -136,14 +137,14 @@ function RecordReviewCard({
                 ) : null,
                 insight != null ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _jsxruntime.Fragment, { children: [
                   /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _spacer.Spacer, { size: "xs" }),
-                  /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _panelsection.PanelSection, { border: "bottom", surface: "muted", padding: "default", children: [
+                  /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _panelsection.PanelSection, { "data-slot": "candidate-review-card-insight", border: endsOnInsight ? "none" : "bottom", surface: "muted", padding: "default", children: [
                     /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { variant: "eyebrow", marginBottom: "sm", children: insight.label }),
                     /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { variant: "muted", size: "sm", children: insight.value })
                   ] })
                 ] }) : null
               ] }),
               actions,
-              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _spacer.Spacer, { size: "md" })
+              endsOnInsight ? null : /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _spacer.Spacer, { size: "md" })
             ] })
           }
         )

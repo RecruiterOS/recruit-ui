@@ -2,9 +2,9 @@
 "use strict";Object.defineProperty(exports, "__esModule", {value: true});"use client";
 
 
-var _chunkB4SCNGSAcjs = require('../chunk-B4SCNGSA.cjs');
+var _chunkMGEFEDPXcjs = require('../chunk-MGEFEDPX.cjs');
 require('../chunk-K3VUGGWH.cjs');
-require('../chunk-K4NZRRJK.cjs');
+require('../chunk-I7ZMBYGA.cjs');
 
 
-exports.CandidatePipelineCard = _chunkB4SCNGSAcjs.CandidatePipelineCard;
+exports.CandidatePipelineCard = _chunkMGEFEDPXcjs.CandidatePipelineCard;

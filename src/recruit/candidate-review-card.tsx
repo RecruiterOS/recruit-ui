@@ -55,7 +55,11 @@ export interface CandidateReviewCardProps
   beforeFacts?: ReactNode;
   facts?: readonly CandidateReviewFact[];
   insight?: CandidateReviewFact;
-  /** Rendered verbatim so a caller-owned action section is never double padded. */
+  /**
+   * Rendered verbatim so a caller-owned action section is never double padded.
+   * Left out on a card with an `insight`, the insight ends the card: its
+   * surface runs to the card's edge, with no rule or strip under it.
+   */
   actions?: ReactNode;
   selected?: boolean;
   subdued?: boolean;
@@ -93,6 +97,7 @@ export function RecordReviewCard({
   const nameId = `${generatedId}-name`;
   const actionId = `${generatedId}-action`;
   const ruled = facts.length > 0 || insight != null;
+  const endsOnInsight = insight != null && (actions == null || actions === false);
 
   return (
     <InteractiveCard
@@ -195,7 +200,9 @@ export function RecordReviewCard({
             {insight != null ? (
               <>
                 <Spacer size="xs" />
-                <PanelSection border="bottom" surface="muted" padding="default">
+                {/* With no actions under it the insight ends the card: its
+                    surface runs to the card's edge, with no rule or strip after it. */}
+                <PanelSection data-slot="candidate-review-card-insight" border={endsOnInsight ? "none" : "bottom"} surface="muted" padding="default">
                   <Text variant="eyebrow" marginBottom="sm">
                     {insight.label}
                   </Text>
@@ -207,7 +214,7 @@ export function RecordReviewCard({
             ) : null}
           </FlexItem>
           {actions}
-          <Spacer size="md" />
+          {endsOnInsight ? null : <Spacer size="md" />}
         </Stack>
       </div>
     </InteractiveCard>
