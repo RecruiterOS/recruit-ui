@@ -30,7 +30,7 @@ import {
 } from "./chunk-RFN56L2I.js";
 import {
   CandidateProfileHeader
-} from "./chunk-D6N35K23.js";
+} from "./chunk-X2KY7534.js";
 import {
   useLatestCall
 } from "./chunk-WMD6M2IP.js";

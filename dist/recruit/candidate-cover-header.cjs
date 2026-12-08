@@ -2,9 +2,9 @@
 
 
 
-var _chunkK4NZRRJKcjs = require('../chunk-K4NZRRJK.cjs');
+var _chunkI7ZMBYGAcjs = require('../chunk-I7ZMBYGA.cjs');
 
 
 
 
-exports.CandidateCoverHeader = _chunkK4NZRRJKcjs.CandidateCoverHeader; exports.CandidateCoverImage = _chunkK4NZRRJKcjs.CandidateCoverImage; exports.candidateCoverSeed = _chunkK4NZRRJKcjs.candidateCoverSeed;
+exports.CandidateCoverHeader = _chunkI7ZMBYGAcjs.CandidateCoverHeader; exports.CandidateCoverImage = _chunkI7ZMBYGAcjs.CandidateCoverImage; exports.candidateCoverSeed = _chunkI7ZMBYGAcjs.candidateCoverSeed;

@@ -846,6 +846,9 @@ export function ClientSearchDeliveryReview({
                 name: person.name,
                 headline: person.headline,
                 avatar: person.avatar,
+                // The cover their card wears, over their row.
+                cover: person.cover,
+                coverSeed: person.coverSeed,
                 decision: person.decision ?? null,
               }))}
             />

@@ -1,6 +1,6 @@
 import {
   RecordReviewCard
-} from "./chunk-46LWWQYQ.js";
+} from "./chunk-DA7P4WSV.js";
 
 // src/recruit/prospect-card.tsx
 import { useState } from "react";

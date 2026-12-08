@@ -39,7 +39,7 @@ import {
 import {
   ClientProspectCard,
   ShortlistPreviewCard
-} from "../chunk-PKKH3NTY.js";
+} from "../chunk-PAHQVGSX.js";
 import {
   RecordActivityUndo,
   RecordQuickActions
@@ -64,10 +64,10 @@ import {
 } from "../chunk-VYIPKB27.js";
 import {
   ClientSearchPage
-} from "../chunk-RHT3FZIL.js";
+} from "../chunk-2W4UJOZ3.js";
 import {
   ClientSearchConversation
-} from "../chunk-IZO7RCJB.js";
+} from "../chunk-2TWOK4NS.js";
 import {
   ClientSearchBriefPanel,
   ClientSearchCallButton,
@@ -79,7 +79,7 @@ import {
   ClientSearchProgressPanel,
   ClientSearchQuestion,
   clientSearchLabels
-} from "../chunk-VAGNAI5Q.js";
+} from "../chunk-6MK5FZY7.js";
 import {
   SourcingTrace,
   sourcingStepShownStatus,
@@ -115,7 +115,7 @@ import {
 } from "../chunk-MJ6W4EZB.js";
 import {
   CandidateSharedProfile
-} from "../chunk-CF6ALGVM.js";
+} from "../chunk-KPLTULDO.js";
 import {
   CandidateShortlistCard,
   candidateShortlistCardLabels,
@@ -128,12 +128,13 @@ import {
 import {
   CandidateShortlistQueue,
   CandidateShortlistReview,
+  CandidateShortlistReviewActions,
   CandidateShortlistReviewSummary,
   SHORTLIST_SWIPE_DISTANCE,
   candidateShortlistQueueLabels,
   candidateShortlistReviewLabels,
   candidateShortlistReviewSummaryLabels
-} from "../chunk-F7QASOEP.js";
+} from "../chunk-A7FQHQKM.js";
 import {
   CandidateShortlist
 } from "../chunk-J6AD2LEO.js";
@@ -148,11 +149,11 @@ import {
 } from "../chunk-A4CA7P4F.js";
 import {
   CandidateRelationshipCard
-} from "../chunk-LL2XCMR7.js";
+} from "../chunk-IAUXBTO7.js";
 import {
   CandidateReviewCard,
   RecordReviewCard
-} from "../chunk-46LWWQYQ.js";
+} from "../chunk-DA7P4WSV.js";
 import {
   CandidateRoleMatchList,
   CandidateRoleMatchSummary
@@ -178,7 +179,7 @@ import {
   CandidateSharedProfileSwitcher,
   CandidateSharedProfileVoiceNote,
   candidateSharedProfileLabels
-} from "../chunk-CYZM7PVH.js";
+} from "../chunk-NI2OQMKK.js";
 import {
   CurrentCompanyLabel
 } from "../chunk-XTAH2XJR.js";
@@ -207,7 +208,7 @@ import {
 } from "../chunk-6DUL7U2Q.js";
 import {
   CandidateInlineCard
-} from "../chunk-4DUAZ46V.js";
+} from "../chunk-DBPNP46K.js";
 import {
   CandidateJobEvidence
 } from "../chunk-43WWASGQ.js";
@@ -229,10 +230,10 @@ import {
 } from "../chunk-3OWWB6XI.js";
 import {
   CandidatePipelineBoard
-} from "../chunk-VU3PA567.js";
+} from "../chunk-NBKAXMMS.js";
 import {
   CandidatePipelineCard
-} from "../chunk-ULQJ4EHP.js";
+} from "../chunk-5SLJODSX.js";
 import "../chunk-NBZS6VTO.js";
 import {
   CandidateDecisionOutcomeChoice,
@@ -328,13 +329,13 @@ import {
   CandidateProfileBody,
   CandidateProfileFooter,
   CandidateProfileHeader
-} from "../chunk-D6N35K23.js";
+} from "../chunk-X2KY7534.js";
 import "../chunk-WMD6M2IP.js";
 import {
   CandidateCoverHeader,
   CandidateCoverImage,
   candidateCoverSeed
-} from "../chunk-WJ22QD5G.js";
+} from "../chunk-KM4DXNHH.js";
 import {
   CandidatePipelineList,
   CandidateSummaryBullets
@@ -437,6 +438,7 @@ export {
   CandidateShortlistNote,
   CandidateShortlistQueue,
   CandidateShortlistReview,
+  CandidateShortlistReviewActions,
   CandidateShortlistReviewSummary,
   CandidateSignalList,
   CandidateSignalMenu,

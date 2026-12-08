@@ -1,3 +1,8 @@
+import {
+  CandidateCoverHeader,
+  candidateCoverSeed
+} from "./chunk-KM4DXNHH.js";
+
 // src/recruit/candidate-shortlist-review.tsx
 import { cn } from "@epicbagel/saas-kit/lib/utils";
 import { Badge } from "@epicbagel/saas-kit/primitives/badge";
@@ -16,11 +21,15 @@ import { Text } from "@epicbagel/saas-kit/primitives/text";
 import { useIsMobile } from "@epicbagel/saas-kit/hooks/use-mobile";
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, X } from "lucide-react";
 import {
+  createContext,
+  useContext,
   useEffect,
   useLayoutEffect,
-  useRef
+  useRef,
+  useState
 } from "react";
-import { jsx, jsxs } from "react/jsx-runtime";
+import { createPortal } from "react-dom";
+import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 var useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 var SHORTLIST_SWIPE_DISTANCE = 60;
 var SWIPE_HORIZONTAL_RATIO = 2;
@@ -60,6 +69,12 @@ function useSwipeNavigation(area, { enabled, onNext, onPrevious }) {
     }
   };
 }
+var ReviewActionsOutlet = createContext(void 0);
+function CandidateShortlistReviewActions({ children }) {
+  const outlet = useContext(ReviewActionsOutlet);
+  if (outlet === void 0) return /* @__PURE__ */ jsx(Fragment, { children });
+  return outlet ? createPortal(children, outlet) : null;
+}
 var candidateShortlistReviewLabels = {
   back: "Back",
   previous: "Previous person",
@@ -79,6 +94,7 @@ function CandidateShortlistReview({
   alert,
   children,
   footer,
+  actions,
   detailKey,
   detailLabel,
   autoFocus = false,
@@ -89,6 +105,7 @@ function CandidateShortlistReview({
   const labels = { ...candidateShortlistReviewLabels, ...labelOverrides };
   const isMobile = useIsMobile();
   const detailRef = useRef(null);
+  const [actionsOutlet, setActionsOutlet] = useState(null);
   const swiping = swipe && isMobile;
   const swipeHandlers = useSwipeNavigation(detailRef, { enabled: swiping, onNext, onPrevious });
   const shownKey = useRef(detailKey);
@@ -106,7 +123,7 @@ function CandidateShortlistReview({
     const active = document.activeElement;
     if (!active || active === document.body || detail.contains(active)) detail.focus({ preventScroll: true });
   }, [detailKey]);
-  return /* @__PURE__ */ jsxs(
+  return /* @__PURE__ */ jsx(ReviewActionsOutlet.Provider, { value: actionsOutlet, children: /* @__PURE__ */ jsxs(
     Stack,
     {
       "data-slot": "candidate-shortlist-review",
@@ -115,6 +132,7 @@ function CandidateShortlistReview({
       minHeight: "zero",
       overflow: "hidden",
       ...props,
+      className: cn("@container/shortlist-review", props.className),
       children: [
         /* @__PURE__ */ jsxs(
           Stack,
@@ -123,6 +141,7 @@ function CandidateShortlistReview({
             direction: "horizontal",
             gap: "compact",
             align: "center",
+            wrap: true,
             paddingX: "md",
             paddingY: "sm",
             children: [
@@ -133,16 +152,17 @@ function CandidateShortlistReview({
                 /* @__PURE__ */ jsx(Icon, { icon: ArrowLeft }),
                 labels.back
               ] }),
-              /* @__PURE__ */ jsxs(FlexItem, { grow: true, minWidth: "zero", children: [
+              /* @__PURE__ */ jsxs(FlexItem, { grow: true, minWidth: "zero", className: "basis-0", children: [
                 /* @__PURE__ */ jsx(Heading, { level: 3, as: `h${titleLevel}`, truncate: true, children: title }),
                 isMobile ? /* @__PURE__ */ jsx(Text, { variant: "small", tone: "muted", truncate: true, children: progressText }) : subtitle != null && subtitle !== false ? /* @__PURE__ */ jsx(Text, { variant: "small", tone: "muted", truncate: true, children: subtitle }) : null
               ] }),
               isMobile ? null : (
                 // Sized by the header row itself, so it never spills over the
-                // buttons; squeezed, the bar gives way first, then the words.
-                /* @__PURE__ */ jsx(FlexItem, { "data-slot": "candidate-shortlist-review-progress", basis: "md", minWidth: "zero", overflow: "hidden", children: /* @__PURE__ */ jsxs(Stack, { direction: "horizontal", gap: "sm", align: "center", children: [
-                  /* @__PURE__ */ jsx(Text, { as: "span", variant: "small", tone: "muted", whitespace: "nowrap", truncate: true, children: progressText }),
-                  /* @__PURE__ */ jsx(FlexItem, { grow: true, minWidth: "zero", children: /* @__PURE__ */ jsx(
+                // buttons. The words sit over the bar and start where it starts,
+                // which leaves the row's width to the actions beside it.
+                /* @__PURE__ */ jsx(FlexItem, { "data-slot": "candidate-shortlist-review-progress", basis: "sm", minWidth: "zero", overflow: "hidden", children: /* @__PURE__ */ jsxs(Stack, { gap: "none", children: [
+                  /* @__PURE__ */ jsx(Text, { as: "span", display: "block", variant: "small", tone: "muted", whitespace: "nowrap", truncate: true, children: progressText }),
+                  /* @__PURE__ */ jsx(
                     Progress,
                     {
                       value: percent,
@@ -151,8 +171,20 @@ function CandidateShortlistReview({
                       "aria-valuenow": percent,
                       "aria-valuetext": progressText
                     }
-                  ) })
+                  )
                 ] }) })
+              ),
+              /* @__PURE__ */ jsx(
+                Stack,
+                {
+                  ref: setActionsOutlet,
+                  "data-slot": "candidate-shortlist-review-actions",
+                  direction: "horizontal",
+                  gap: "sm",
+                  align: "center",
+                  className: "order-last basis-full empty:hidden @5xl/shortlist-review:order-none @5xl/shortlist-review:shrink-0 @5xl/shortlist-review:basis-auto",
+                  children: actions
+                }
               ),
               /* @__PURE__ */ jsxs(Stack, { direction: "horizontal", gap: "xs", shrink: false, children: [
                 /* @__PURE__ */ jsx(Button, { type: "button", variant: "outline", size: "icon", "aria-label": labels.previous, title: labels.previous, disabled: !onPrevious, onClick: onPrevious, children: /* @__PURE__ */ jsx(Icon, { icon: ChevronLeft }) }),
@@ -191,7 +223,7 @@ function CandidateShortlistReview({
         ] })
       ]
     }
-  );
+  ) });
 }
 var candidateShortlistQueueLabels = {
   list: "People in this shortlist",
@@ -211,29 +243,41 @@ function CandidateShortlistQueue({
     return /* @__PURE__ */ jsx(ListItem, { children: /* @__PURE__ */ jsx(
       InteractiveCard,
       {
+        as: "div",
         "data-slot": "candidate-shortlist-queue-item",
         selected: current,
         onClick: () => onSelect(item.id),
-        padding: "row",
+        clip: true,
         radius: "lg",
         borderWidth: "thin",
         display: "block",
         textSize: "sm",
-        children: /* @__PURE__ */ jsxs(Stack, { as: "span", direction: "horizontal", gap: "compact", align: "center", children: [
-          item.avatar,
-          /* @__PURE__ */ jsxs(Stack, { as: "span", gap: "none", grow: true, minWidth: "zero", children: [
-            /* @__PURE__ */ jsx(Text, { as: "span", display: "block", variant: "inherit", weight: current ? "semibold" : "medium", truncate: true, children: item.name }),
-            item.headline != null ? /* @__PURE__ */ jsx(Text, { as: "span", display: "block", variant: "small", tone: "muted", truncate: true, children: item.headline }) : null
-          ] }),
-          item.grade,
-          item.decision === "yes" ? /* @__PURE__ */ jsxs(Badge, { as: "span", variant: "secondary", size: "micro-compact", gap: "xs", weight: "semibold", shrink: true, children: [
-            /* @__PURE__ */ jsx(Icon, { icon: Check, size: "xs" }),
-            labels.yes
-          ] }) : item.decision === "no" ? /* @__PURE__ */ jsxs(Badge, { as: "span", variant: "outline", size: "micro-compact", gap: "xs", weight: "semibold", shrink: true, children: [
-            /* @__PURE__ */ jsx(Icon, { icon: X, size: "xs" }),
-            labels.no
-          ] }) : null
-        ] })
+        className: "cursor-pointer",
+        children: /* @__PURE__ */ jsx(
+          CandidateCoverHeader,
+          {
+            cover: item.cover,
+            coverFallback: "stock",
+            coverSeed: candidateCoverSeed(item.coverSeed, item.name),
+            coverSize: "strip",
+            padding: "row",
+            children: /* @__PURE__ */ jsxs(Stack, { direction: "horizontal", gap: "compact", align: "center", children: [
+              item.avatar,
+              /* @__PURE__ */ jsxs(Stack, { gap: "none", grow: true, minWidth: "zero", children: [
+                /* @__PURE__ */ jsx(Text, { as: "span", display: "block", variant: "inherit", weight: current ? "semibold" : "medium", truncate: true, children: item.name }),
+                item.headline != null ? /* @__PURE__ */ jsx(Text, { as: "span", display: "block", variant: "small", tone: "muted", truncate: true, children: item.headline }) : null
+              ] }),
+              item.grade,
+              item.decision === "yes" ? /* @__PURE__ */ jsxs(Badge, { as: "span", variant: "secondary", size: "micro-compact", gap: "xs", weight: "semibold", shrink: true, children: [
+                /* @__PURE__ */ jsx(Icon, { icon: Check, size: "xs" }),
+                labels.yes
+              ] }) : item.decision === "no" ? /* @__PURE__ */ jsxs(Badge, { as: "span", variant: "outline", size: "micro-compact", gap: "xs", weight: "semibold", shrink: true, children: [
+                /* @__PURE__ */ jsx(Icon, { icon: X, size: "xs" }),
+                labels.no
+              ] }) : null
+            ] })
+          }
+        )
       }
     ) }, item.id);
   }) }) });
@@ -286,6 +330,7 @@ function CandidateShortlistReviewSummary({
 
 export {
   SHORTLIST_SWIPE_DISTANCE,
+  CandidateShortlistReviewActions,
   candidateShortlistReviewLabels,
   CandidateShortlistReview,
   candidateShortlistQueueLabels,

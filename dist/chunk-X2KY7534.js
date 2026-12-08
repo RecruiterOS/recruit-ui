@@ -1,7 +1,7 @@
 import {
   CandidateCoverHeader,
   candidateCoverSeed
-} from "./chunk-WJ22QD5G.js";
+} from "./chunk-KM4DXNHH.js";
 
 // src/recruit/candidate-profile.tsx
 import { cn } from "@epicbagel/saas-kit/lib/utils";

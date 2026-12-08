@@ -2,11 +2,11 @@
 "use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _nullishCoalesce(lhs, rhsFn) { if (lhs != null) { return lhs; } else { return rhsFn(); } } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }"use client";
 
 
-var _chunkNJXTXXXFcjs = require('./chunk-NJXTXXXF.cjs');
+var _chunkCS3YK3YGcjs = require('./chunk-CS3YK3YG.cjs');
 
 
 var _chunkX6GX3U3Xcjs = require('./chunk-X6GX3U3X.cjs');
-require('./chunk-K4NZRRJK.cjs');
+require('./chunk-I7ZMBYGA.cjs');
 
 
 var _chunkJ4LAJRRHcjs = require('./chunk-J4LAJRRH.cjs');
@@ -38,7 +38,7 @@ function WorkflowCandidateHeader({ name, media, role, eyebrow }) {
   const banner = media.bannerUrl;
   const cover = banner && banner !== failedBanner ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _image.Image, { src: banner, alt: "", fit: "cover", onError: () => setFailedBanner(banner) }) : void 0;
   return /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-    _chunkNJXTXXXFcjs.CandidateProfileHeader,
+    _chunkCS3YK3YGcjs.CandidateProfileHeader,
     {
       name,
       avatar: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _personavatar.PersonAvatar, { name, photoUrl: media.photoUrl, size: 48, decorative: true }),

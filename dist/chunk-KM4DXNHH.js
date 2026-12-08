@@ -17,17 +17,19 @@ function CandidateCoverImage({
     className: cn(
       "w-full overflow-hidden bg-muted [&_img]:h-full [&_img]:w-full [&_img]:object-cover [&_img]:object-center",
       size === "compact" && "relative aspect-[4/1] max-h-[96px]",
+      size === "strip" && "relative aspect-[6/1]",
       softenUntilHover && "[&_img]:opacity-75 [&_img]:grayscale-[0.2] group-hover:[&_img]:opacity-100 group-hover:[&_img]:grayscale-0",
       className
     ),
     ...props
   };
-  return size === "compact" ? /* @__PURE__ */ jsx("div", { ...frameProps, children }) : /* @__PURE__ */ jsx(AspectRatio, { ratio: 4, ...frameProps, children });
+  return size === "compact" || size === "strip" ? /* @__PURE__ */ jsx("div", { ...frameProps, children }) : /* @__PURE__ */ jsx(AspectRatio, { ratio: 4, ...frameProps, children });
 }
 function candidateCoverSeed(seed, name) {
   if (seed !== void 0) return seed;
   return typeof name === "string" || typeof name === "number" ? name : null;
 }
+var ROW_PADDING = "px-3 py-2";
 var DIALOG_PADDING = "p-4";
 function CandidateCoverHeader({
   cover,
@@ -56,8 +58,8 @@ function CandidateCoverHeader({
           PanelSection,
           {
             as: "div",
-            padding: padding === "none" || padding === "dialog" ? "none" : padding === "compact" ? "compact" : "default",
-            className: cn(padding === "card-header" && "pb-3 pt-5", padding === "dialog" && DIALOG_PADDING),
+            padding: padding === "none" || padding === "dialog" || padding === "row" ? "none" : padding === "compact" ? "compact" : "default",
+            className: cn(padding === "card-header" && "pb-3 pt-5", padding === "dialog" && DIALOG_PADDING, padding === "row" && ROW_PADDING),
             children
           }
         )

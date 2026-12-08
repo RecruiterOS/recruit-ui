@@ -2,11 +2,11 @@
 
 
 
-var _chunkZLT36ZKUcjs = require('../chunk-ZLT36ZKU.cjs');
-require('../chunk-6CAKWJG4.cjs');
+var _chunkXQASBM2Qcjs = require('../chunk-XQASBM2Q.cjs');
+require('../chunk-5PC724SH.cjs');
 require('../chunk-K3VUGGWH.cjs');
-require('../chunk-K4NZRRJK.cjs');
+require('../chunk-I7ZMBYGA.cjs');
 
 
 
-exports.ClientProspectCard = _chunkZLT36ZKUcjs.ClientProspectCard; exports.ShortlistPreviewCard = _chunkZLT36ZKUcjs.ShortlistPreviewCard;
+exports.ClientProspectCard = _chunkXQASBM2Qcjs.ClientProspectCard; exports.ShortlistPreviewCard = _chunkXQASBM2Qcjs.ShortlistPreviewCard;

@@ -17,16 +17,25 @@ import { Text } from "@epicbagel/saas-kit/primitives/text";
 import { useIsMobile } from "@epicbagel/saas-kit/hooks/use-mobile";
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, X } from "lucide-react";
 import {
+  createContext,
+  useContext,
   useEffect,
   useLayoutEffect,
   useRef,
+  useState,
   type HTMLAttributes,
   type Key,
   type ReactNode,
   type RefObject,
   type TouchEvent,
 } from "react";
+import { createPortal } from "react-dom";
 
+import {
+  CandidateCoverHeader,
+  candidateCoverSeed,
+  type CandidateCoverSeed,
+} from "./candidate-cover-header";
 import type { CandidateShortlistProgress } from "./candidate-shortlist-card";
 
 // A layout effect in the browser; nothing on a server, where there is nothing to scroll or focus.
@@ -96,6 +105,31 @@ function useSwipeNavigation(
   };
 }
 
+/**
+ * Where a review's header draws its actions: the element, `null` until the
+ * header has drawn, or `undefined` outside any review.
+ */
+const ReviewActionsOutlet = createContext<HTMLElement | null | undefined>(undefined);
+
+export interface CandidateShortlistReviewActionsProps {
+  /** The controls, in order, such as a CandidateDecisionBar. */
+  children?: ReactNode;
+}
+
+/**
+ * Puts its children in the header of the CandidateShortlistReview it is drawn
+ * inside, from anywhere under it: the chosen person's Yes and No, kept at the
+ * top while their card scrolls. The host draws it where the controls' state
+ * lives (beside the person's card, not inside a clickable one: a click on a
+ * control still travels up through where it was drawn). Outside a review the
+ * children are drawn in place.
+ */
+export function CandidateShortlistReviewActions({ children }: CandidateShortlistReviewActionsProps) {
+  const outlet = useContext(ReviewActionsOutlet);
+  if (outlet === undefined) return <>{children}</>;
+  return outlet ? createPortal(children, outlet) : null;
+}
+
 /** The words on a CandidateShortlistReview's header. */
 export interface CandidateShortlistReviewLabels {
   /** The way back to where the review opened from. */
@@ -147,6 +181,14 @@ export interface CandidateShortlistReviewProps
   /** Under the detail, such as a control that moves on without deciding. */
   footer?: ReactNode;
   /**
+   * The header's actions, such as the chosen person's Yes and No: after the
+   * progress where the header has room for them, on a row of their own under
+   * it where it hasn't (a phone, a narrow pane). A control whose state lives
+   * under the detail is drawn there through CandidateShortlistReviewActions
+   * instead; both land in the same place.
+   */
+  actions?: ReactNode;
+  /**
    * Names what the detail shows, such as the chosen person's id. When it
    * changes, the detail scrolls back to its top, and focus that was in the
    * detail (or was lost with it) moves to the detail, so a keyboard carries
@@ -175,8 +217,8 @@ export interface CandidateShortlistReviewProps
 
 /**
  * Reviewing a shortlist one person at a time, as a view of its own: a header
- * with a way back, the shortlist's name, how many are decided (in words and a
- * thin bar) and previous and next buttons; under it the list of people
+ * with a way back, the shortlist's name, how many are decided (in words over a
+ * thin bar), the host's actions and previous and next buttons; under it the list of people
  * beside the detail the host draws, usually the chosen person's card. It
  * fills its container's height, the header staying put while the list and
  * the detail each scroll, so it needs a container with a height of its own.
@@ -200,6 +242,7 @@ export function CandidateShortlistReview({
   alert,
   children,
   footer,
+  actions,
   detailKey,
   detailLabel,
   autoFocus = false,
@@ -210,6 +253,7 @@ export function CandidateShortlistReview({
   const labels = { ...candidateShortlistReviewLabels, ...labelOverrides };
   const isMobile = useIsMobile();
   const detailRef = useRef<HTMLDivElement>(null);
+  const [actionsOutlet, setActionsOutlet] = useState<HTMLElement | null>(null);
   const swiping = swipe && isMobile;
   const swipeHandlers = useSwipeNavigation(detailRef, { enabled: swiping, onNext, onPrevious });
   const shownKey = useRef(detailKey);
@@ -232,6 +276,7 @@ export function CandidateShortlistReview({
   }, [detailKey]);
 
   return (
+    <ReviewActionsOutlet.Provider value={actionsOutlet}>
     <Stack
       data-slot="candidate-shortlist-review"
       gap="none"
@@ -239,6 +284,8 @@ export function CandidateShortlistReview({
       minHeight="zero"
       overflow="hidden"
       {...props}
+      // The header's actions go by the review's own width, not the window's.
+      className={cn("@container/shortlist-review", props.className)}
     >
       {/* No rule of its own: the panels under it start with theirs. */}
       <Stack
@@ -246,6 +293,7 @@ export function CandidateShortlistReview({
         direction="horizontal"
         gap="compact"
         align="center"
+        wrap
         paddingX="md"
         paddingY="sm"
       >
@@ -260,7 +308,8 @@ export function CandidateShortlistReview({
             {labels.back}
           </Button>
         )}
-        <FlexItem grow minWidth="zero">
+        {/* From nothing, so a long title is cut short and never wraps the row. */}
+        <FlexItem grow minWidth="zero" className="basis-0">
           <Heading level={3} as={`h${titleLevel}`} truncate>{title}</Heading>
           {isMobile ? (
             <Text variant="small" tone="muted" truncate>{progressText}</Text>
@@ -270,22 +319,34 @@ export function CandidateShortlistReview({
         </FlexItem>
         {isMobile ? null : (
           // Sized by the header row itself, so it never spills over the
-          // buttons; squeezed, the bar gives way first, then the words.
-          <FlexItem data-slot="candidate-shortlist-review-progress" basis="md" minWidth="zero" overflow="hidden">
-            <Stack direction="horizontal" gap="sm" align="center">
-              <Text as="span" variant="small" tone="muted" whitespace="nowrap" truncate>{progressText}</Text>
-              <FlexItem grow minWidth="zero">
-                <Progress
-                  value={percent}
-                  className="h-1"
-                  aria-label={labels.progressBar}
-                  aria-valuenow={percent}
-                  aria-valuetext={progressText}
-                />
-              </FlexItem>
+          // buttons. The words sit over the bar and start where it starts,
+          // which leaves the row's width to the actions beside it.
+          <FlexItem data-slot="candidate-shortlist-review-progress" basis="sm" minWidth="zero" overflow="hidden">
+            <Stack gap="none">
+              <Text as="span" display="block" variant="small" tone="muted" whitespace="nowrap" truncate>{progressText}</Text>
+              <Progress
+                value={percent}
+                className="h-1"
+                aria-label={labels.progressBar}
+                aria-valuenow={percent}
+                aria-valuetext={progressText}
+              />
             </Stack>
           </FlexItem>
         )}
+        {/* The host's actions, and those drawn through CandidateShortlistReviewActions.
+            A row of their own under the header until the review is wide enough
+            to hold them beside the progress; nothing at all while empty. */}
+        <Stack
+          ref={setActionsOutlet}
+          data-slot="candidate-shortlist-review-actions"
+          direction="horizontal"
+          gap="sm"
+          align="center"
+          className="order-last basis-full empty:hidden @5xl/shortlist-review:order-none @5xl/shortlist-review:shrink-0 @5xl/shortlist-review:basis-auto"
+        >
+          {actions}
+        </Stack>
         <Stack direction="horizontal" gap="xs" shrink={false}>
           <Button type="button" variant="outline" size="icon" aria-label={labels.previous} title={labels.previous} disabled={!onPrevious} onClick={onPrevious}>
             <Icon icon={ChevronLeft} />
@@ -334,6 +395,7 @@ export function CandidateShortlistReview({
         </Stack>
       </Stack>
     </Stack>
+    </ReviewActionsOutlet.Provider>
   );
 }
 
@@ -346,11 +408,25 @@ export interface CandidateShortlistQueueItem {
   headline?: ReactNode;
   /** Their face, as media the host owns, such as the kit's PersonAvatar. */
   avatar?: ReactNode;
+  /**
+   * Their own cover, as media the host owns, over the row. Left out, the
+   * kit's stock banner is drawn in its place, so every row is the same
+   * height; `null` draws no cover.
+   */
+  cover?: ReactNode | null;
+  /**
+   * Deals the stock banner its design, the same one their card gets: the
+   * person's id, say. Left out, the name is the seed where it is plain text.
+   */
+  coverSeed?: CandidateShortlistQueueSeed;
   /** Their grade, such as a compact CandidateGradeBadge. */
   grade?: ReactNode;
   /** Their recorded answer, shown at the row's end. Left out (or null), they are still to decide. */
   decision?: "yes" | "no" | null;
 }
+
+/** What deals a queue row's stock banner its design; see `CandidateCoverSeed`. */
+export type CandidateShortlistQueueSeed = CandidateCoverSeed;
 
 /** The words on a CandidateShortlistQueue. */
 export interface CandidateShortlistQueueLabels {
@@ -377,8 +453,10 @@ export interface CandidateShortlistQueueProps
 
 /**
  * The people of a shortlist as rows to pick from, for a review's list: each
- * row the kit's InteractiveCard (a button) holding the person's face, name and
- * headline, their grade, and Yes or No once they have one. The chosen row
+ * row the kit's InteractiveCard (a button) with the person's cover over their
+ * face, name and headline, their grade, and Yes or No once they have one. The
+ * cover is the one their card wears, in the same frame: their own, or the
+ * kit's stock banner dealt by the same seed. The chosen row
  * takes the card's selected border and is marked `aria-current`. The rows are
  * a list in a `nav` named by `labels.list` and marked
  * `data-slot="candidate-shortlist-queue"`.
@@ -399,38 +477,48 @@ export function CandidateShortlistQueue({
           return (
             <ListItem key={item.id}>
               <InteractiveCard
+                as="div"
                 data-slot="candidate-shortlist-queue-item"
                 selected={current}
                 onClick={() => onSelect(item.id)}
-                padding="row"
+                clip
                 radius="lg"
                 borderWidth="thin"
                 display="block"
                 textSize="sm"
+                className="cursor-pointer"
               >
-                <Stack as="span" direction="horizontal" gap="compact" align="center">
-                  {item.avatar}
-                  <Stack as="span" gap="none" grow minWidth="zero">
-                    <Text as="span" display="block" variant="inherit" weight={current ? "semibold" : "medium"} truncate>
-                      {item.name}
-                    </Text>
-                    {item.headline != null ? (
-                      <Text as="span" display="block" variant="small" tone="muted" truncate>{item.headline}</Text>
+                <CandidateCoverHeader
+                  cover={item.cover}
+                  coverFallback="stock"
+                  coverSeed={candidateCoverSeed(item.coverSeed, item.name)}
+                  coverSize="strip"
+                  padding="row"
+                >
+                  <Stack direction="horizontal" gap="compact" align="center">
+                    {item.avatar}
+                    <Stack gap="none" grow minWidth="zero">
+                      <Text as="span" display="block" variant="inherit" weight={current ? "semibold" : "medium"} truncate>
+                        {item.name}
+                      </Text>
+                      {item.headline != null ? (
+                        <Text as="span" display="block" variant="small" tone="muted" truncate>{item.headline}</Text>
+                      ) : null}
+                    </Stack>
+                    {item.grade}
+                    {item.decision === "yes" ? (
+                      <Badge as="span" variant="secondary" size="micro-compact" gap="xs" weight="semibold" shrink>
+                        <Icon icon={Check} size="xs" />
+                        {labels.yes}
+                      </Badge>
+                    ) : item.decision === "no" ? (
+                      <Badge as="span" variant="outline" size="micro-compact" gap="xs" weight="semibold" shrink>
+                        <Icon icon={X} size="xs" />
+                        {labels.no}
+                      </Badge>
                     ) : null}
                   </Stack>
-                  {item.grade}
-                  {item.decision === "yes" ? (
-                    <Badge as="span" variant="secondary" size="micro-compact" gap="xs" weight="semibold" shrink>
-                      <Icon icon={Check} size="xs" />
-                      {labels.yes}
-                    </Badge>
-                  ) : item.decision === "no" ? (
-                    <Badge as="span" variant="outline" size="micro-compact" gap="xs" weight="semibold" shrink>
-                      <Icon icon={X} size="xs" />
-                      {labels.no}
-                    </Badge>
-                  ) : null}
-                </Stack>
+                </CandidateCoverHeader>
               </InteractiveCard>
             </ListItem>
           );

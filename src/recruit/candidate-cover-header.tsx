@@ -8,13 +8,17 @@ export interface CandidateCoverImageProps
   extends HTMLAttributes<HTMLDivElement> {
   /** Caller-owned media. The host owns source resolution and alt text. */
   children?: ReactNode;
-  /** `compact` keeps the 4:1 ratio until the frame reaches 96px high. */
+  /**
+   * `compact` keeps the 4:1 ratio until the frame reaches 96px high. `strip`
+   * is a 6:1 band, for a row in a list of people, where 4:1 would leave room
+   * for half as many.
+   */
   size?: CandidateCoverImageSize;
   softenUntilHover?: boolean;
 }
 
-/** The shared cover's height: its full ratio, or capped for a condensed card. */
-export type CandidateCoverImageSize = "default" | "compact";
+/** The shared cover's height: its full ratio, capped for a condensed card, or a band over a list row. */
+export type CandidateCoverImageSize = "default" | "compact" | "strip";
 
 /** A stable 4:1 media frame that performs no fetching or URL resolution. */
 export function CandidateCoverImage({
@@ -31,6 +35,7 @@ export function CandidateCoverImage({
     className: cn(
       "w-full overflow-hidden bg-muted [&_img]:h-full [&_img]:w-full [&_img]:object-cover [&_img]:object-center",
       size === "compact" && "relative aspect-[4/1] max-h-[96px]",
+      size === "strip" && "relative aspect-[6/1]",
       softenUntilHover &&
         "[&_img]:opacity-75 [&_img]:grayscale-[0.2] group-hover:[&_img]:opacity-100 group-hover:[&_img]:grayscale-0",
       className,
@@ -39,7 +44,7 @@ export function CandidateCoverImage({
   };
   // Radix reserves its height on an outer padding wrapper. Native aspect-ratio
   // lets max-height cap the actual layout space, rather than just its image.
-  return size === "compact" ? (
+  return size === "compact" || size === "strip" ? (
     <div {...frameProps}>{children}</div>
   ) : (
     <AspectRatio ratio={4} {...frameProps}>{children}</AspectRatio>
@@ -95,13 +100,17 @@ export interface CandidateCoverHeaderProps
    * pads; with no cover the header then doesn't clip, so a focus ring at its
    * edge stays whole. `dialog` pads it like the kit's dialog header (16px), so
    * as a CandidateProfileDialog's `header` it starts at the body's left edge.
+   * `row` is a list row's: 12px at the sides, 8px above and below.
    */
   padding?: CandidateCoverHeaderPadding;
   softenCoverUntilHover?: boolean;
 }
 
 /** The space a CandidateCoverHeader leaves around the identity. */
-export type CandidateCoverHeaderPadding = "compact" | "card-header" | "lg" | "dialog" | "none";
+export type CandidateCoverHeaderPadding = "compact" | "card-header" | "lg" | "dialog" | "row" | "none";
+
+/** `row`: the kit's InteractiveCard `row` padding, for a row that wears a cover. */
+const ROW_PADDING = "px-3 py-2";
 
 /**
  * `dialog`: the kit's ResponsiveDialogHeader padding. Its inline padding is
@@ -152,8 +161,8 @@ export function CandidateCoverHeader({
       )}
       <PanelSection
         as="div"
-        padding={padding === "none" || padding === "dialog" ? "none" : padding === "compact" ? "compact" : "default"}
-        className={cn(padding === "card-header" && "pb-3 pt-5", padding === "dialog" && DIALOG_PADDING)}
+        padding={padding === "none" || padding === "dialog" || padding === "row" ? "none" : padding === "compact" ? "compact" : "default"}
+        className={cn(padding === "card-header" && "pb-3 pt-5", padding === "dialog" && DIALOG_PADDING, padding === "row" && ROW_PADDING)}
       >
         {children}
       </PanelSection>

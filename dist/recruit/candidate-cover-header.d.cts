@@ -4,12 +4,16 @@ import { HTMLAttributes, ReactNode } from 'react';
 interface CandidateCoverImageProps extends HTMLAttributes<HTMLDivElement> {
     /** Caller-owned media. The host owns source resolution and alt text. */
     children?: ReactNode;
-    /** `compact` keeps the 4:1 ratio until the frame reaches 96px high. */
+    /**
+     * `compact` keeps the 4:1 ratio until the frame reaches 96px high. `strip`
+     * is a 6:1 band, for a row in a list of people, where 4:1 would leave room
+     * for half as many.
+     */
     size?: CandidateCoverImageSize;
     softenUntilHover?: boolean;
 }
-/** The shared cover's height: its full ratio, or capped for a condensed card. */
-type CandidateCoverImageSize = "default" | "compact";
+/** The shared cover's height: its full ratio, capped for a condensed card, or a band over a list row. */
+type CandidateCoverImageSize = "default" | "compact" | "strip";
 /** A stable 4:1 media frame that performs no fetching or URL resolution. */
 declare function CandidateCoverImage({ children, size, softenUntilHover, className, ...props }: CandidateCoverImageProps): react.JSX.Element | null;
 /**
@@ -51,12 +55,13 @@ interface CandidateCoverHeaderProps extends HTMLAttributes<HTMLDivElement> {
      * pads; with no cover the header then doesn't clip, so a focus ring at its
      * edge stays whole. `dialog` pads it like the kit's dialog header (16px), so
      * as a CandidateProfileDialog's `header` it starts at the body's left edge.
+     * `row` is a list row's: 12px at the sides, 8px above and below.
      */
     padding?: CandidateCoverHeaderPadding;
     softenCoverUntilHover?: boolean;
 }
 /** The space a CandidateCoverHeader leaves around the identity. */
-type CandidateCoverHeaderPadding = "compact" | "card-header" | "lg" | "dialog" | "none";
+type CandidateCoverHeaderPadding = "compact" | "card-header" | "lg" | "dialog" | "row" | "none";
 /** One cover-and-identity hierarchy shared by candidate cards and profiles. */
 declare function CandidateCoverHeader({ cover, coverFallback, coverSeed, coverSize, children, padding, softenCoverUntilHover, className, ...props }: CandidateCoverHeaderProps): react.JSX.Element;
 

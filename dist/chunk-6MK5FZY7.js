@@ -17,13 +17,13 @@ import {
   CandidateShortlistQueue,
   CandidateShortlistReview,
   CandidateShortlistReviewSummary
-} from "./chunk-F7QASOEP.js";
+} from "./chunk-A7FQHQKM.js";
 import {
   CandidateShortlist
 } from "./chunk-J6AD2LEO.js";
 import {
   CandidateReviewCard
-} from "./chunk-46LWWQYQ.js";
+} from "./chunk-DA7P4WSV.js";
 import {
   COARSE_POINTER_TOUCH_TARGET
 } from "./chunk-YKEE5RQG.js";
@@ -449,6 +449,9 @@ function ClientSearchDeliveryReview({
             name: person.name,
             headline: person.headline,
             avatar: person.avatar,
+            // The cover their card wears, over their row.
+            cover: person.cover,
+            coverSeed: person.coverSeed,
             decision: person.decision ?? null
           }))
         }

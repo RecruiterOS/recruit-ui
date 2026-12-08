@@ -6,6 +6,7 @@ import { candidateShortlistProgress } from "./candidate-shortlist-card";
 import {
   CandidateShortlistQueue,
   CandidateShortlistReview,
+  CandidateShortlistReviewActions,
   CandidateShortlistReviewSummary,
 } from "./candidate-shortlist-review";
 
@@ -47,10 +48,14 @@ describe("CandidateShortlistReview", () => {
     const header = root.querySelector("[data-slot='candidate-shortlist-review-header']")!;
     const heading = within(header as HTMLElement).getByRole("heading", { level: 1, name: "Example shortlist" });
     expect(within(header as HTMLElement).getByText("Fictional Engineer, Example City")).toBeInTheDocument();
-    // Beside the bar, at a desktop's width.
-    expect(within(header as HTMLElement).getAllByText("2 of 6 decided")).toHaveLength(1);
+    // Over the bar, at a desktop's width: the words, then the bar under them, in one column.
+    const words = within(header as HTMLElement).getAllByText("2 of 6 decided");
+    expect(words).toHaveLength(1);
     const bar = within(header as HTMLElement).getByRole("progressbar", { name: "Decided" });
     expect(bar).toHaveAttribute("aria-valuenow", "33");
+    expect(bar.parentElement).toBe(words[0]!.parentElement);
+    expect(bar.parentElement).toHaveClass("flex-col");
+    expect(follows(bar, words[0]!)).toBe(true);
     // The progress is one of the header row's own items, sized by the row and
     // allowed to give way, so it never spills over the previous and next buttons.
     const progress = header.querySelector("[data-slot='candidate-shortlist-review-progress']")!;
@@ -125,6 +130,63 @@ describe("CandidateShortlistReview", () => {
     expect(screen.getByRole("button", { name: "Next person" })).toBeDisabled();
     expect(screen.getByRole("heading", { level: 2, name: "Example shortlist" })).toBeInTheDocument();
     expect(container.querySelector("[data-slot='candidate-shortlist-review-list']")).toBeNull();
+  });
+
+  it("draws the host's actions in the header, after the progress and before previous and next, and nothing while there are none", () => {
+    const { container, rerender } = render(
+      <CandidateShortlistReview title="Example shortlist" progress={candidateShortlistProgress(3)} onBack={() => undefined} actions={<button type="button">Yes</button>}>
+        <p>Fictional card</p>
+      </CandidateShortlistReview>,
+    );
+    const header = container.querySelector("[data-slot='candidate-shortlist-review-header']")!;
+    const actions = header.querySelector("[data-slot='candidate-shortlist-review-actions']")!;
+    expect(actions.parentElement).toBe(header);
+    const yes = within(actions as HTMLElement).getByRole("button", { name: "Yes" });
+    expect(follows(yes, within(header as HTMLElement).getByRole("progressbar"))).toBe(true);
+    expect(follows(screen.getByRole("button", { name: "Previous person" }), yes)).toBe(true);
+    // A row of its own under the header until the review is wide enough, and gone while empty.
+    expect(actions).toHaveClass("order-last", "basis-full", "empty:hidden", "@5xl/shortlist-review:order-none", "@5xl/shortlist-review:basis-auto");
+    expect(container.querySelector("[data-slot='candidate-shortlist-review']")).toHaveClass("@container/shortlist-review");
+
+    rerender(
+      <CandidateShortlistReview title="Example shortlist" progress={candidateShortlistProgress(3)} onBack={() => undefined}>
+        <p>Fictional card</p>
+      </CandidateShortlistReview>,
+    );
+    expect(header.querySelector("[data-slot='candidate-shortlist-review-actions']")).toBeEmptyDOMElement();
+  });
+
+  it("puts CandidateShortlistReviewActions drawn under the detail in the header, and their clicks reach the host", async () => {
+    const onYes = vi.fn();
+    const onDetailClick = vi.fn();
+    const { container } = render(
+      <CandidateShortlistReview title="Example shortlist" progress={candidateShortlistProgress(3)} onBack={() => undefined} detailLabel="Alex Example">
+        <div onClick={onDetailClick}>
+          <p>Fictional card</p>
+        </div>
+        <CandidateShortlistReviewActions>
+          <button type="button" onClick={onYes}>Yes</button>
+        </CandidateShortlistReviewActions>
+      </CandidateShortlistReview>,
+    );
+    const actions = container.querySelector("[data-slot='candidate-shortlist-review-actions']")!;
+    const yes = within(actions as HTMLElement).getByRole("button", { name: "Yes" });
+    expect(within(screen.getByRole("region", { name: "Alex Example" })).queryByRole("button", { name: "Yes" })).toBeNull();
+    await userEvent.click(yes);
+    expect(onYes).toHaveBeenCalledOnce();
+    // Drawn beside the card, a click on it never reaches the card.
+    expect(onDetailClick).not.toHaveBeenCalled();
+  });
+
+  it("draws CandidateShortlistReviewActions in place outside a review", () => {
+    render(
+      <section aria-label="Elsewhere">
+        <CandidateShortlistReviewActions>
+          <button type="button">Yes</button>
+        </CandidateShortlistReviewActions>
+      </section>,
+    );
+    expect(within(screen.getByRole("region", { name: "Elsewhere" })).getByRole("button", { name: "Yes" })).toBeInTheDocument();
   });
 
   it("takes focus as it first shows with autoFocus, and only then", () => {
@@ -270,6 +332,48 @@ describe("CandidateShortlistQueue", () => {
     await userEvent.click(rows[1]!);
     expect(onSelect).toHaveBeenCalledOnce();
     expect(onSelect).toHaveBeenCalledWith("p2");
+  });
+});
+
+describe("CandidateShortlistQueue, covers", () => {
+  it("wears each person's cover over their row: the host's own, the stock banner without one, and none for null", () => {
+    render(
+      <CandidateShortlistQueue
+        selectedId="p1"
+        onSelect={() => undefined}
+        items={[
+          { id: "p1", name: "Alex Example", cover: <img src="https://example.com/fictional-cover.png" alt="" /> },
+          { id: "p2", name: "Sam Sample", coverSeed: "p2" },
+          { id: "p3", name: "Taylor Fictional", cover: null },
+        ]}
+      />,
+    );
+    const [own, stock, none] = screen.getAllByRole("button");
+    // The cover's own frame, as a band, with the row's padding under it.
+    const frame = own!.querySelector("[data-slot='candidate-cover-image']")!;
+    expect(frame).toHaveClass("aspect-[6/1]");
+    expect(frame.querySelector("img")).toHaveAttribute("src", "https://example.com/fictional-cover.png");
+    expect(own!.querySelector("[data-slot='candidate-cover-stock']")).toBeNull();
+    expect(own!.querySelector("[data-slot='candidate-cover-header']")!.lastElementChild).toHaveClass("px-3", "py-2");
+    // Nobody's own: the kit's stock banner in the same frame, left off paper.
+    const standIn = stock!.querySelector("[data-slot='candidate-cover-stock']")!;
+    expect(standIn).toHaveClass("print:hidden");
+    expect(standIn.querySelector("[data-slot='candidate-cover-image']")).toHaveClass("aspect-[6/1]");
+    expect(none!.querySelector("[data-slot='candidate-cover-image']")).toBeNull();
+    // Each row clips its cover to its corners, and is still one tab stop that Enter picks.
+    expect(own).toHaveClass("overflow-hidden");
+    expect(own).toHaveAttribute("tabindex", "0");
+    expect(own).toHaveAttribute("aria-current", "true");
+  });
+
+  it("picks a row from the keyboard", async () => {
+    const onSelect = vi.fn();
+    render(<CandidateShortlistQueue items={ITEMS} onSelect={onSelect} />);
+    screen.getAllByRole("button")[1]!.focus();
+    await userEvent.keyboard("{Enter}");
+    await userEvent.keyboard(" ");
+    expect(onSelect).toHaveBeenCalledTimes(2);
+    expect(onSelect).toHaveBeenLastCalledWith("p2");
   });
 });
 

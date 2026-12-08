@@ -3,8 +3,8 @@ import {
   CandidateProfileBody,
   CandidateProfileFooter,
   CandidateProfileHeader
-} from "../chunk-D6N35K23.js";
-import "../chunk-WJ22QD5G.js";
+} from "../chunk-X2KY7534.js";
+import "../chunk-KM4DXNHH.js";
 export {
   CandidateProfile,
   CandidateProfileBody,

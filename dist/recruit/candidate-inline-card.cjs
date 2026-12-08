@@ -2,10 +2,10 @@
 "use strict";Object.defineProperty(exports, "__esModule", {value: true});"use client";
 
 
-var _chunkIYWF3SQPcjs = require('../chunk-IYWF3SQP.cjs');
+var _chunkLDV7LO5Bcjs = require('../chunk-LDV7LO5B.cjs');
 require('../chunk-K3VUGGWH.cjs');
 require('../chunk-D5BXTRVN.cjs');
-require('../chunk-K4NZRRJK.cjs');
+require('../chunk-I7ZMBYGA.cjs');
 
 
-exports.CandidateInlineCard = _chunkIYWF3SQPcjs.CandidateInlineCard;
+exports.CandidateInlineCard = _chunkLDV7LO5Bcjs.CandidateInlineCard;

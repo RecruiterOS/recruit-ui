@@ -5,6 +5,43 @@ from a GitHub commit, so pin the commit that carries the version you want.
 Until 1.0, a minor release may change the public API; each such change is
 listed under **Breaking**, with what to do instead.
 
+## 0.48.0
+
+- `CandidateShortlistReview`'s header takes the chosen person's actions, so
+  Yes and No stay at the top while their card scrolls.
+  - `actions` draws them after the progress, before previous and next.
+    `CandidateShortlistReviewActions` puts its children in the same place
+    from anywhere under the review, for controls whose state lives with the
+    person's card. Draw it beside the card, not inside a clickable one.
+    Outside a review it draws them in place.
+  - They sit in the header row once the review itself is 64rem wide (a
+    container query on the review, not the window), and on a row of their own
+    under the header until then, a phone included. Nothing is drawn while
+    there are none.
+  - "k of N decided" now sits over the bar and starts where it starts (it
+    was beside it), and the block is 12rem wide (it was 16rem), which is the
+    room the actions take.
+  - The title starts from no width, so a long one is cut short rather than
+    wrapping the header.
+- `CandidateShortlistQueue`'s rows wear the person's cover, in the cards' own
+  frame: `cover` (the host's media) and `coverSeed` on each item. Left out,
+  the kit's stock banner stands in, dealt by the seed, so every row is the
+  same height; `null` draws none. `ClientSearchDeliveryReview` passes each
+  person's. A row is now a `div` with the button role (it was a `button`),
+  so it can hold the cover's frame; it is focused and picked as before.
+- `CandidateCoverImage` and `CandidateCoverHeader`: `size="strip"`
+  (`coverSize`), a 6:1 band for a row in a list, and `padding="row"`.
+- `CandidateReviewCard` with an `insight` and no `actions` ends on the
+  insight: its surface runs to the card's edge, where a rule and a strip of
+  the card's own surface were left under it.
+
+**Breaking**
+
+- A `CandidateShortlistQueue` row is no longer a `button` element. Select it
+  by its role, or by `data-slot="candidate-shortlist-queue-item"`.
+- A host that drew nothing over its queue rows now gets the stock banner.
+  Pass `cover: null` on an item to keep a row without one.
+
 ## 0.47.2
 
 - `JobBriefCard`'s preview sets its description at a line height of 1.8, in
