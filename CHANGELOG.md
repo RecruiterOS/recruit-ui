@@ -5,6 +5,15 @@ from a GitHub commit, so pin the commit that carries the version you want.
 Until 1.0, a minor release may change the public API; each such change is
 listed under **Breaking**, with what to do instead.
 
+## 0.51.0
+
+- `MemoryCard`: one memory an agent carries between searches, as a card: its
+  words, where they came from, badges saying what it is and whose, an
+  optional link, and the host's controls in the footer. Slot-driven, with no
+  state: the host owns the record and every word. It is the memory row of a
+  sourcing app's memories list, moved here so a page that only shows
+  memories draws the same card.
+
 ## 0.50.0
 
 - One border for every button where a view wants it: the page's surface

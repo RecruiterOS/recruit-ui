@@ -73,6 +73,7 @@ export { JobClientBadge, JobClientBadgeProps } from './recruit/job-client-badge.
 export { JobSearchProgress, JobSearchProgressLabels, JobSearchProgressProps, JobSearchStep, JobSearchStepState } from './recruit/job-search-progress.js';
 export { JobSummaryCard, JobSummaryCardProps, JobSummaryFact } from './recruit/job-summary-card.js';
 export { MatchedCallCard, MatchedCallCardLabels, MatchedCallCardProps, MatchedCallLinkPerson } from './recruit/matched-call-card.js';
+export { MemoryCard, MemoryCardProps } from './recruit/memory-card.js';
 export { CompanyLogo, CompanyLogoProps, companyDomain, companyLogoSources } from './recruit/company-logo.js';
 export { RelativeDate, RelativeDateProps, RelativeDateValue, exactDateLabel, parseDateValue, relativeDateLabel } from './recruit/relative-date.js';
 export { SourcingStepShownStatus, SourcingStepStatus, SourcingTrace, SourcingTraceLabels, SourcingTraceProps, SourcingTraceStep, sourcingStepShownStatus, sourcingTraceLabels, sourcingTraceSummary } from './recruit/sourcing-trace.js';

@@ -102,6 +102,7 @@
     "src/recruit/lead-decision.tsx",
     "src/recruit/lead-header.tsx",
     "src/recruit/matched-call-card.tsx",
+    "src/recruit/memory-card.tsx",
     "src/recruit/pending-action.ts",
     "src/recruit/placement-summary-blocks.tsx",
     "src/recruit/record-activity-actions.tsx",
