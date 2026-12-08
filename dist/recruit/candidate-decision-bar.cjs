@@ -2,7 +2,7 @@
 "use strict";Object.defineProperty(exports, "__esModule", {value: true});"use client";
 
 
-var _chunkW4TJTWURcjs = require('../chunk-W4TJTWUR.cjs');
+var _chunkHYL5DULEcjs = require('../chunk-HYL5DULE.cjs');
 
 
-exports.CandidateDecisionBar = _chunkW4TJTWURcjs.CandidateDecisionBar;
+exports.CandidateDecisionBar = _chunkHYL5DULEcjs.CandidateDecisionBar;

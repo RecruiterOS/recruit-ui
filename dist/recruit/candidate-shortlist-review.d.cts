@@ -97,7 +97,8 @@ interface CandidateShortlistReviewProps extends Omit<HTMLAttributes<HTMLElement>
 /**
  * Reviewing a shortlist one person at a time, as a view of its own: a header
  * with a way back, the shortlist's name, and previous and next buttons either
- * side of the host's actions; under it the list of people, with how many are
+ * side of the host's actions (each on the page's surface with a border in
+ * the rule colour, the kit's `outline-subtle`); under it the list of people, with how many are
  * decided (in words over a thin bar) at its foot,
  * beside the detail the host draws, usually the chosen person's card. It
  * fills its container's height, the header staying put while the list and

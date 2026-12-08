@@ -1,9 +1,11 @@
 "use client";
 import {
   CandidateHeaderActions,
-  CandidateIconAction
-} from "../chunk-6DUL7U2Q.js";
+  CandidateIconAction,
+  useCandidateHeaderActionsAppearance
+} from "../chunk-KRVXD6GZ.js";
 export {
   CandidateHeaderActions,
-  CandidateIconAction
+  CandidateIconAction,
+  useCandidateHeaderActionsAppearance
 };

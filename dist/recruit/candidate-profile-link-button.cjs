@@ -2,7 +2,8 @@
 "use strict";Object.defineProperty(exports, "__esModule", {value: true});"use client";
 
 
-var _chunkSUDJGWV2cjs = require('../chunk-SUDJGWV2.cjs');
+var _chunk447QBSK3cjs = require('../chunk-447QBSK3.cjs');
+require('../chunk-VMUHDHJG.cjs');
 
 
-exports.CandidateProfileLinkButton = _chunkSUDJGWV2cjs.CandidateProfileLinkButton;
+exports.CandidateProfileLinkButton = _chunk447QBSK3cjs.CandidateProfileLinkButton;

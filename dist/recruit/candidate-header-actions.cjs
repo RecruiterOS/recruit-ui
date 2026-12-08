@@ -3,8 +3,10 @@
 
 
 
-var _chunkL4NKRH4Qcjs = require('../chunk-L4NKRH4Q.cjs');
+
+var _chunkVMUHDHJGcjs = require('../chunk-VMUHDHJG.cjs');
 
 
 
-exports.CandidateHeaderActions = _chunkL4NKRH4Qcjs.CandidateHeaderActions; exports.CandidateIconAction = _chunkL4NKRH4Qcjs.CandidateIconAction;
+
+exports.CandidateHeaderActions = _chunkVMUHDHJGcjs.CandidateHeaderActions; exports.CandidateIconAction = _chunkVMUHDHJGcjs.CandidateIconAction; exports.useCandidateHeaderActionsAppearance = _chunkVMUHDHJGcjs.useCandidateHeaderActionsAppearance;

@@ -17,6 +17,13 @@ export interface CandidateDecisionBarProps<TValue extends string = string> {
   ariaLabel?: string;
   trailing?: ReactNode;
   layout?: "inline" | "fill";
+  /**
+   * `default`: outlined buttons, the chosen one filled. `uniform`: the same
+   * buttons at the same size with the quieter border of the rule colour, the
+   * chosen one marked by the primary as its border and text, for a view
+   * whose every button wears that one border.
+   */
+  appearance?: "default" | "uniform";
 }
 
 /** Decision controls only, so the containing card or dialog owns its surface. */
@@ -28,6 +35,7 @@ export function CandidateDecisionBar<TValue extends string>({
   ariaLabel = "Candidate decision",
   trailing,
   layout = "fill",
+  appearance = "default",
 }: CandidateDecisionBarProps<TValue>) {
   return (
     <DecisionActions
@@ -38,6 +46,7 @@ export function CandidateDecisionBar<TValue extends string>({
       ariaLabel={ariaLabel}
       trailing={trailing}
       layout={layout}
+      appearance={appearance}
     />
   );
 }

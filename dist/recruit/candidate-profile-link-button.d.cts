@@ -1,5 +1,6 @@
 import * as react from 'react';
 import { AnchorHTMLAttributes, ElementType, ReactNode } from 'react';
+import { CandidateHeaderActionsAppearance } from './candidate-header-actions.cjs';
 
 interface CandidateProfileLinkButtonProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "children" | "href" | "title" | "target"> {
     /** Where the profile lives. The host resolves it, including any search fallback. */
@@ -16,6 +17,12 @@ interface CandidateProfileLinkButtonProps extends Omit<AnchorHTMLAttributes<HTML
     buttonLabel?: ReactNode;
     /** Icon colour: `disabled` mutes it, for example when the host has no exact profile. */
     iconTone?: "info" | "disabled";
+    /**
+     * The icon form's look: `quiet` (a borderless glyph) or `outlined` (the
+     * same square with a border in the rule colour). Left out, the surrounding
+     * CandidateHeaderActions' `appearance`.
+     */
+    appearance?: CandidateHeaderActionsAppearance;
 }
 /**
  * Opens a candidate's external profile in a new tab.
@@ -25,6 +32,6 @@ interface CandidateProfileLinkButtonProps extends Omit<AnchorHTMLAttributes<HTML
  * root is the kit Button rendered as a link, and keeps the kit's own
  * `data-slot="button"`, which theme stylesheets select on.
  */
-declare function CandidateProfileLinkButton({ href, title, icon, size, presentation, buttonLabel, iconTone, onClick, ...props }: CandidateProfileLinkButtonProps): react.JSX.Element;
+declare function CandidateProfileLinkButton({ href, title, icon, size, presentation, buttonLabel, iconTone, appearance, onClick, ...props }: CandidateProfileLinkButtonProps): react.JSX.Element;
 
 export { CandidateProfileLinkButton, type CandidateProfileLinkButtonProps };

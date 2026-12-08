@@ -1,6 +1,6 @@
 import {
   CandidateIconAction
-} from "./chunk-6DUL7U2Q.js";
+} from "./chunk-KRVXD6GZ.js";
 
 // src/recruit/candidate-voice-note.tsx
 import { HiddenControl } from "@epicbagel/saas-kit/primitives/hidden-control";

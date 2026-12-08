@@ -161,8 +161,8 @@ function CandidateShortlistReview({
             children: [
               isMobile ? (
                 // The arrow alone, so the title keeps its room; the words still name it.
-                /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _button.Button, { type: "button", variant: "outline", size: "icon", shrink: true, onClick: onBack, "aria-label": labels.back, title: labels.back, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _icon.Icon, { icon: _lucidereact.ArrowLeft }) })
-              ) : /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _button.Button, { type: "button", variant: "outline", size: "sm", shrink: true, onClick: onBack, children: [
+                /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _button.Button, { type: "button", variant: "outline-subtle", size: "icon", shrink: true, onClick: onBack, "aria-label": labels.back, title: labels.back, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _icon.Icon, { icon: _lucidereact.ArrowLeft }) })
+              ) : /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _button.Button, { type: "button", variant: "outline-subtle", size: "sm", shrink: true, onClick: onBack, children: [
                 /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _icon.Icon, { icon: _lucidereact.ArrowLeft }),
                 labels.back
               ] }),
@@ -184,7 +184,7 @@ function CandidateShortlistReview({
                   align: "center",
                   className: "contents @3xl/shortlist-review:flex @3xl/shortlist-review:shrink-0",
                   children: [
-                    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _button.Button, { type: "button", variant: "outline", size: "icon", "aria-label": labels.previous, title: labels.previous, disabled: !onPrevious, onClick: onPrevious, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _icon.Icon, { icon: _lucidereact.ChevronLeft }) }),
+                    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _button.Button, { type: "button", variant: "outline-subtle", size: "icon", "aria-label": labels.previous, title: labels.previous, disabled: !onPrevious, onClick: onPrevious, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _icon.Icon, { icon: _lucidereact.ChevronLeft }) }),
                     /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
                       _stack.Stack,
                       {
@@ -201,7 +201,7 @@ function CandidateShortlistReview({
                       _button.Button,
                       {
                         type: "button",
-                        variant: "outline",
+                        variant: "outline-subtle",
                         size: "icon",
                         "aria-label": labels.next,
                         title: labels.next,

@@ -3,10 +3,10 @@ import {
 } from "./chunk-XTAH2XJR.js";
 import {
   useCandidateVoiceNote
-} from "./chunk-S6VNT7YQ.js";
+} from "./chunk-KH7PFHLQ.js";
 import {
   CandidateProfileLinkButton
-} from "./chunk-MQMPVZLZ.js";
+} from "./chunk-BFUHQAJY.js";
 import {
   CandidateNoteCard,
   CandidateNoteComposer

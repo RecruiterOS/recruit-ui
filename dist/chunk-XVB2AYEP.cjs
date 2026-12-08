@@ -3,10 +3,10 @@
 var _chunk3YGB3RHVcjs = require('./chunk-3YGB3RHV.cjs');
 
 
-var _chunkT2YQNA2Bcjs = require('./chunk-T2YQNA2B.cjs');
+var _chunkLU5ZYD6Lcjs = require('./chunk-LU5ZYD6L.cjs');
 
 
-var _chunkSUDJGWV2cjs = require('./chunk-SUDJGWV2.cjs');
+var _chunk447QBSK3cjs = require('./chunk-447QBSK3.cjs');
 
 
 
@@ -226,7 +226,7 @@ function CandidateSharedProfileHeader({
       ] }) : void 0,
       actionsPlacement: "aside",
       actions: link ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-        _chunkSUDJGWV2cjs.CandidateProfileLinkButton,
+        _chunk447QBSK3cjs.CandidateProfileLinkButton,
         {
           href: link.href,
           title: link.title,
@@ -459,7 +459,7 @@ function CandidateSharedProfileNotes({
     setDraft(words);
     setRecovering(true);
   };
-  const spoken = _chunkT2YQNA2Bcjs.useCandidateVoiceNote.call(void 0, {
+  const spoken = _chunkLU5ZYD6Lcjs.useCandidateVoiceNote.call(void 0, {
     title: text.noteVoiceTitle(candidateName),
     onCommit: async (heard) => {
       const words = heard.trim();

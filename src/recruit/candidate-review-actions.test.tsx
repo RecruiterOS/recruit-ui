@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CandidateDecisionButtons } from "./candidate-decision-buttons";
 import { CandidateDecisionReasonDialog } from "./candidate-decision-reason-dialog";
 import { CandidateHeaderActions, CandidateIconAction } from "./candidate-header-actions";
+import { CandidateProfileLinkButton } from "./candidate-profile-link-button";
 import { CandidatePendingNote } from "./candidate-pending-note";
 import { CandidateQuote } from "./candidate-quote";
 import { CandidateReviewActionRow } from "./candidate-review-action-row";
@@ -428,6 +429,39 @@ describe("candidate header actions", () => {
     await user.click(button);
     expect(onClick).toHaveBeenCalledTimes(1);
     expect(onCard).not.toHaveBeenCalled();
+  });
+
+  it("draws its controls as bordered squares at their own size when outlined, 8px apart and inside the card's inset", () => {
+    render(
+      <CandidateHeaderActions appearance="outlined">
+        <CandidateIconAction icon={Mail} title="Email Fictional Person" />
+        <CandidateProfileLinkButton href="https://example.com/fictional" title="Open the fictional profile" icon={Mail} />
+        <CandidateIconAction icon={Mail} title="Quiet all the same" appearance="quiet" />
+      </CandidateHeaderActions>,
+    );
+    const cluster = screen.getByRole("button", { name: "Email Fictional Person" }).parentElement!;
+    expect(cluster).toHaveAttribute("data-appearance", "outlined");
+    expect(cluster).toHaveClass("gap-2");
+    expect(cluster).not.toHaveClass("-mr-1");
+    for (const control of [screen.getByRole("button", { name: "Email Fictional Person" }), screen.getByRole("link", { name: "Open the fictional profile" })]) {
+      expect(control).toHaveAttribute("data-variant", "outline-subtle");
+      expect(control).toHaveAttribute("data-size", "icon-sm");
+      expect(control).toHaveClass("h-11", "w-11", "border-border", "bg-background");
+    }
+    // A control's own appearance wins over the cluster's.
+    expect(screen.getByRole("button", { name: "Quiet all the same" })).toHaveAttribute("data-variant", "quiet");
+  });
+
+  it("keeps a link button outside any cluster quiet, and takes its own appearance", () => {
+    render(
+      <>
+        <CandidateProfileLinkButton href="https://example.com/a" title="Quiet profile" icon={Mail} />
+        <CandidateProfileLinkButton href="https://example.com/b" title="Outlined profile" icon={Mail} appearance="outlined" />
+      </>,
+    );
+    expect(screen.getByRole("link", { name: "Quiet profile" })).toHaveAttribute("data-variant", "ghost");
+    expect(screen.getByRole("link", { name: "Outlined profile" })).toHaveAttribute("data-variant", "outline-subtle");
+    expect(screen.getByRole("link", { name: "Outlined profile" })).toHaveAttribute("data-size", "icon-sm");
   });
 });
 

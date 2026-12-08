@@ -1,7 +1,7 @@
 "use client";
 import {
   CandidateDecisionBar
-} from "../chunk-TMC65IQ7.js";
+} from "../chunk-RHAFOZGA.js";
 export {
   CandidateDecisionBar
 };

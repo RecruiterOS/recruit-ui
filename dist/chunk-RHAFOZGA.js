@@ -10,7 +10,8 @@ function CandidateDecisionBar({
   disabled = false,
   ariaLabel = "Candidate decision",
   trailing,
-  layout = "fill"
+  layout = "fill",
+  appearance = "default"
 }) {
   return /* @__PURE__ */ jsx(
     DecisionActions,
@@ -21,7 +22,8 @@ function CandidateDecisionBar({
       disabled,
       ariaLabel,
       trailing,
-      layout
+      layout,
+      appearance
     }
   );
 }
