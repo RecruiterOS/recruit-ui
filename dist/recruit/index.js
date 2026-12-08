@@ -64,10 +64,10 @@ import {
 } from "../chunk-VYIPKB27.js";
 import {
   ClientSearchPage
-} from "../chunk-2W4UJOZ3.js";
+} from "../chunk-T3ZQ7A46.js";
 import {
   ClientSearchConversation
-} from "../chunk-2TWOK4NS.js";
+} from "../chunk-KLNE5WIX.js";
 import {
   ClientSearchBriefPanel,
   ClientSearchCallButton,
@@ -79,7 +79,7 @@ import {
   ClientSearchProgressPanel,
   ClientSearchQuestion,
   clientSearchLabels
-} from "../chunk-6MK5FZY7.js";
+} from "../chunk-LL7O6D5E.js";
 import {
   SourcingTrace,
   sourcingStepShownStatus,
@@ -134,7 +134,7 @@ import {
   candidateShortlistQueueLabels,
   candidateShortlistReviewLabels,
   candidateShortlistReviewSummaryLabels
-} from "../chunk-A7FQHQKM.js";
+} from "../chunk-LKPWXXW2.js";
 import {
   CandidateShortlist
 } from "../chunk-J6AD2LEO.js";

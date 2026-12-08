@@ -181,9 +181,9 @@ export interface CandidateShortlistReviewProps
   /** Under the detail, such as a control that moves on without deciding. */
   footer?: ReactNode;
   /**
-   * The header's actions, such as the chosen person's Yes and No: after the
-   * progress where the header has room for them, on a row of their own under
-   * it where it hasn't (a phone, a narrow pane). A control whose state lives
+   * The header's actions, such as the chosen person's Yes and No: between
+   * previous and next where the header has room for them, on a row of their
+   * own under it where it hasn't (a phone, a narrow pane). A control whose state lives
    * under the detail is drawn there through CandidateShortlistReviewActions
    * instead; both land in the same place.
    */
@@ -217,8 +217,9 @@ export interface CandidateShortlistReviewProps
 
 /**
  * Reviewing a shortlist one person at a time, as a view of its own: a header
- * with a way back, the shortlist's name, how many are decided (in words over a
- * thin bar), the host's actions and previous and next buttons; under it the list of people
+ * with a way back, the shortlist's name, and previous and next buttons either
+ * side of the host's actions; under it the list of people, with how many are
+ * decided (in words over a thin bar) at its foot,
  * beside the detail the host draws, usually the chosen person's card. It
  * fills its container's height, the header staying put while the list and
  * the detail each scroll, so it needs a container with a height of its own.
@@ -259,6 +260,20 @@ export function CandidateShortlistReview({
   const shownKey = useRef(detailKey);
   const percent = progress.total > 0 ? Math.round((progress.decided / progress.total) * 100) : 0;
   const progressText = labels.progress(progress);
+  const hasList = list != null && list !== false && !isMobile;
+  // The words over the bar, starting where it starts.
+  const progressBlock = (
+    <Stack gap="none">
+      <Text as="span" display="block" variant="small" tone="muted" whitespace="nowrap" truncate>{progressText}</Text>
+      <Progress
+        value={percent}
+        className="h-1"
+        aria-label={labels.progressBar}
+        aria-valuenow={percent}
+        aria-valuetext={progressText}
+      />
+    </Stack>
+  );
 
   useBrowserLayoutEffect(() => {
     if (autoFocus) detailRef.current?.focus({ preventScroll: true });
@@ -317,52 +332,68 @@ export function CandidateShortlistReview({
             <Text variant="small" tone="muted" truncate>{subtitle}</Text>
           ) : null}
         </FlexItem>
-        {isMobile ? null : (
-          // Sized by the header row itself, so it never spills over the
-          // buttons. The words sit over the bar and start where it starts,
-          // which leaves the row's width to the actions beside it.
+        {isMobile || hasList ? null : (
+          // With no list to stand under, the progress is one of the header
+          // row's own items, sized by the row so it never spills over the buttons.
           <FlexItem data-slot="candidate-shortlist-review-progress" basis="sm" minWidth="zero" overflow="hidden">
-            <Stack gap="none">
-              <Text as="span" display="block" variant="small" tone="muted" whitespace="nowrap" truncate>{progressText}</Text>
-              <Progress
-                value={percent}
-                className="h-1"
-                aria-label={labels.progressBar}
-                aria-valuenow={percent}
-                aria-valuetext={progressText}
-              />
-            </Stack>
+            {progressBlock}
           </FlexItem>
         )}
-        {/* The host's actions, and those drawn through CandidateShortlistReviewActions.
-            A row of their own under the header until the review is wide enough
-            to hold them beside the progress; nothing at all while empty. */}
+        {/* Previous and next either side of the actions, as one cluster, once
+            the review is wide enough to hold them in the header row. Until
+            then the cluster is no box of its own: the two buttons stay in the
+            row and the actions take a row under it. */}
         <Stack
-          ref={setActionsOutlet}
-          data-slot="candidate-shortlist-review-actions"
+          data-slot="candidate-shortlist-review-controls"
           direction="horizontal"
           gap="sm"
           align="center"
-          className="order-last basis-full empty:hidden @5xl/shortlist-review:order-none @5xl/shortlist-review:shrink-0 @5xl/shortlist-review:basis-auto"
+          className="contents @3xl/shortlist-review:flex @3xl/shortlist-review:shrink-0"
         >
-          {actions}
-        </Stack>
-        <Stack direction="horizontal" gap="xs" shrink={false}>
           <Button type="button" variant="outline" size="icon" aria-label={labels.previous} title={labels.previous} disabled={!onPrevious} onClick={onPrevious}>
             <Icon icon={ChevronLeft} />
           </Button>
-          <Button type="button" variant="outline" size="icon" aria-label={labels.next} title={labels.next} disabled={!onNext} onClick={onNext}>
+          {/* The host's actions, and those drawn through CandidateShortlistReviewActions;
+              nothing at all while empty. */}
+          <Stack
+            ref={setActionsOutlet}
+            data-slot="candidate-shortlist-review-actions"
+            direction="horizontal"
+            gap="sm"
+            align="center"
+            className="order-last basis-full empty:hidden @3xl/shortlist-review:order-none @3xl/shortlist-review:shrink-0 @3xl/shortlist-review:basis-auto"
+          >
+            {actions}
+          </Stack>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            aria-label={labels.next}
+            title={labels.next}
+            disabled={!onNext}
+            onClick={onNext}
+            // Out of the cluster, the pair keeps the 4px between its two buttons.
+            className="-ml-2 @3xl/shortlist-review:ml-0"
+          >
             <Icon icon={ChevronRight} />
           </Button>
         </Stack>
       </Stack>
 
       <Stack direction="horizontal" gap="none" grow minHeight="zero">
-        {list != null && list !== false && !isMobile ? (
+        {hasList ? (
           // Its basis, whatever its rows hold: they truncate inside it.
           <FlexItem data-slot="candidate-shortlist-review-list" basis="lg" shrink={false} minWidth="zero">
-            <Stack height="full" overflow="y-auto" border="top">
-              {list}
+            <Stack height="full" gap="none" border="top">
+              <Stack grow minHeight="zero" overflow="y-auto">
+                {list}
+              </Stack>
+              {/* How far the review has got, at the foot of the people it counts:
+                  it stays put while they scroll. */}
+              <Stack data-slot="candidate-shortlist-review-progress" border="top" paddingX="md" paddingY="sm">
+                {progressBlock}
+              </Stack>
             </Stack>
           </FlexItem>
         ) : null}
@@ -453,8 +484,9 @@ export interface CandidateShortlistQueueProps
 
 /**
  * The people of a shortlist as rows to pick from, for a review's list: each
- * row the kit's InteractiveCard (a button) with the person's cover over their
- * face, name and headline, their grade, and Yes or No once they have one. The
+ * row the kit's InteractiveCard (a button) with the person's cover, their face
+ * half over it, then their name and headline, their grade, and Yes or No once
+ * they have one (a row with no cover keeps the face beside the name). The
  * cover is the one their card wears, in the same frame: their own, or the
  * kit's stock banner dealt by the same seed. The chosen row
  * takes the card's selected border and is marked `aria-current`. The rows are
@@ -474,6 +506,8 @@ export function CandidateShortlistQueue({
       <List spacing="tight">
         {items.map((item) => {
           const current = item.id === selectedId;
+          // Everyone but a row the host gave no cover (`null`) wears one.
+          const covered = item.cover !== null;
           return (
             <ListItem key={item.id}>
               <InteractiveCard
@@ -495,8 +529,17 @@ export function CandidateShortlistQueue({
                   coverSize="strip"
                   padding="row"
                 >
+                  {covered && item.avatar != null ? (
+                    // Half over the cover, ringed in the card's surface, with the name under it.
+                    <span
+                      data-slot="candidate-shortlist-queue-avatar"
+                      className="relative -mt-6 mb-1 block w-fit rounded-full ring-2 ring-card"
+                    >
+                      {item.avatar}
+                    </span>
+                  ) : null}
                   <Stack direction="horizontal" gap="compact" align="center">
-                    {item.avatar}
+                    {covered ? null : item.avatar}
                     <Stack gap="none" grow minWidth="zero">
                       <Text as="span" display="block" variant="inherit" weight={current ? "semibold" : "medium"} truncate>
                         {item.name}
