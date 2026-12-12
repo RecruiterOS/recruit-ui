@@ -74,4 +74,25 @@ describe("record next step", () => {
     // A detail pane's step wraps; a card's is one truncated line.
     expect(screen.getByText("Email")).not.toHaveClass("truncate");
   });
+
+  it("sets a detail pane's glyph on the first line of the step, whatever the line's height", () => {
+    const { container, rerender } = render(<RecordNextStep step="Call about the offer, then send the terms" urgency="now" size="default" />);
+
+    // The glyph's box is one line of the step's own type tall, with the glyph in its middle.
+    const box = container.querySelector<HTMLElement>('[data-slot="record-next-step-glyph"]')!;
+    const words = screen.getByText("Call about the offer, then send the terms");
+    expect(box).toHaveClass("inline-flex", "h-[1lh]", "items-center", "shrink-0");
+    for (const type of ["text-sm", "leading-relaxed"]) {
+      expect(words).toHaveClass(type);
+      expect(box).toHaveClass(type);
+    }
+    expect(box.querySelector("svg")).not.toBeNull();
+    // Inside a button it is still phrasing content.
+    expect(box.tagName).toBe("SPAN");
+
+    // A card's one line centres its glyph itself, with no box.
+    rerender(<RecordNextStep step="Call about the offer" urgency="now" />);
+    expect(container.querySelector('[data-slot="record-next-step-glyph"]')).toBeNull();
+    expect(root(container)).toHaveClass("items-center");
+  });
 });

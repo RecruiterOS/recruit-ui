@@ -41,6 +41,7 @@ function RecordNextStep({
   const compact = size === "compact";
   const emphasised = EMPHASISED.has(urgency);
   const Due = dueDateTime ? "time" : "span";
+  const glyph = /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _icon.Icon, { icon: _nullishCoalesce(icon, () => ( GLYPHS[urgency])), size: compact ? "xs" : "sm", tone: GLYPH_TONES[urgency], filled: urgency === "now" });
   return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0,
     _stack.Stack,
     {
@@ -53,15 +54,11 @@ function RecordNextStep({
       minWidth: "zero",
       ...props,
       children: [
-        /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-          _icon.Icon,
-          {
-            icon: _nullishCoalesce(icon, () => ( GLYPHS[urgency])),
-            size: compact ? "xs" : "sm",
-            tone: GLYPH_TONES[urgency],
-            filled: urgency === "now",
-            align: compact ? "center" : "start"
-          }
+        compact ? glyph : (
+          // A box one line of the step's own text tall, with the glyph in its
+          // middle: it sits on the first line however tall the theme's lines
+          // are, and stays there when the step wraps.
+          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { as: "span", size: "sm", shrink: false, "data-slot": "record-next-step-glyph", className: "inline-flex h-[1lh] items-center", children: glyph })
         ),
         /* @__PURE__ */ _jsxruntime.jsxs.call(void 0,
           _text.Text,
