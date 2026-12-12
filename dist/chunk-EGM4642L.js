@@ -40,6 +40,7 @@ function CandidateRelationshipCard({
   headline,
   company,
   location,
+  tags,
   actions,
   signal,
   facts,
@@ -86,7 +87,23 @@ function CandidateRelationshipCard({
                     shown(company) && "\xB7 ",
                     location
                   ] })
-                ] })
+                ] }),
+                shown(tags) && /* @__PURE__ */ jsx(
+                  Stack,
+                  {
+                    "data-slot": "candidate-relationship-tags",
+                    direction: "horizontal",
+                    gap: "xs",
+                    align: "center",
+                    wrap: true,
+                    minWidth: "zero",
+                    marginTop: "xs",
+                    onClick: (event) => {
+                      if (event.target !== event.currentTarget) event.stopPropagation();
+                    },
+                    children: tags
+                  }
+                )
               ] }),
               actions
             ] })

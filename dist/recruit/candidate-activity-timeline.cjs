@@ -2,7 +2,7 @@
 "use strict";Object.defineProperty(exports, "__esModule", {value: true});"use client";
 
 
-var _chunk3BDVMTTScjs = require('../chunk-3BDVMTTS.cjs');
+var _chunkEERGFLGLcjs = require('../chunk-EERGFLGL.cjs');
 
 
-exports.CandidateActivityTimeline = _chunk3BDVMTTScjs.CandidateActivityTimeline;
+exports.CandidateActivityTimeline = _chunkEERGFLGLcjs.CandidateActivityTimeline;

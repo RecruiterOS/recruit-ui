@@ -181,6 +181,70 @@ describe("candidate relationship card", () => {
     await user.keyboard("{Enter}");
     expect(onSelect).toHaveBeenCalledTimes(1);
   });
+
+  it("draws the host's tags under the headline and company, wrapping, and only when given", () => {
+    const { container, rerender } = render(
+      <CandidateRelationshipCard
+        name="Imogen Example"
+        headline="Staff Engineer"
+        company={<span>Fernhill Example Co</span>}
+        tags={<><span>Candidate</span><span>Client</span><span>Placed</span></>}
+        facts={facts}
+        onSelect={() => undefined}
+      />,
+    );
+
+    const tags = container.querySelector<HTMLElement>('[data-slot="candidate-relationship-tags"]')!;
+    expect([...tags.children].map((tag) => tag.textContent)).toEqual(["Candidate", "Client", "Placed"]);
+    // A row that wraps and starts from no width, so it never widens the card.
+    expect(tags).toHaveClass("flex-row", "flex-wrap", "min-w-0");
+    // In the header's text column, after the headline and the company.
+    const column = screen.getByRole("heading", { level: 3, name: "Imogen Example" }).parentElement!.parentElement!;
+    expect(tags.parentElement).toBe(column);
+    expect(column.lastElementChild).toBe(tags);
+    expect(tags.previousElementSibling).toContainElement(screen.getByText("Fernhill Example Co"));
+    const withTags = column.children.length;
+
+    // Left out, or empty, there is no row at all: the card is as it was.
+    for (const none of [undefined, null, false, ""] as const) {
+      rerender(
+        <CandidateRelationshipCard
+          name="Imogen Example"
+          headline="Staff Engineer"
+          company={<span>Fernhill Example Co</span>}
+          tags={none}
+          facts={facts}
+          onSelect={() => undefined}
+        />,
+      );
+      expect(container.querySelector('[data-slot="candidate-relationship-tags"]')).toBeNull();
+      expect(column.children).toHaveLength(withTags - 1);
+    }
+  });
+
+  it("keeps a click on a tag from selecting the card", async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    const onTag = vi.fn();
+    render(
+      <CandidateRelationshipCard
+        name="Imogen Example"
+        // A plain badge, and one the host made clickable without a button's role.
+        tags={<><span>Candidate</span><span onClick={onTag}>Client</span></>}
+        facts={facts}
+        onSelect={onSelect}
+      />,
+    );
+
+    await user.click(screen.getByText("Candidate"));
+    await user.click(screen.getByText("Client"));
+    expect(onTag).toHaveBeenCalledTimes(1);
+    expect(onSelect).not.toHaveBeenCalled();
+
+    // The space between two tags is the card's own.
+    await user.click(document.querySelector<HTMLElement>('[data-slot="candidate-relationship-tags"]')!);
+    expect(onSelect).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("candidate signal menu", () => {

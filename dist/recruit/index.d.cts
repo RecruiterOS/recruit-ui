@@ -82,13 +82,17 @@ export { LeadCard, LeadCardCount, LeadCardNextStep, LeadCardProps, leadBoardEmpt
 export { LeadDecision, LeadDecisionControl, LeadDecisionControlLabels, LeadDecisionControlProps, LeadDecisionOption, LeadDecisionReasonRule, LeadMoveToClient, LeadMoveToClientLabels, LeadMoveToClientProps, LeadStageControl, leadDecisionOptions } from './lead-decision.cjs';
 export { LeadContactChannel, LeadContactChannels, LeadContactChannelsLabels, LeadContactChannelsProps, LeadHeader, LeadHeaderContact, LeadHeaderLabels, LeadHeaderProps } from './lead-header.cjs';
 export { RecordActivityUndo, RecordActivityUndoLabels, RecordActivityUndoProps, RecordQuickAction, RecordQuickActions, RecordQuickActionsProps } from './record-activity-actions.cjs';
+export { RecordActivityFields, RecordActivityFieldsLabelOverrides, RecordActivityFieldsLabels, RecordActivityFieldsProps, RecordActivityValue, emptyRecordActivity } from './record-activity-fields.cjs';
+export { RecordFollowUpCard, RecordFollowUpCardLabels, RecordFollowUpCardProps, RecordFollowUpChoice, RecordFollowUpDraft, RecordFollowUpMessage, RecordFollowUpReason, RecordFollowUpRow, RecordFollowUpRowLabels, RecordFollowUpRowProps } from './record-follow-up.cjs';
 export { RecordNextStep, RecordNextStepLabelOverrides, RecordNextStepLabels, RecordNextStepProps, RecordNextStepSize, RecordNextStepUrgency } from './record-next-step.cjs';
 export { RecordNoticeItem, RecordNoticeList, RecordNoticeListLabelOverrides, RecordNoticeListLabels, RecordNoticeListProps, RecordNoticeTone } from './record-notice-list.cjs';
 export { RecordTaskCallback, RecordTaskItem, RecordTaskList, RecordTaskListLabels, RecordTaskListProps, RecordTaskSnoozeOption, RecordTaskStatus, recordTaskSnoozeOptions } from './record-task-list.cjs';
+export { RecordTouchItem, RecordTouchTimeline, RecordTouchTimelineLabelOverrides, RecordTouchTimelineLabels, RecordTouchTimelineProps } from './record-touch-timeline.cjs';
 export { CallInsights, CallInsightsStatus, CallPerson, CallTranscript, SearchCallPeople, normalizeCallParticipants, normalizeCallSegments } from './call-data.cjs';
 export { CallParticipant, CallSegment } from '@epicbagel/saas-kit/primitives/call-card';
 export { ClientSearchThreadBriefVersion, ClientSearchThreadDelivery, ClientSearchThreadInput, ClientSearchThreadItem, ClientSearchThreadTime, ClientSearchThreadTurn, clientSearchThread } from './client-search-thread.cjs';
 export { JobBriefChange, JobBriefChangeKind, JobBriefChangeLabels, JobBriefChangeValue, JobBriefCompanyOverview, JobBriefContent, JobBriefInterviewStep, JobBriefLabels, JobBriefPersona, JobBriefRoleDetails, JobBriefRuleKind, JobBriefRuleLabels, JobBriefTitleStyle, JobBriefVersion, JobBriefVersionLabels, JobBriefView, JobBriefViewFact, JobBriefViewOptions, JobBriefViewSection, formatJobBriefSalary, groupJobBriefChanges, jobBriefChangeLabels, jobBriefChangeText, jobBriefLabels, jobBriefSummary, jobBriefTitle, jobBriefVersionLabel, jobBriefVersionLabels, jobBriefVersionParts, jobBriefView } from './job-brief-view.cjs';
+export { RecordTouchChannel, RecordTouchDirection, RecordTouchLabelOverrides, RecordTouchLabels, RecordTouchSummary, recordTouchChannelLabels, recordTouchChannels, recordTouchIcon, recordTouchTitle } from './record-touch.cjs';
 import '../core/calendar-date.cjs';
 import 'react';
 import '@epicbagel/saas-kit/primitives/icon';

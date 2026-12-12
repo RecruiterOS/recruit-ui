@@ -90,9 +90,13 @@ export default defineConfig({
     "src/recruit/lead-decision.tsx",
     "src/recruit/lead-header.tsx",
     "src/recruit/record-activity-actions.tsx",
+    "src/recruit/record-activity-fields.tsx",
+    "src/recruit/record-follow-up.tsx",
     "src/recruit/record-next-step.tsx",
     "src/recruit/record-notice-list.tsx",
     "src/recruit/record-task-list.tsx",
+    "src/recruit/record-touch.ts",
+    "src/recruit/record-touch-timeline.tsx",
     "src/recruit/company-logo.tsx",
     "src/recruit/relative-date.tsx",
     "src/recruit/sourcing-trace.tsx"
