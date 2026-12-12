@@ -78,6 +78,25 @@ import {
   type JobBriefChange,
   type JobBriefView,
 } from "@recruiteros/recruit-ui/recruit/job-brief-view";
+import {
+  RecordActivityFields,
+  emptyRecordActivity,
+  type RecordActivityFieldsProps,
+  type RecordActivityValue,
+} from "@recruiteros/recruit-ui/recruit/record-activity-fields";
+import {
+  RecordFollowUpCard,
+  RecordFollowUpRow,
+  type RecordFollowUpCardProps,
+  type RecordFollowUpRowProps,
+} from "@recruiteros/recruit-ui/recruit/record-follow-up";
+import { recordTouchIcon, recordTouchTitle, type RecordTouchChannel } from "@recruiteros/recruit-ui/recruit/record-touch";
+import {
+  RecordTouchTimeline,
+  recordTouchChannelLabels,
+  type RecordTouchItem,
+  type RecordTouchTimelineProps,
+} from "@recruiteros/recruit-ui/recruit/record-touch-timeline";
 
 void formatCalendarDate;
 void CandidateDecisionBar;
@@ -180,6 +199,36 @@ const shareDialog: CandidateShareDialogProps = {
 void shareDialog;
 const shortLink: string = candidateShareLinkText("https://example.com/p/fictional");
 void shortLink;
+void RecordTouchTimeline;
+void RecordActivityFields;
+void RecordFollowUpCard;
+void RecordFollowUpRow;
+void recordTouchIcon;
+const touchChannel: RecordTouchChannel = "linkedin";
+const touch: RecordTouchItem = { id: "t1", channel: touchChannel, direction: "in", occurredAt: "2026-01-02T09:00:00Z", body: "Fictional reply" };
+const touchTimeline: RecordTouchTimelineProps = { touches: [touch], groupBy: "month", timeZone: "UTC", now: new Date(0) };
+void touchTimeline;
+const activity: RecordActivityValue = emptyRecordActivity(new Date(0));
+const activityFields: RecordActivityFieldsProps = {
+  value: activity,
+  onChange: (value: RecordActivityValue) => void value,
+  channels: ["call", touchChannel],
+  labels: { channels: { call: recordTouchChannelLabels.call } },
+};
+void activityFields;
+const followUp: RecordFollowUpCardProps = {
+  name: "Fictional Person",
+  reason: { step: "Fictional reason", urgency: "now" },
+  messages: [{ id: "m1", label: recordTouchTitle(touch), body: touch.body }],
+  draft: { title: "Fictional draft", message: "Fictional message", onEdit: () => undefined },
+  onOpen: () => undefined,
+};
+void followUp;
+const followUpRow: RecordFollowUpRowProps = {
+  name: "Fictional Person",
+  choices: [{ id: "bump", label: "Fictional choice", onSelect: async () => undefined, isSuggested: true }],
+};
+void followUpRow;
 `;
 
 try {
@@ -228,7 +277,11 @@ try {
       // A brief maps, and its changes and versions are worded, outside a client boundary too.
       `import { jobBriefChangeText, jobBriefVersionLabel, jobBriefView } from "@recruiteros/recruit-ui/recruit/job-brief-view";\nif (jobBriefView({ roleTitle: "Fictional role" }).title !== "Fictional role") process.exit(1);\n` +
       `if (jobBriefChangeText({ kind: "added", field: "must-have", item: "Fictional skill" }) !== "Added must-have: Fictional skill") process.exit(1);\n` +
-      `if (jobBriefVersionLabel({ number: 2, current: false }) !== "v2 · Earlier") process.exit(1);\n`,
+      `if (jobBriefVersionLabel({ number: 2, current: false }) !== "v2 · Earlier") process.exit(1);\n` +
+      // A touch is worded outside a client boundary too, and the barrel carries the three that draw it.
+      `import { recordTouchTitle } from "@recruiteros/recruit-ui/recruit/record-touch";\n` +
+      `if (recordTouchTitle({ channel: "email", direction: "in" }) !== "Email from them") process.exit(1);\n` +
+      `if (!recruit.RecordTouchTimeline || !recruit.RecordActivityFields || !recruit.RecordFollowUpCard || !recruit.RecordFollowUpRow || recruit.emptyRecordActivity(new Date(0)).channel !== "call") process.exit(1);\n`,
   );
   writeFileSync(
     join(fixtureRoot, "runtime.cjs"),
@@ -240,7 +293,10 @@ try {
       `if (clientSearchThread({ turns: [{ id: "t2", createdAt: "2026-01-01T10:01:00Z" }, { id: "t1", createdAt: "2026-01-01T10:00:00Z" }] }).map((item) => item.turn.id).join() !== "t1,t2") process.exit(1);\n` +
       `const { jobBriefChangeText, jobBriefVersionLabel, jobBriefView } = require("@recruiteros/recruit-ui/recruit/job-brief-view");\nif (jobBriefView({ roleTitle: "Fictional role" }).title !== "Fictional role") process.exit(1);\n` +
       `if (jobBriefChangeText({ kind: "added", field: "must-have", item: "Fictional skill" }) !== "Added must-have: Fictional skill") process.exit(1);\n` +
-      `if (jobBriefVersionLabel({ number: 2, current: false }) !== "v2 · Earlier") process.exit(1);\n`,
+      `if (jobBriefVersionLabel({ number: 2, current: false }) !== "v2 · Earlier") process.exit(1);\n` +
+      `const { recordTouchTitle } = require("@recruiteros/recruit-ui/recruit/record-touch");\n` +
+      `if (recordTouchTitle({ channel: "email", direction: "in" }) !== "Email from them") process.exit(1);\n` +
+      `if (!recruit.RecordTouchTimeline || !recruit.RecordActivityFields || !recruit.RecordFollowUpCard || !recruit.RecordFollowUpRow || recruit.emptyRecordActivity(new Date(0)).channel !== "call") process.exit(1);\n`,
   );
   run(process.execPath, ["runtime.mjs"], fixtureRoot);
   run(process.execPath, ["runtime.cjs"], fixtureRoot);

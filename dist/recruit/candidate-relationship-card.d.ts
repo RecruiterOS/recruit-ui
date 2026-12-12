@@ -80,6 +80,13 @@ interface CandidateRelationshipCardProps extends Omit<HTMLAttributes<HTMLElement
     company?: ReactNode;
     /** Where they are, after the company. */
     location?: ReactNode;
+    /**
+     * What the person is to the workspace, as a short row of the host's own
+     * badges, such as the kit Badges "Candidate", "Client" and "Placed". Drawn
+     * under the headline and company, wrapping onto further lines. Left out,
+     * nothing is drawn.
+     */
+    tags?: ReactNode;
     /** Controls at the end of the header, such as a favourite button and a profile link. */
     actions?: ReactNode;
     signal?: CandidateRelationshipSignal;
@@ -95,15 +102,19 @@ interface CandidateRelationshipCardProps extends Omit<HTMLAttributes<HTMLElement
 /**
  * A person in a relationship network: who they are and where they work, the
  * newest signal about them, three facts, the roles suggested for them and
- * the latest note, each section shown only when the host supplies it.
+ * the latest note, each section shown only when the host supplies it. The
+ * host's `tags`, badges saying what the person is to the workspace, sit
+ * under the headline and company and wrap.
  *
  * The whole card is one kit InteractiveCard with button semantics that
  * selects the person, by click or with Enter or Space while the card has
- * focus. A click on a nested link or button never also selects it, Enter and
- * Space on a focused nested control activate that control alone, and the
- * suggestion row opens its roles instead. The host owns every value, its wording and its dates. The
- * root is marked `data-slot="candidate-relationship-card"`.
+ * focus. A click on a nested link or button, or on a tag, never also selects
+ * it, Enter and Space on a focused nested control activate that control
+ * alone, and the suggestion row opens its roles instead. The host owns every
+ * value, its wording and its dates. The root is marked
+ * `data-slot="candidate-relationship-card"`, and the tags' row
+ * `data-slot="candidate-relationship-tags"`.
  */
-declare function CandidateRelationshipCard({ name, avatar, cover, coverSeed, coverSize, verified, headline, company, location, actions, signal, facts, suggestion, note, selected, onSelect, onKeyDown, ...props }: CandidateRelationshipCardProps): react.JSX.Element;
+declare function CandidateRelationshipCard({ name, avatar, cover, coverSeed, coverSize, verified, headline, company, location, tags, actions, signal, facts, suggestion, note, selected, onSelect, onKeyDown, ...props }: CandidateRelationshipCardProps): react.JSX.Element;
 
 export { CandidateRelationshipCard, type CandidateRelationshipCardProps, type CandidateRelationshipFact, type CandidateRelationshipNote, type CandidateRelationshipSignal, type CandidateRelationshipSuggestion };

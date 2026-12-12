@@ -199,6 +199,14 @@ lucide-react/dist/esm/icons/calendar-clock.js:
    * See the LICENSE file in the root directory of this source tree.
    */
 
+lucide-react/dist/esm/icons/calendar-days.js:
+  /**
+   * @license lucide-react v0.400.0 - ISC
+   *
+   * This source code is licensed under the ISC license.
+   * See the LICENSE file in the root directory of this source tree.
+   */
+
 lucide-react/dist/esm/icons/calendar.js:
   /**
    * @license lucide-react v0.400.0 - ISC

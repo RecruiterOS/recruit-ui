@@ -60,12 +60,12 @@ function ActivityRow({
   if (item.href != null || item.onSelect != null) {
     const select = item.onSelect;
     const onClick = select ? (event) => select(event) : void 0;
-    return item.href != null ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _timeline.TimelineRow, { ...shared, as: "a", href: item.href, interactive: true, onClick }) : (
+    return item.href != null ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _timeline.TimelineRow, { ...item.attributes, ...shared, as: "a", href: item.href, interactive: true, onClick }) : (
       // A button centres its text; the row reads from the start like the others.
-      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _timeline.TimelineRow, { ...shared, as: RowButton, interactive: true, onClick, className: "w-full text-left" })
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _timeline.TimelineRow, { ...item.attributes, ...shared, as: RowButton, interactive: true, onClick, className: "w-full text-left" })
     );
   }
-  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _timeline.TimelineRow, { ...shared, children: [
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _timeline.TimelineRow, { ...item.attributes, ...shared, children: [
     present(item.body) ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, ActivityBody, { body: item.body, label: item.bodyLabel, labels }) : null,
     present(item.actions) ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _stack.Stack, { "data-slot": "candidate-activity-actions", direction: "horizontal", gap: "sm", align: "center", wrap: true, marginTop: "xs", children: item.actions }) : null
   ] });

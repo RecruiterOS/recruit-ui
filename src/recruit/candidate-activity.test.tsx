@@ -62,6 +62,34 @@ describe("candidate activity timeline", () => {
     expect(screen.getByRole("group", { name: "Fictional group" })).toHaveAttribute("data-slot", "candidate-activity-timeline");
   });
 
+  it("puts an item's data attributes on its row, whatever the row is", () => {
+    render(
+      <CandidateActivityTimeline
+        groups={[
+          {
+            id: "today",
+            label: "Today",
+            items: [
+              { id: "plain", title: "Fictional call", attributes: { "data-channel": "call", "data-direction": "out" } },
+              { id: "link", title: "Fictional page", href: "https://example.com/p/1", attributes: { "data-channel": "web" } },
+              { id: "button", title: "Fictional note", onSelect: () => undefined, attributes: { "data-channel": "note" } },
+              { id: "bare", title: "Fictional row with none" },
+            ],
+          },
+        ]}
+      />,
+    );
+
+    const call = screen.getByText("Fictional call").closest("[data-channel]")!;
+    expect(call).toHaveAttribute("data-channel", "call");
+    expect(call).toHaveAttribute("data-direction", "out");
+    // The row itself, not something around it.
+    expect(call.parentElement!.parentElement).toHaveAttribute("data-slot", "candidate-activity-period");
+    expect(screen.getByRole("link", { name: /Fictional page/ })).toHaveAttribute("data-channel", "web");
+    expect(screen.getByRole("button", { name: /Fictional note/ })).toHaveAttribute("data-channel", "note");
+    expect(screen.getByText("Fictional row with none").closest("[data-channel]")).toBeNull();
+  });
+
   it("keeps a row's body behind a toggle", async () => {
     const user = userEvent.setup();
     render(<CandidateActivityTimeline groups={GROUPS} labels={{ hideBody: "Hide transcript" }} />);

@@ -5,6 +5,52 @@ from a GitHub commit, so pin the commit that carries the version you want.
 Until 1.0, a minor release may change the public API; each such change is
 listed under **Breaking**, with what to do instead.
 
+## 0.52.0
+
+- Following up with people, as components, so no app hand-composes them
+  again. Each takes display values, slots and callbacks: the host owns the
+  records, the wording and every save.
+  - `RecordFollowUpCard`: one person to contact today and why, as a card on
+    a to-do list: who they are and what they are on, the reason with how
+    pressing it is (`RecordNextStep`), the last things said, the ways to
+    reach them (`LeadContactChannels`), a drafted message to copy with its
+    email version folded under it, and the host's buttons (`actions`) and
+    one-tap logging (`log`). A `notice`, such as "Logged a call" with an
+    Undo, takes the place of the draft and the controls once the person is
+    dealt with, and marks the card `data-done`. A long name, address or
+    message wraps inside the card; every control, the host's included, is
+    44px tall on a touchscreen; a click on a control never reaches the
+    card's own `onClick` or a clickable parent.
+  - `RecordFollowUpRow`: someone who has not answered, in a line, with a
+    button for each of the host's `choices`, the suggested one drawn as the
+    default button and the rest outlined. A returned promise holds the
+    row's buttons until it settles, and a rejected one says so under the
+    row.
+  - `RecordTouchTimeline`: the messages, calls and meetings recorded with
+    someone, or with everyone, from `touches` in any order: sorted newest
+    first, grouped by day ("Today", "Monday 7 December") or by month
+    ("December 2026"), each period counted, and drawn with
+    `CandidateActivityTimeline`. A title reads "Call to Alex Sample" or,
+    with nobody named, "Email from them". Days and times are read in
+    `timeZone` and worded for `locale`, and `now` fixes today for a test.
+    The helpers it is built from are exported for a row drawn elsewhere:
+    `recordTouchTitle`, `recordTouchIcon`, `recordTouchChannelLabels` and
+    `recordTouchChannels`, also at `recruit/record-touch`, outside a client
+    boundary.
+  - `RecordActivityFields`: the fields of a "log activity" form, controlled:
+    what happened, which way it went, when and what was said, with stable
+    ids (`${idPrefix}-channel`, `-direction`, `-at`, `-body`). The direction
+    isn't drawn for a meeting, and the value keeps the one it had.
+    `emptyRecordActivity()` gives the value a form opens on.
+- `CandidateActivityTimeline`: an item takes `attributes`, its own `data-`
+  attributes for its row, which is how a touch's row carries `data-channel`
+  and `data-direction`. A row given none is unchanged.
+- `CandidateRelationshipCard` takes `tags`: a short row of the host's own
+  badges saying what the person is to the workspace, such as "Candidate",
+  "Client" and "Placed", under the headline and company. It wraps, is marked
+  `data-slot="candidate-relationship-tags"`, and a click on a tag never
+  selects the card. Left out, nothing is drawn and the card is unchanged.
+
 ## 0.51.0
 
 - `MemoryCard`: one memory an agent carries between searches, as a card: its

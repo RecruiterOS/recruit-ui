@@ -36,6 +36,11 @@ interface CandidateActivityItemBase {
   subtitle?: ReactNode;
   /** When it happened, already formatted. */
   timestamp?: ReactNode;
+  /**
+   * Data attributes for the row's own element, such as `data-channel`, for a
+   * host's styles and checks to select the row by.
+   */
+  attributes?: Readonly<Record<`data-${string}`, string | number | undefined>>;
 }
 
 /** A row that holds longer content, such as a transcript or an email body, behind a toggle. */
@@ -179,15 +184,15 @@ function ActivityRow({
     const select = item.onSelect;
     const onClick = select ? (event: MouseEvent) => select(event as MouseEvent<HTMLElement>) : undefined;
     return item.href != null ? (
-      <TimelineRow {...shared} as="a" href={item.href} interactive onClick={onClick} />
+      <TimelineRow {...item.attributes} {...shared} as="a" href={item.href} interactive onClick={onClick} />
     ) : (
       // A button centres its text; the row reads from the start like the others.
-      <TimelineRow {...shared} as={RowButton} interactive onClick={onClick} className="w-full text-left" />
+      <TimelineRow {...item.attributes} {...shared} as={RowButton} interactive onClick={onClick} className="w-full text-left" />
     );
   }
 
   return (
-    <TimelineRow {...shared}>
+    <TimelineRow {...item.attributes} {...shared}>
       {present(item.body) ? (
         <ActivityBody body={item.body} label={item.bodyLabel} labels={labels} />
       ) : null}
@@ -211,7 +216,8 @@ function ActivityRow({
  * The host owns which records count as activity, how they are grouped and
  * worded, and what a row opens. The root is marked
  * `data-slot="candidate-activity-timeline"`; each period is a `section`
- * marked `data-slot="candidate-activity-period"`. Given an `aria-label` or
+ * marked `data-slot="candidate-activity-period"`, and a row carries the
+ * item's own `attributes`. Given an `aria-label` or
  * `aria-labelledby`, the root is a `region` (a host `role` wins), since a
  * label on a plain element is ignored by assistive technology.
  */

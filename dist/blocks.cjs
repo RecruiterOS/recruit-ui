@@ -2,6 +2,10 @@
 "use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _nullishCoalesce(lhs, rhsFn) { if (lhs != null) { return lhs; } else { return rhsFn(); } } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }"use client";
 
 
+
+var _chunkJUY4PGRAcjs = require('./chunk-JUY4PGRA.cjs');
+
+
 var _chunkCS3YK3YGcjs = require('./chunk-CS3YK3YG.cjs');
 
 
@@ -49,60 +53,6 @@ function WorkflowCandidateHeader({ name, media, role, eyebrow }) {
       meta: role && /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { size: "sm", tone: "muted", children: role })
     }
   );
-}
-
-// src/recruit/zoned-time.ts
-var DAY = 24 * 60 * 60 * 1e3;
-var LAST_INSTANT = 864e13;
-var clocks = /* @__PURE__ */ new Map();
-function clock(timeZone) {
-  let format = clocks.get(timeZone);
-  if (!format) {
-    format = new Intl.DateTimeFormat("en-US", {
-      timeZone,
-      calendar: "gregory",
-      numberingSystem: "latn",
-      hourCycle: "h23",
-      era: "short",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit"
-    });
-    clocks.set(timeZone, format);
-  }
-  return format;
-}
-function zoneOffset(timeZone, instant2) {
-  if (timeZone === "UTC") return 0;
-  const part = {};
-  for (const { type, value } of clock(timeZone).formatToParts(instant2)) part[type] = value;
-  const year = part.era === "BC" ? 1 - Number(part.year) : Number(part.year);
-  const wall = /* @__PURE__ */ new Date(0);
-  wall.setUTCFullYear(year, Number(part.month) - 1, Number(part.day));
-  wall.setUTCHours(Number(part.hour), Number(part.minute), Number(part.second), 0);
-  return wall.getTime() - Math.floor(instant2 / 1e3) * 1e3;
-}
-function zonedStamp(timeZone, instant2) {
-  return new Date(instant2.getTime() + zoneOffset(timeZone, instant2.getTime())).toISOString();
-}
-function zonedInstant(timeZone, date, time, keep) {
-  const wall = Date.parse(`${date}T${time}Z`);
-  if (!Number.isFinite(wall)) return { kind: "invalid", instant: null };
-  if (timeZone === "UTC") return { kind: "exact", instant: new Date(wall) };
-  if (Math.abs(wall) > LAST_INSTANT - DAY) return { kind: "invalid", instant: null };
-  const offsets = /* @__PURE__ */ new Set([zoneOffset(timeZone, wall - DAY), zoneOffset(timeZone, wall + DAY)]);
-  const instants = [...offsets].map((offset) => wall - offset).filter((instant2) => zoneOffset(timeZone, instant2) === wall - instant2).sort((a, b) => a - b);
-  if (instants.length === 0) return { kind: "skipped", instant: null };
-  if (instants.length === 1) return { kind: "exact", instant: new Date(instants[0]) };
-  const second = _optionalChain([keep, 'optionalAccess', _ => _.getTime, 'call', _2 => _2()]) === instants[1];
-  return {
-    kind: "repeated",
-    instant: new Date(instants[second ? 1 : 0]),
-    which: second ? "second" : "first"
-  };
 }
 
 // src/recruit/interview-scheduler.tsx
@@ -158,10 +108,10 @@ function formatTime(date, locale, timeZone) {
 }
 var zoneName = (timeZone) => timeZone.replaceAll("_", " ");
 function InterviewTimeFields({ id, booked, locale, entryZone, timeZone, timeZoneLabel, text }) {
-  const [stamp] = _react.useState.call(void 0, () => booked ? zonedStamp(entryZone, booked) : "");
+  const [stamp] = _react.useState.call(void 0, () => booked ? _chunkJUY4PGRAcjs.zonedStamp.call(void 0, entryZone, booked) : "");
   const [day, setDay] = _react.useState.call(void 0, stamp.slice(0, 10));
   const [time, setTime] = _react.useState.call(void 0, stamp.slice(11, stamp.endsWith(":00.000Z") ? 16 : -1));
-  const when = zonedInstant(entryZone, day, time, booked);
+  const when = _chunkJUY4PGRAcjs.zonedInstant.call(void 0, entryZone, day, time, booked);
   const local = when.instant;
   return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _stack.Stack, { gap: "sm", children: [
     /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _field.FieldGrid, { columns: 2, children: [
@@ -203,15 +153,15 @@ function InterviewScheduler({ candidate, candidateMedia, role, appointment, defa
   const [edit, setEdit] = _react.useState.call(void 0, null);
   const [error, setError] = _react.useState.call(void 0, "");
   const busy = _react.useRef.call(void 0, false);
-  const original = _optionalChain([edit, 'optionalAccess', _3 => _3.original]);
+  const original = _optionalChain([edit, 'optionalAccess', _ => _.original]);
   const details = _nullishCoalesce(original, () => ( defaults));
-  const booked = instant(_optionalChain([details, 'optionalAccess', _4 => _4.scheduledAt]));
+  const booked = instant(_optionalChain([details, 'optionalAccess', _2 => _2.scheduledAt]));
   const viewing = !!appointment && !edit;
   const pickingTime = !viewing && (!edit || edit.mode === "details");
   function finish() {
     setEdit(null);
     setError("");
-    requestAnimationFrame(() => _optionalChain([heading, 'access', _5 => _5.current, 'optionalAccess', _6 => _6.focus, 'call', _7 => _7()]));
+    requestAnimationFrame(() => _optionalChain([heading, 'access', _3 => _3.current, 'optionalAccess', _4 => _4.focus, 'call', _5 => _5()]));
   }
   const { run, pendingArgs } = _chunkX6GX3U3Xcjs.useLatestCall.call(void 0, async (form) => {
     if (busy.current) return;
@@ -221,13 +171,13 @@ function InterviewScheduler({ candidate, candidateMedia, role, appointment, defa
     setError("");
     try {
       if (edit && !onUpdate) throw new Error(text.notEditable);
-      if (_optionalChain([edit, 'optionalAccess', _8 => _8.mode]) === "feedback") {
+      if (_optionalChain([edit, 'optionalAccess', _6 => _6.mode]) === "feedback") {
         if (!value("feedback")) throw new Error(text.missingFeedback);
         await onUpdate(edit.original, { status: "COMPLETED", feedback: value("feedback") });
-      } else if (_optionalChain([edit, 'optionalAccess', _9 => _9.mode]) === "cancel") {
+      } else if (_optionalChain([edit, 'optionalAccess', _7 => _7.mode]) === "cancel") {
         await onUpdate(edit.original, { status: "CANCELLED" });
       } else {
-        const when = zonedInstant(entryZone, value("date"), value("time"), booked);
+        const when = _chunkJUY4PGRAcjs.zonedInstant.call(void 0, entryZone, value("date"), value("time"), booked);
         if (when.kind === "skipped") throw new Error(text.timeSkipped(value("time"), zoneName(entryZone)));
         if (!value("label") || !when.instant) throw new Error(text.missingDetails);
         const next = {
@@ -256,8 +206,8 @@ function InterviewScheduler({ candidate, candidateMedia, role, appointment, defa
     event.preventDefault();
     if (!busy.current) run(event.currentTarget);
   }
-  const date = instant(_optionalChain([appointment, 'optionalAccess', _10 => _10.scheduledAt]));
-  const title = viewing ? appointment.label : _optionalChain([edit, 'optionalAccess', _11 => _11.mode]) === "feedback" ? text.feedbackTitle : _optionalChain([edit, 'optionalAccess', _12 => _12.mode]) === "cancel" ? text.cancelTitle : edit ? text.edit : text.scheduleTitle;
+  const date = instant(_optionalChain([appointment, 'optionalAccess', _8 => _8.scheduledAt]));
+  const title = viewing ? appointment.label : _optionalChain([edit, 'optionalAccess', _9 => _9.mode]) === "feedback" ? text.feedbackTitle : _optionalChain([edit, 'optionalAccess', _10 => _10.mode]) === "cancel" ? text.cancelTitle : edit ? text.edit : text.scheduleTitle;
   return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _resourcecard.ResourceCard, { "data-slot": "interview-scheduler", children: [
     candidateMedia && /* @__PURE__ */ _jsxruntime.jsx.call(void 0, WorkflowCandidateHeader, { name: candidate, role, media: candidateMedia }),
     /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _panelsection.PanelSection, { border: candidateMedia ? "top" : "none", paddingX: "lg", paddingTop: "lg", paddingBottom: "lg", children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _stack.Stack, { direction: "horizontal", justify: "between", align: "start", wrap: true, gap: "sm", children: [
@@ -301,7 +251,7 @@ function InterviewScheduler({ candidate, candidateMedia, role, appointment, defa
         pickingTime ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _stack.Stack, { gap: "lg", children: [
           /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _field.Field, { children: [
             /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _field.FieldLabel, { htmlFor: id + "-label", children: text.name }),
-            /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _input.Input, { id: id + "-label", name: "label", required: true, defaultValue: _optionalChain([details, 'optionalAccess', _13 => _13.label]), autoFocus: !!edit })
+            /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _input.Input, { id: id + "-label", name: "label", required: true, defaultValue: _optionalChain([details, 'optionalAccess', _11 => _11.label]), autoFocus: !!edit })
           ] }),
           /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
             InterviewTimeFields,
@@ -318,16 +268,16 @@ function InterviewScheduler({ candidate, candidateMedia, role, appointment, defa
           /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _field.FieldGrid, { columns: 2, children: [
             /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _field.Field, { children: [
               /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _field.FieldLabel, { htmlFor: id + "-who", children: text.interviewer }),
-              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _input.Input, { id: id + "-who", name: "interviewer", defaultValue: _nullishCoalesce(_optionalChain([details, 'optionalAccess', _14 => _14.interviewer]), () => ( "")) })
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _input.Input, { id: id + "-who", name: "interviewer", defaultValue: _nullishCoalesce(_optionalChain([details, 'optionalAccess', _12 => _12.interviewer]), () => ( "")) })
             ] }),
             /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _field.Field, { children: [
               /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _field.FieldLabel, { htmlFor: id + "-where", children: text.locationField }),
-              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _input.Input, { id: id + "-where", name: "location", defaultValue: _nullishCoalesce(_optionalChain([details, 'optionalAccess', _15 => _15.location]), () => ( "")) })
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _input.Input, { id: id + "-where", name: "location", defaultValue: _nullishCoalesce(_optionalChain([details, 'optionalAccess', _13 => _13.location]), () => ( "")) })
             ] })
           ] })
-        ] }) : _optionalChain([edit, 'optionalAccess', _16 => _16.mode]) === "feedback" ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _field.Field, { children: [
-          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _field.FieldLabel, { htmlFor: id + "-feedback", children: text.feedbackFrom(_nullishCoalesce(_optionalChain([original, 'optionalAccess', _17 => _17.interviewer]), () => ( null))) }),
-          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _textarea.Textarea, { id: id + "-feedback", name: "feedback", required: true, autoFocus: true, defaultValue: _nullishCoalesce(_optionalChain([original, 'optionalAccess', _18 => _18.feedback]), () => ( "")) })
+        ] }) : _optionalChain([edit, 'optionalAccess', _14 => _14.mode]) === "feedback" ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _field.Field, { children: [
+          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _field.FieldLabel, { htmlFor: id + "-feedback", children: text.feedbackFrom(_nullishCoalesce(_optionalChain([original, 'optionalAccess', _15 => _15.interviewer]), () => ( null))) }),
+          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _textarea.Textarea, { id: id + "-feedback", name: "feedback", required: true, autoFocus: true, defaultValue: _nullishCoalesce(_optionalChain([original, 'optionalAccess', _16 => _16.feedback]), () => ( "")) })
         ] }) : /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { children: text.cancelDescription(candidate) }),
         error && /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _alert.Alert, { variant: "destructive", marginTop: "md", children: error })
       ] }),
@@ -335,7 +285,7 @@ function InterviewScheduler({ candidate, candidateMedia, role, appointment, defa
         edit && /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _button.Button, { type: "button", size: "sm", variant: "secondary", autoFocus: edit.mode === "cancel", onClick: finish, children: text.back }),
         /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _button.Button, { type: "submit", size: "sm", disabled: !!pendingArgs, children: pendingArgs ? text.saving : !edit ? text.schedule : edit.mode === "feedback" ? text.complete : edit.mode === "cancel" ? text.confirmCancel : text.save })
       ] }) })
-    ] }) }, _nullishCoalesce(_optionalChain([edit, 'optionalAccess', _19 => _19.mode]), () => ( "create")))
+    ] }) }, _nullishCoalesce(_optionalChain([edit, 'optionalAccess', _17 => _17.mode]), () => ( "create")))
   ] });
 }
 

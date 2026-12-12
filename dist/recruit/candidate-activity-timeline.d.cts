@@ -17,6 +17,11 @@ interface CandidateActivityItemBase {
     subtitle?: ReactNode;
     /** When it happened, already formatted. */
     timestamp?: ReactNode;
+    /**
+     * Data attributes for the row's own element, such as `data-channel`, for a
+     * host's styles and checks to select the row by.
+     */
+    attributes?: Readonly<Record<`data-${string}`, string | number | undefined>>;
 }
 /** A row that holds longer content, such as a transcript or an email body, behind a toggle. */
 interface CandidateActivityDetailItem extends CandidateActivityItemBase {
@@ -90,7 +95,8 @@ interface CandidateActivityTimelineProps extends Omit<HTMLAttributes<HTMLElement
  * The host owns which records count as activity, how they are grouped and
  * worded, and what a row opens. The root is marked
  * `data-slot="candidate-activity-timeline"`; each period is a `section`
- * marked `data-slot="candidate-activity-period"`. Given an `aria-label` or
+ * marked `data-slot="candidate-activity-period"`, and a row carries the
+ * item's own `attributes`. Given an `aria-label` or
  * `aria-labelledby`, the root is a `region` (a host `role` wins), since a
  * label on a plain element is ignored by assistive technology.
  */

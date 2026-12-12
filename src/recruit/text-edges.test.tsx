@@ -6,6 +6,7 @@ import { CandidateAssessment } from "./candidate-assessment";
 import { CandidateDecisionSummary } from "./candidate-decision-summary";
 import { JobSummaryCard } from "./job-summary-card";
 import { MatchedCallCard } from "./matched-call-card";
+import { RecordFollowUpCard } from "./record-follow-up";
 
 /**
  * Text that sits one line under another shares a left edge. These hold the
@@ -89,5 +90,24 @@ describe("shared left edges", () => {
     const bar = screen.getByText("Attach this call to a person").closest(".bg-muted\\/30");
     expect(bar).not.toBeNull();
     expect(classes(bar?.firstElementChild, /^p[xy]?-/)).toEqual([]);
+  });
+
+  it("a follow-up draft's email version starts on the draft's edge", () => {
+    const { container } = render(
+      <RecordFollowUpCard
+        name="Mei Example"
+        reason={{ step: "Fictional reason" }}
+        draft={{ title: "Your draft", message: "Fictional message.", email: "Fictional email." }}
+      />,
+    );
+
+    // The toggle sits under the draft's title and its Copy: an inset of its
+    // own would start "Email version" to one side of them.
+    const toggle = screen.getByRole("button", { name: "Email version" });
+    expect(classes(toggle, /^p[xlr]-/)).toEqual([]);
+    expect(classes(toggle.nextElementSibling, /^p[xlr]-/)).toEqual([]);
+    const draft = container.querySelector("[data-slot='record-follow-up-draft']");
+    expect(classes(draft, /^p[xlr]?-/)).toEqual([]);
+    expect(toggle.parentElement?.parentElement).toBe(draft);
   });
 });

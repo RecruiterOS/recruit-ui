@@ -11,7 +11,7 @@ import { InteractiveCard } from "@epicbagel/saas-kit/primitives/interactive-card
 import { Stack } from "@epicbagel/saas-kit/primitives/stack";
 import { Text } from "@epicbagel/saas-kit/primitives/text";
 import { CheckCircle } from "lucide-react";
-import type { HTMLAttributes, Key, ReactNode } from "react";
+import type { HTMLAttributes, Key, MouseEvent, ReactNode } from "react";
 
 import { CandidateCardRoot, candidateCardSelectProps } from "./candidate-card-activation";
 import {
@@ -101,6 +101,13 @@ export interface CandidateRelationshipCardProps
   company?: ReactNode;
   /** Where they are, after the company. */
   location?: ReactNode;
+  /**
+   * What the person is to the workspace, as a short row of the host's own
+   * badges, such as the kit Badges "Candidate", "Client" and "Placed". Drawn
+   * under the headline and company, wrapping onto further lines. Left out,
+   * nothing is drawn.
+   */
+  tags?: ReactNode;
   /** Controls at the end of the header, such as a favourite button and a profile link. */
   actions?: ReactNode;
   signal?: CandidateRelationshipSignal;
@@ -131,14 +138,18 @@ function Fact({ label, value, detail }: CandidateRelationshipFact) {
 /**
  * A person in a relationship network: who they are and where they work, the
  * newest signal about them, three facts, the roles suggested for them and
- * the latest note, each section shown only when the host supplies it.
+ * the latest note, each section shown only when the host supplies it. The
+ * host's `tags`, badges saying what the person is to the workspace, sit
+ * under the headline and company and wrap.
  *
  * The whole card is one kit InteractiveCard with button semantics that
  * selects the person, by click or with Enter or Space while the card has
- * focus. A click on a nested link or button never also selects it, Enter and
- * Space on a focused nested control activate that control alone, and the
- * suggestion row opens its roles instead. The host owns every value, its wording and its dates. The
- * root is marked `data-slot="candidate-relationship-card"`.
+ * focus. A click on a nested link or button, or on a tag, never also selects
+ * it, Enter and Space on a focused nested control activate that control
+ * alone, and the suggestion row opens its roles instead. The host owns every
+ * value, its wording and its dates. The root is marked
+ * `data-slot="candidate-relationship-card"`, and the tags' row
+ * `data-slot="candidate-relationship-tags"`.
  */
 export function CandidateRelationshipCard({
   name,
@@ -150,6 +161,7 @@ export function CandidateRelationshipCard({
   headline,
   company,
   location,
+  tags,
   actions,
   signal,
   facts,
@@ -203,6 +215,25 @@ export function CandidateRelationshipCard({
                     {shown(company) && "· "}{location}
                   </Text>
                 )}
+              </Stack>
+            )}
+            {shown(tags) && (
+              <Stack
+                data-slot="candidate-relationship-tags"
+                direction="horizontal"
+                gap="xs"
+                align="center"
+                wrap
+                minWidth="zero"
+                marginTop="xs"
+                // A tag is the host's own, and may be a control that isn't a
+                // button or a link: a click on one stays with it. A click
+                // between two tags is a click on the card.
+                onClick={(event: MouseEvent<HTMLElement>) => {
+                  if (event.target !== event.currentTarget) event.stopPropagation();
+                }}
+              >
+                {tags}
               </Stack>
             )}
           </FlexItem>
