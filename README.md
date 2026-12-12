@@ -14,7 +14,7 @@ Workflow registry entries point directly at the canonical files in `src/`, and t
 ## Package setup
 
 ```bash
-pnpm add https://github.com/RecruiterOS/recruit-ui/releases/download/v0.52.0/recruiteros-recruit-ui-0.52.0.tgz @epicbagel/saas-kit@^1.77.0 "lucide-react@>=0.400.0 <2" react@19 react-dom@19
+pnpm add https://github.com/RecruiterOS/recruit-ui/releases/download/v0.52.1/recruiteros-recruit-ui-0.52.1.tgz @epicbagel/saas-kit@^1.77.0 "lucide-react@>=0.400.0 <2" react@19 react-dom@19
 ```
 
 The release tarball also works with `npm install`. For a Git-based install, pin `github:RecruiterOS/recruit-ui#FULL_COMMIT_SHA` to the commit for the release. The supported peer versions are listed in `package.json`.
@@ -90,7 +90,7 @@ are added to the page when it loads.
 <div id="root"></div>
 <script type="module">
   import { React, createRoot, CandidateInlineCard } from
-    "https://cdn.jsdelivr.net/gh/RecruiterOS/recruit-ui@v0.52.0/dist/browser/recruit-ui.js";
+    "https://cdn.jsdelivr.net/gh/RecruiterOS/recruit-ui@v0.52.1/dist/browser/recruit-ui.js";
   const h = React.createElement;
   createRoot(document.getElementById("root")).render(
     h(CandidateInlineCard, { name: "Priya Shah", headline: "Senior AE at Northwind" }),

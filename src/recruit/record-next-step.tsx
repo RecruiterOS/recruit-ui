@@ -121,6 +121,9 @@ export function RecordNextStep({
   const compact = size === "compact";
   const emphasised = EMPHASISED.has(urgency);
   const Due = dueDateTime ? "time" : "span";
+  const glyph = (
+    <Icon icon={icon ?? GLYPHS[urgency]} size={compact ? "xs" : "sm"} tone={GLYPH_TONES[urgency]} filled={urgency === "now"} />
+  );
 
   return (
     <Stack
@@ -133,13 +136,16 @@ export function RecordNextStep({
       minWidth="zero"
       {...props}
     >
-      <Icon
-        icon={icon ?? GLYPHS[urgency]}
-        size={compact ? "xs" : "sm"}
-        tone={GLYPH_TONES[urgency]}
-        filled={urgency === "now"}
-        align={compact ? "center" : "start"}
-      />
+      {compact ? (
+        glyph
+      ) : (
+        // A box one line of the step's own text tall, with the glyph in its
+        // middle: it sits on the first line however tall the theme's lines
+        // are, and stays there when the step wraps.
+        <Text as="span" size="sm" shrink={false} data-slot="record-next-step-glyph" className="inline-flex h-[1lh] items-center">
+          {glyph}
+        </Text>
+      )}
       <Text
         as="span"
         display="block"

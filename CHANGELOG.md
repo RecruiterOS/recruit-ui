@@ -5,6 +5,15 @@ from a GitHub commit, so pin the commit that carries the version you want.
 Until 1.0, a minor release may change the public API; each such change is
 listed under **Breaking**, with what to do instead.
 
+## 0.52.1
+
+- `RecordNextStep` at `size="default"`: the glyph sits on the middle of the
+  step's first line. It was pinned 2px from the top, which left it above
+  the words wherever a theme sets taller lines. Its box is marked
+  `data-slot="record-next-step-glyph"`. A lead's detail pane and
+  `RecordFollowUpCard` draw their step this way. The compact line is
+  unchanged.
+
 ## 0.52.0
 
 - Following up with people, as components, so no app hand-composes them
