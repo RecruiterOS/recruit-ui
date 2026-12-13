@@ -3,10 +3,10 @@
 
 
 
-var _chunk5PC724SHcjs = require('../chunk-5PC724SH.cjs');
+var _chunk4SKM76FLcjs = require('../chunk-4SKM76FL.cjs');
 require('../chunk-K3VUGGWH.cjs');
 require('../chunk-I7ZMBYGA.cjs');
 
 
 
-exports.CandidateReviewCard = _chunk5PC724SHcjs.CandidateReviewCard; exports.RecordReviewCard = _chunk5PC724SHcjs.RecordReviewCard;
+exports.CandidateReviewCard = _chunk4SKM76FLcjs.CandidateReviewCard; exports.RecordReviewCard = _chunk4SKM76FLcjs.RecordReviewCard;

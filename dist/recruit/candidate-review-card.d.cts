@@ -30,6 +30,13 @@ interface CandidateReviewCardProps extends Omit<HTMLAttributes<HTMLElement>, "on
     headerActions?: ReactNode;
     beforeFacts?: ReactNode;
     facts?: readonly CandidateReviewFact[];
+    /**
+     * How the facts are set out. `spread` (the default): each value at the far
+     * end of its row, for short values such as a grade or a place. `columns`:
+     * every value starting on the same edge beside its label, for values that
+     * are words or run to a second line.
+     */
+    factsLayout?: "spread" | "columns";
     insight?: CandidateReviewFact;
     /**
      * Rendered verbatim so a caller-owned action section is never double padded.
@@ -41,10 +48,15 @@ interface CandidateReviewCardProps extends Omit<HTMLAttributes<HTMLElement>, "on
     subdued?: boolean;
     onSelect?: () => void;
     selectLabel?: string;
+    /**
+     * The name heading's level, 3 by default, to fit the page's outline. It
+     * keeps the same size at every level.
+     */
+    titleLevel?: 2 | 3 | 4 | 5;
 }
 /** A slot-driven human-review card with no knowledge of records or decisions. */
 declare function CandidateReviewCard(props: CandidateReviewCardProps): react.JSX.Element;
 /** Shared record layout for a person under review or a prospective client. */
-declare function RecordReviewCard({ name, avatar, cover, coverSeed, coverSize, headline, headerActions, beforeFacts, facts, insight, actions, selected, subdued, onSelect, selectLabel, "aria-expanded": ariaExpanded, className, ...props }: CandidateReviewCardProps): react.JSX.Element;
+declare function RecordReviewCard({ name, avatar, cover, coverSeed, coverSize, headline, headerActions, beforeFacts, facts, factsLayout, insight, actions, selected, subdued, onSelect, selectLabel, titleLevel, "aria-expanded": ariaExpanded, className, ...props }: CandidateReviewCardProps): react.JSX.Element;
 
 export { CandidateReviewCard, type CandidateReviewCardProps, type CandidateReviewFact, RecordReviewCard };

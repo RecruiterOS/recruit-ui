@@ -5,6 +5,45 @@ from a GitHub commit, so pin the commit that carries the version you want.
 Until 1.0, a minor release may change the public API; each such change is
 listed under **Breaking**, with what to do instead.
 
+## 0.53.0
+
+- `RecordFollowUpCard` is laid out as a review card is (`RecordReviewCard`),
+  so a to-do list of people reads like every other list of people: the
+  cover; the face, name and headline, with a quiet icon link for each way to
+  reach them; the details as rows (what they are on, the last contact, the
+  host's own `facts`, and each address or number with its Copy); a "Why now"
+  panel holding the reason (`RecordNextStep`) and the last things said; the
+  draft; and at the foot the host's one-tap logging (`log`) with its quieter
+  buttons (`actions`) at the far end, in a `CandidateReviewActionRow`. A
+  `notice` still takes the place of the draft and the controls.
+  - New props: `cover`, `coverSeed`, `coverSize` (`compact` by default) and
+    `facts`. New labels: `about` ("On"), `lastContact` ("Last contact"),
+    `why` ("Why now") and `reach`, which names each icon link from the
+    channel and the person.
+  - A channel with an `href` is an icon link in the header. One with a
+    `value` is also a row of the details, marked
+    `data-slot="record-follow-up-channel"`.
+- `RecordReviewCard` and `CandidateReviewCard` take `factsLayout`: `spread`
+  (the default, each value at the far end of its row) or `columns` (every
+  value starting on one edge beside its label, for values that are words).
+  They also take `titleLevel`, the name heading's level, and an `insight`
+  value may now hold more than a line of words (it is drawn in a `div`).
+
+**Breaking**
+
+- `RecordFollowUpCard` has no Open button. With `onOpen`, a press anywhere
+  on the card that is not on a control opens the person, and a keyboard
+  reaches the same through the card's own button, named by
+  `labels.openName`. The `open` label is gone.
+- `RecordFollowUpCard` no longer takes `onClick`: use `onOpen`.
+- The slots `record-follow-up-about` and `record-follow-up-last-contact`
+  are gone (both are rows of `candidate-review-card-facts`), and the
+  channels are no longer a `lead-contact-channels` list. The card inside
+  the root is the review card's, not the kit's `Card`.
+- A host that drew its `actions` as outline buttons should make them quiet
+  (`variant="quiet"`): they now sit beside the logging buttons, as "Add to
+  other project" sits beside Yes and No.
+
 ## 0.52.1
 
 - `RecordNextStep` at `size="default"`: the glyph sits on the middle of the

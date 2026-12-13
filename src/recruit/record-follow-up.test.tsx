@@ -59,7 +59,7 @@ const card = () => document.querySelector<HTMLElement>("[data-slot='record-follo
 const slot = (name: string) => document.querySelector<HTMLElement>(`[data-slot='${name}']`);
 
 describe("record follow-up card", () => {
-  it("is an article named by the person, around the kit's own card", () => {
+  it("is an article named by the person, laid out as a review card is", () => {
     const { container } = render(<RecordFollowUpCard {...CARD} id="fictional-follow-up" />);
 
     const root = container.firstElementChild!;
@@ -68,9 +68,11 @@ describe("record follow-up card", () => {
     expect(root).toHaveAttribute("data-urgency", "now");
     expect(root).not.toHaveAttribute("data-done");
     expect(root).toHaveAttribute("id", "fictional-follow-up");
-    // The kit Card keeps the slot theme stylesheets select on.
-    expect(root.children).toHaveLength(1);
-    expect(root.firstElementChild).toHaveAttribute("data-slot", "card");
+    // The review card's own parts, in its order: the cover and header, the details, why, the foot.
+    const parts = ["candidate-review-card-facts", "candidate-review-card-insight", "record-follow-up-draft"].map((name) => slot(name)!);
+    expect(slot("candidate-review-card-content")).not.toBeNull();
+    expect(parts[0]!.compareDocumentPosition(parts[1]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(parts[1]!.compareDocumentPosition(parts[2]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("says who they are, what they are on and why to contact them, with the urgency in words", () => {
@@ -78,17 +80,25 @@ describe("record follow-up card", () => {
 
     expect(screen.getByRole("heading", { level: 3, name: "Alex Sample" })).toBeInTheDocument();
     expect(screen.getByText("VP Sales at Northwind Example")).toBeInTheDocument();
-    expect(slot("record-follow-up-about")).toHaveTextContent("Head of Sales at Northwind Example · Interviewing · +1 more");
+    // What they are on and the last contact are rows of the details, each under its label.
+    const details = slot("candidate-review-card-facts")!;
+    // Words, not figures: every value starts on one edge beside its label.
+    expect(details.querySelector("dl")).toHaveAttribute("data-layout", "columns");
+    expect(within(details).getByText("On")).toBeInTheDocument();
+    expect(within(details).getByText("Head of Sales at Northwind Example · Interviewing · +1 more")).toBeInTheDocument();
+    expect(within(details).getByText("Last contact")).toBeInTheDocument();
+    expect(within(details).getByText(/^Last contact: marked as contacted on a job/)).toBeInTheDocument();
     // Beside the name already: the face is hidden from a screen reader.
     expect(within(card()).getByText("AS").parentElement).toHaveAttribute("aria-hidden", "true");
 
-    const reason = slot("record-next-step")!;
+    // Why sits on the review card's own panel, under its heading.
+    const why = slot("candidate-review-card-insight")!;
+    expect(why).toHaveTextContent(/^Why now/);
+    const reason = within(why).getByText(/answer them/).closest<HTMLElement>("[data-slot='record-next-step']")!;
     expect(reason).toHaveAttribute("data-urgency", "now");
     expect(reason).toHaveTextContent("Act now: They replied 2 days ago: answer them");
     // Body-sized and wrapping, not a card's one cut line.
     expect(within(reason).getByText(/answer them/)).not.toHaveClass("truncate");
-
-    expect(slot("record-follow-up-last-contact")).toHaveTextContent(/^Last contact: marked as contacted on a job/);
   });
 
   it("lists the last things said in the order given, each with when and what", () => {
@@ -107,16 +117,37 @@ describe("record follow-up card", () => {
     expect(items[1]!.children).toHaveLength(1);
   });
 
-  it("offers the ways to reach them, each to open or copy", () => {
+  it("offers the ways to reach them: an icon link each in the header, and each address a row to open or copy", () => {
     render(<RecordFollowUpCard {...CARD} labels={{ channels: { group: "Reach Alex" } }} />);
 
-    const channels = within(card()).getByRole("list", { name: "Reach Alex" });
-    expect(channels.closest("[data-slot='lead-contact-channels']")).not.toBeNull();
-    const email = within(channels).getByRole("link", { name: /alex\.sample@example\.com/ });
-    expect(email).toHaveAttribute("href", "mailto:alex.sample@example.com");
-    expect(email.className).toContain(TOUCH);
-    expect(within(channels).getByRole("button", { name: "Copy Email" }).className).toContain(TOUCH);
-    expect(within(channels).getByRole("link", { name: /01632 960000/ })).toHaveAttribute("href", "tel:01632960000");
+    const icons = within(card()).getByRole("group", { name: "Reach Alex" });
+    expect(icons).toHaveAttribute("data-slot", "candidate-header-actions");
+    expect(within(icons).getByRole("link", { name: "Email: Alex Sample" }).className).toContain(TOUCH);
+    expect(within(icons).getByRole("link", { name: "Email: Alex Sample" })).toHaveAttribute("href", "mailto:alex.sample@example.com");
+    expect(within(icons).getByRole("link", { name: "Phone: Alex Sample" })).toHaveAttribute("href", "tel:01632960000");
+
+    const details = slot("candidate-review-card-facts")!;
+    const email = details.querySelector<HTMLElement>("[data-slot='record-follow-up-channel'][data-channel='email']")!;
+    expect(within(email).getByRole("link", { name: "alex.sample@example.com" })).toHaveAttribute("href", "mailto:alex.sample@example.com");
+    expect(within(email).getByRole("button", { name: "Copy Email" }).className).toContain(TOUCH);
+    const phone = details.querySelector<HTMLElement>("[data-slot='record-follow-up-channel'][data-channel='phone']")!;
+    expect(within(phone).getByRole("link", { name: "01632 960000" })).toHaveAttribute("href", "tel:01632960000");
+    // No Copy without something to copy.
+    expect(within(phone).queryByRole("button")).toBeNull();
+  });
+
+  it("gives a channel with no address an icon link and no row", () => {
+    render(
+      <RecordFollowUpCard
+        name="Mei Example"
+        reason={{ step: "Call" }}
+        channels={[{ kind: "profile", label: "LinkedIn", href: "https://example.com/in/mei", icon: Mail }]}
+      />,
+    );
+    const link = screen.getByRole("link", { name: "LinkedIn: Mei Example" });
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(slot("record-follow-up-channel")).toBeNull();
+    expect(slot("candidate-review-card-facts")).toBeNull();
   });
 
   it("shows the draft whole with a Copy, and its email version behind a toggle", async () => {
@@ -168,13 +199,14 @@ describe("record follow-up card", () => {
     const onEdit = vi.fn();
     render(<RecordFollowUpCard {...CARD} onOpen={onOpen} draft={{ ...CARD.draft!, onEdit }} />);
 
-    const open = screen.getByRole("button", { name: "Open Alex Sample" });
-    expect(open).toHaveTextContent(/^Open$/);
-    expect(open.className).toContain(TOUCH);
-    await user.click(open);
+    // A press on the card's own words opens the person, and a keyboard reaches the same through the card's button.
+    await user.click(screen.getByText("VP Sales at Northwind Example"));
     expect(onOpen).toHaveBeenCalledTimes(1);
+    screen.getByRole("button", { name: "Open Alex Sample" }).focus();
+    await user.keyboard("{Enter}");
+    expect(onOpen).toHaveBeenCalledTimes(2);
     // The host isn't handed the click.
-    expect(onOpen).toHaveBeenCalledWith();
+    expect(onOpen).toHaveBeenLastCalledWith();
 
     const edit = screen.getByRole("button", { name: "Edit draft" });
     expect(edit.className).toContain(TOUCH);
@@ -210,9 +242,12 @@ describe("record follow-up card", () => {
     expect(log.className).toContain(TOUCH_WITHIN);
     await user.click(within(within(log).getByRole("group", { name: "Log" })).getByRole("button", { name: "Called" }));
     expect(onCalled).toHaveBeenCalledTimes(1);
-    // In order: the draft, the actions, the logging.
-    expect(slot("record-follow-up-draft")!.compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(actions.compareDocumentPosition(log) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // In order: the draft, then the foot, with the logging first and the other buttons at its far end.
+    expect(slot("record-follow-up-draft")!.compareDocumentPosition(log) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(log.compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const foot = slot("candidate-review-action-row")!;
+    expect(foot).toContainElement(log);
+    expect(slot("candidate-review-action-row-trailing")).toContainElement(actions);
   });
 
   it("shows the notice in place of the draft, the actions and the logging once the person is dealt with", async () => {
@@ -245,7 +280,8 @@ describe("record follow-up card", () => {
     // Who they are, why, what was said and how to reach them stay.
     expect(slot("record-next-step")).not.toBeNull();
     expect(slot("record-follow-up-messages")).not.toBeNull();
-    expect(slot("lead-contact-channels")).not.toBeNull();
+    expect(slot("candidate-header-actions")).not.toBeNull();
+    expect(slot("record-follow-up-channel")).not.toBeNull();
 
     await user.click(within(notice).getByRole("button", { name: "Undo: Logged a call" }));
     expect(onUndo).toHaveBeenCalledTimes(1);
@@ -257,13 +293,15 @@ describe("record follow-up card", () => {
     expect(card()).toHaveAttribute("data-urgency", "waiting");
     expect(screen.getByRole("heading", { name: "Mei Example" })).toBeInTheDocument();
     expect(within(card()).getByText("ME")).toBeInTheDocument();
-    expect(card()).toHaveTextContent(/^MEMei ExampleWaiting for a reply$/);
+    expect(card()).toHaveTextContent(/^MEMei ExampleWhy nowWaiting for a reply$/);
     expect(within(card()).queryByRole("button")).toBeNull();
     expect(within(card()).queryByRole("list")).toBeNull();
-    for (const name of ["about", "last-contact", "messages", "draft", "actions", "log", "notice"]) {
+    for (const name of ["messages", "draft", "actions", "log", "notice", "channel"]) {
       expect(slot(`record-follow-up-${name}`)).toBeNull();
     }
-    expect(slot("lead-contact-channels")).toBeNull();
+    for (const name of ["candidate-review-card-facts", "candidate-header-actions", "candidate-review-action-row"]) {
+      expect(slot(name)).toBeNull();
+    }
   });
 
   it("defaults the urgency to none, and passes the reason's due time on", () => {
@@ -314,26 +352,22 @@ describe("record follow-up card", () => {
     );
 
     const heading = screen.getByRole("heading", { name: LONG });
-    expect(heading).toHaveClass(WRAP);
-    // Every row the name sits in can shrink below its words, and Open keeps its width.
+    expect(within(heading).getByText(LONG)).toHaveClass(WRAP);
+    // The column the name sits in can shrink below its words.
     expect(heading.parentElement).toHaveClass("min-w-0");
-    expect(heading.parentElement!.parentElement).toHaveClass("min-w-0");
-    expect(heading.parentElement!.parentElement!.parentElement).toHaveClass("min-w-0");
-    expect(screen.getByRole("button", { name: `Open ${LONG}` })).toHaveClass("shrink-0");
-    expect(card()).toHaveClass("min-w-0");
+    expect(within(heading.parentElement!).getAllByText(LONG)[1]).toHaveClass(WRAP);
 
-    expect(heading.nextElementSibling).toHaveClass(WRAP);
-    expect(slot("record-follow-up-about")).toHaveClass(WRAP);
-    expect(slot("record-follow-up-last-contact")).toHaveClass(WRAP);
+    const details = slot("candidate-review-card-facts")!;
+    for (const line of within(details).getAllByText(LONG)) expect(line).toHaveClass(WRAP);
+    expect(within(details).getByText(`${LONG}@example.com`)).toHaveClass(WRAP, "min-w-0");
     const [message] = within(slot("record-follow-up-messages")!).getAllByRole("listitem");
     for (const line of message!.children) expect(line).toHaveClass(WRAP);
-    expect(slot("record-follow-up-draft")).toHaveClass(WRAP, "min-w-0");
-    // The drafted message wraps in the kit's block, and the address is cut short in its row.
+    expect(slot("record-follow-up-draft")).toHaveClass(WRAP);
+    // The drafted message wraps in the kit's block.
     expect(within(slot("record-follow-up-draft")!).getByText(LONG, { selector: "pre" })).toHaveClass("whitespace-pre-wrap", "break-words");
-    expect(screen.getByText(`${LONG}@example.com`)).toHaveClass("truncate");
   });
 
-  it("keeps a click on any control inside it from the card's own onClick and from a clickable parent", async () => {
+  it("keeps a click on any control inside it from opening the card and from a clickable parent", async () => {
     const user = userEvent.setup();
     const onParent = vi.fn();
     const onCard = vi.fn();
@@ -342,8 +376,7 @@ describe("record follow-up card", () => {
       <div onClick={onParent}>
         <RecordFollowUpCard
           {...CARD}
-          onClick={onCard}
-          onOpen={() => undefined}
+          onOpen={onCard}
           draft={{ ...CARD.draft!, onEdit: () => undefined }}
           // A host button that forgets to stop the click itself.
           actions={<button type="button" onClick={onHostAction}>Skip</button>}
@@ -351,7 +384,8 @@ describe("record follow-up card", () => {
       </div>,
     );
 
-    await user.click(screen.getByRole("button", { name: "Open Alex Sample" }));
+    await user.click(screen.getByRole("link", { name: "Email: Alex Sample" }));
+    await user.click(screen.getByRole("link", { name: "alex.sample@example.com" }));
     await user.click(screen.getByRole("button", { name: "Edit draft" }));
     await user.click(screen.getByRole("button", { name: "Copy message" }));
     await user.click(screen.getByRole("button", { name: "Email version" }));
@@ -377,8 +411,11 @@ describe("record follow-up card", () => {
         onOpen={() => undefined}
         draft={{ ...CARD.draft!, onEdit: () => undefined }}
         labels={{
-          open: "View",
           openName: (name) => `View ${name}'s record`,
+          about: "Working on",
+          lastContact: "Last spoke",
+          why: "Reason",
+          reach: (label, name) => `${label} for ${name}`,
           messages: "What was said",
           editDraft: "Change",
           copyMessage: "Copy it",
@@ -391,7 +428,11 @@ describe("record follow-up card", () => {
       />,
     );
 
-    expect(screen.getByRole("button", { name: "View Alex Sample's record" })).toHaveTextContent(/^View$/);
+    expect(screen.getByRole("button", { name: "View Alex Sample's record" })).toBeInTheDocument();
+    expect(screen.getByText("Working on")).toBeInTheDocument();
+    expect(screen.getByText("Last spoke")).toBeInTheDocument();
+    expect(slot("candidate-review-card-insight")).toHaveTextContent(/^Reason/);
+    expect(screen.getByRole("link", { name: "Email for Alex Sample" })).toBeInTheDocument();
     expect(screen.getByRole("list", { name: "What was said" })).toBeInTheDocument();
     expect(slot("record-next-step")).toHaveTextContent("Late: Answer them");
     expect(screen.getByRole("button", { name: "Change" })).toBeInTheDocument();

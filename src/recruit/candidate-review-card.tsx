@@ -54,6 +54,13 @@ export interface CandidateReviewCardProps
   headerActions?: ReactNode;
   beforeFacts?: ReactNode;
   facts?: readonly CandidateReviewFact[];
+  /**
+   * How the facts are set out. `spread` (the default): each value at the far
+   * end of its row, for short values such as a grade or a place. `columns`:
+   * every value starting on the same edge beside its label, for values that
+   * are words or run to a second line.
+   */
+  factsLayout?: "spread" | "columns";
   insight?: CandidateReviewFact;
   /**
    * Rendered verbatim so a caller-owned action section is never double padded.
@@ -65,6 +72,11 @@ export interface CandidateReviewCardProps
   subdued?: boolean;
   onSelect?: () => void;
   selectLabel?: string;
+  /**
+   * The name heading's level, 3 by default, to fit the page's outline. It
+   * keeps the same size at every level.
+   */
+  titleLevel?: 2 | 3 | 4 | 5;
 }
 
 /** A slot-driven human-review card with no knowledge of records or decisions. */
@@ -83,12 +95,14 @@ export function RecordReviewCard({
   headerActions,
   beforeFacts,
   facts = [],
+  factsLayout = "spread",
   insight,
   actions,
   selected = false,
   subdued = false,
   onSelect,
   selectLabel = "Open record",
+  titleLevel = 3,
   "aria-expanded": ariaExpanded,
   className,
   ...props
@@ -157,7 +171,7 @@ export function RecordReviewCard({
                 <Stack direction="horizontal" gap="md" align="start" minWidth="zero">
                   {avatar}
                   <FlexItem grow minWidth="zero">
-                    <Heading id={nameId} level={3}>{name}</Heading>
+                    <Heading id={nameId} level={3} as={`h${titleLevel}`}>{name}</Heading>
                     {headline != null ? (
                       <Text variant="caption" size="sm" marginTop="xs">
                         {headline}
@@ -187,7 +201,7 @@ export function RecordReviewCard({
                 paddingX="lg"
                 className="border-y"
               >
-                <DefinitionList>
+                <DefinitionList layout={factsLayout}>
                   {facts.map((fact, index) => (
                     <DefinitionItem key={index} label={fact.label}>
                       {fact.value}
@@ -206,7 +220,8 @@ export function RecordReviewCard({
                   <Text variant="eyebrow" marginBottom="sm">
                     {insight.label}
                   </Text>
-                  <Text variant="muted" size="sm">
+                  {/* A div, so the value can hold more than a line of words: a step with its glyph, a short list. */}
+                  <Text as="div" variant="muted" size="sm">
                     {insight.value}
                   </Text>
                 </PanelSection>

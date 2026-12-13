@@ -1,7 +1,7 @@
 import {
   ClientSearchDelivery,
   clientSearchLabels
-} from "./chunk-ICMH2RKU.js";
+} from "./chunk-U6V2JPK6.js";
 import {
   JobBriefCard
 } from "./chunk-ZJB5BSCR.js";

@@ -1,5 +1,7 @@
 import * as react from 'react';
 import { HTMLAttributes, ReactNode } from 'react';
+import { CandidateCoverSeed, CandidateCoverImageSize } from './candidate-cover-header.js';
+import { CandidateReviewFact } from './candidate-review-card.js';
 import { LeadContactChannel, LeadContactChannelsLabels } from './lead-header.js';
 import { RecordNextStepProps, RecordNextStepLabelOverrides } from './record-next-step.js';
 
@@ -33,10 +35,16 @@ interface RecordFollowUpDraft {
 type RecordFollowUpReason = Pick<RecordNextStepProps, "step" | "urgency" | "due" | "dueDateTime" | "icon">;
 /** Host-owned wording for the follow-up card's fixed parts. */
 interface RecordFollowUpCardLabels {
-    /** The Open button's words. */
-    open: ReactNode;
-    /** The Open button's accessible name, from the person's name. */
+    /** The card's accessible name as something to open, from the person's name. */
     openName: (name: string) => string;
+    /** The label of the row saying what they are on: the job or deal and its stage. */
+    about: ReactNode;
+    /** The label of the row about the last contact. */
+    lastContact: ReactNode;
+    /** The heading over why to contact them now. */
+    why: ReactNode;
+    /** An icon link's accessible name and tooltip, from the channel's label and the person's name. */
+    reach: (label: string, name: string) => string;
     /** The list of the last things said, for a screen reader. */
     messages: string;
     /** The draft's edit button. */
@@ -53,33 +61,48 @@ interface RecordFollowUpCardLabels {
     copyEmail: ReactNode;
     /** The reason's wording, passed to `RecordNextStep`. */
     reason: RecordNextStepLabelOverrides;
-    /** The contact channels' wording, passed to `LeadContactChannels`. */
+    /** The contact channels' wording: the icon links' group, and each Copy. */
     channels: Partial<LeadContactChannelsLabels>;
 }
-interface RecordFollowUpCardProps extends Omit<HTMLAttributes<HTMLElement>, "children" | "about"> {
-    /** The person's name: the card's heading, and what its Open button is named for. */
+interface RecordFollowUpCardProps extends Omit<HTMLAttributes<HTMLElement>, "children" | "about" | "title" | "onClick"> {
+    /** The person's name: the card's heading, and what the card is named for. */
     name: string;
     /** Their face. Left out, the kit PersonAvatar is drawn from `name` and `photoUrl`, at 40px. */
     avatar?: ReactNode;
     /** Their photo, for the default avatar. Without one it shows their initials. */
     photoUrl?: string | null;
+    /**
+     * The person's own cover, as media the host owns. Left out, the kit's
+     * stock banner is drawn, as on a review card; `null` draws no cover.
+     */
+    cover?: ReactNode | null;
+    /** Deals the stock banner its design, the same one every time: the person's id, say. Left out, the name is the seed. */
+    coverSeed?: CandidateCoverSeed;
+    /** The cover's size. `compact`, the default, caps it at 96px on a card wider than 384px. */
+    coverSize?: CandidateCoverImageSize;
     /** Their title and company, in a line, such as "VP Sales at Northwind Example". */
     headline?: string;
-    /** What they are on, in a line: the job or deal, its stage, and how many more. */
+    /** What they are on: the job or deal, its stage, and how many more. A row of the details. */
     about?: ReactNode;
     /** Why to contact them now, with how pressing it is: `RecordNextStep`'s display values. */
     reason: RecordFollowUpReason;
-    /** A muted line about the last contact when it is not among `messages`. */
+    /** The last contact when it is not among `messages`, such as "Marked as contacted, last quarter". A row of the details. */
     lastContact?: ReactNode;
-    /** The last things said, newest first. The host passes as many as it wants shown (usually two). */
+    /** More rows of the details, after the two above and before the contact details: a location, an owner. */
+    facts?: readonly CandidateReviewFact[];
+    /** The last things said, newest first, under the reason. The host passes as many as it wants shown (usually two). */
     messages?: readonly RecordFollowUpMessage[];
-    /** The ways to reach them: `LeadContactChannels`' values. */
+    /**
+     * The ways to reach them. One with an `href` is an icon link in the
+     * header; one with a `value` (an address, a number) is also a row of the
+     * details, with a Copy when it has `copyText`.
+     */
     channels?: readonly LeadContactChannel[];
     /** A drafted message to copy, with an email version if there is one. */
     draft?: RecordFollowUpDraft;
-    /** The host's buttons for this person, such as Set next step, Write a draft and Skip. */
+    /** The host's quieter buttons for this person, such as Set next step and Skip, at the far end of the foot. */
     actions?: ReactNode;
-    /** The host's one-tap logging, such as `RecordQuickActions`. */
+    /** The host's one-tap logging, such as `RecordQuickActions`: the foot's main buttons. */
     log?: ReactNode;
     /**
      * Once the person is dealt with (a contact logged, a skip): shown in place
@@ -87,7 +110,7 @@ interface RecordFollowUpCardProps extends Omit<HTMLAttributes<HTMLElement>, "chi
      * a `RecordActivityUndo`. The card is then marked `data-done`.
      */
     notice?: ReactNode;
-    /** Opens the person or the deal. Left out, there is no Open button. */
+    /** Opens the person or the deal, from a press anywhere on the card that is not on a control. */
     onOpen?: () => void;
     /**
      * The name heading's level, 3 by default, to fit the page's outline. It
@@ -97,35 +120,41 @@ interface RecordFollowUpCardProps extends Omit<HTMLAttributes<HTMLElement>, "chi
     labels?: Partial<RecordFollowUpCardLabels>;
 }
 /**
- * One person a recruiter should contact today, and why, as a card on a
- * to-do list: who they are and what they are on, the reason with how
- * pressing it is (`RecordNextStep`), the last things said, the ways to reach
- * them (`LeadContactChannels`), a drafted message to copy, with its email
- * version folded under it, and the host's own controls: its buttons
- * (`actions`) and its one-tap logging (`log`). Once the person is dealt
- * with, the host's `notice` takes the place of the draft and the controls.
- * Every part but the name and the reason is optional and shows only when
- * given.
+ * One person a recruiter should contact today, and why, laid out as a
+ * review card is (`RecordReviewCard`), so a to-do list reads like every
+ * other list of people: the cover, their face, name and headline with icon
+ * links to reach them (`CandidateHeaderActions`); the details as rows
+ * (what they are on, the last contact, the host's own `facts`, each address
+ * or number with a Copy); why to contact them now, with how pressing it is
+ * (`RecordNextStep`) and the last things said under it; a drafted message
+ * to copy, with its email version folded under it; and at the foot the
+ * host's controls (`CandidateReviewActionRow`): its one-tap logging (`log`)
+ * first, its quieter buttons (`actions`) at the far end. Once the person is
+ * dealt with, the host's `notice` takes the place of the draft and the
+ * controls. Every part but the name and the reason is optional and shows
+ * only when given.
  *
  * The host owns the list, who is on it and why, every word and date, the
  * draft and what each control does: the card holds no state of its own
- * beyond its Copy buttons and the email version's toggle. A long name,
- * address or message wraps inside the card. Every control is at least 44px
- * tall on a coarse pointer (a touchscreen), the host's included, and a
- * click on a control inside the card never reaches the card's own `onClick`
- * or a clickable parent.
+ * beyond its Copy buttons and the email version's toggle. With `onOpen`, a
+ * press anywhere on the card that is not on a control opens the person, and
+ * a keyboard reaches the same through the card's own button, named "Open"
+ * and the person. A long name, address or message wraps inside the card.
+ * Every control is at least 44px tall on a coarse pointer (a touchscreen),
+ * the host's included, and a click on a control inside the card never
+ * opens the card or reaches a clickable parent.
  *
  * The root is an `article` named by the person and marked
  * `data-slot="record-follow-up-card"`, with the reason's urgency in
- * `data-urgency` and `data-done` once there is a `notice`; the card inside
- * it is the kit's Card, which keeps its own `data-slot`. The last things
- * said are a list marked `data-slot="record-follow-up-messages"`, the draft
- * `record-follow-up-draft`, and the notice, the actions and the logging
- * `record-follow-up-notice`, `record-follow-up-actions` and
- * `record-follow-up-log`; the two lines of the host's own words are
- * `record-follow-up-about` and `record-follow-up-last-contact`.
+ * `data-urgency` and `data-done` once there is a `notice`. The reason is
+ * `RecordNextStep`'s own `record-next-step`, the last things said a list
+ * marked `record-follow-up-messages`, the draft `record-follow-up-draft`, and the
+ * notice, the actions and the logging `record-follow-up-notice`,
+ * `record-follow-up-actions` and `record-follow-up-log`. A row of contact
+ * details is `record-follow-up-channel`, with the channel's `kind` in
+ * `data-channel`.
  */
-declare function RecordFollowUpCard({ name, avatar, photoUrl, headline, about, reason, lastContact, messages, channels, draft, actions, log, notice, onOpen, titleLevel, labels, onClick, ...props }: RecordFollowUpCardProps): react.JSX.Element;
+declare function RecordFollowUpCard({ name, avatar, photoUrl, cover, coverSeed, coverSize, headline, about, reason, lastContact, facts, messages, channels, draft, actions, log, notice, onOpen, titleLevel, labels, ...props }: RecordFollowUpCardProps): react.JSX.Element;
 /** One thing to do about someone who has not answered, such as "Bump once more" or "Let it go". */
 interface RecordFollowUpChoice {
     /** Tells the choice from the others. Marks its button `data-choice`. */

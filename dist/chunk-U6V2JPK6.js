@@ -23,7 +23,7 @@ import {
 } from "./chunk-J6AD2LEO.js";
 import {
   CandidateReviewCard
-} from "./chunk-DA7P4WSV.js";
+} from "./chunk-TVTPSWSW.js";
 import {
   COARSE_POINTER_TOUCH_TARGET
 } from "./chunk-YKEE5RQG.js";
