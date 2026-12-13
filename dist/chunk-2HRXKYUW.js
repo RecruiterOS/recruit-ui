@@ -190,6 +190,7 @@ function RecordFollowUpCard({
                 }
               ) : null
             ] }),
+            draft.subject && !draft.email ? /* @__PURE__ */ jsx(CopyBlock, { text: draft.subject, label: text.copySubject, copiedLabel: text.copied, emphasis: "quiet" }) : null,
             /* @__PURE__ */ jsx(CopyBlock, { text: draft.message, label: text.copyMessage, copiedLabel: text.copied, emphasis: "primary" }),
             draft.email ? /* @__PURE__ */ jsxs(
               CollapsibleSection,

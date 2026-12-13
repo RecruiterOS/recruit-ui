@@ -17,7 +17,7 @@ import {
 import {
   RecordFollowUpCard,
   RecordFollowUpRow
-} from "./chunk-BF45PMCL.js";
+} from "./chunk-2HRXKYUW.js";
 import {
   RecordNoticeList
 } from "./chunk-ZS27GPAU.js";

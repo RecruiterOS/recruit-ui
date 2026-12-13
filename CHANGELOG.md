@@ -5,6 +5,13 @@ from a GitHub commit, so pin the commit that carries the version you want.
 Until 1.0, a minor release may change the public API; each such change is
 listed under **Breaking**, with what to do instead.
 
+## 0.53.1
+
+- `RecordFollowUpCard`: a `draft` with a `subject` and no `email` is itself
+  an email. Its subject is shown over the message with a Copy of its own,
+  and the message is shown once. Before, a subject showed only with an
+  `email` version, so a host with an email draft had to pass its body twice.
+
 ## 0.53.0
 
 - `RecordFollowUpCard` is laid out as a review card is (`RecordReviewCard`),

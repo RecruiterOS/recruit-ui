@@ -58,7 +58,11 @@ export interface RecordFollowUpDraft {
   when?: ReactNode;
   /** The message, shown whole over its Copy. */
   message: string;
-  /** The subject of the email version. Shown only with `email`. */
+  /**
+   * A subject. With `email`, it is the email version's, folded under the
+   * toggle with it. Without `email`, the draft is itself an email: the
+   * subject is shown over the message, with a Copy of its own.
+   */
   subject?: string;
   /** The same message as an email, folded under "Email version" with a Copy of its own. */
   email?: string;
@@ -356,6 +360,10 @@ export function RecordFollowUpCard({
                 </Button>
               ) : null}
             </Stack>
+            {/* A draft that is itself an email: its subject first, as it is typed first. */}
+            {draft.subject && !draft.email ? (
+              <CopyBlock text={draft.subject} label={text.copySubject} copiedLabel={text.copied} emphasis="quiet" />
+            ) : null}
             <CopyBlock text={draft.message} label={text.copyMessage} copiedLabel={text.copied} emphasis="primary" />
             {draft.email ? (
               <CollapsibleSection

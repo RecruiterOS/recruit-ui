@@ -2,7 +2,7 @@
 import {
   RecordFollowUpCard,
   RecordFollowUpRow
-} from "../chunk-BF45PMCL.js";
+} from "../chunk-2HRXKYUW.js";
 import "../chunk-D3JUBHWZ.js";
 import "../chunk-TVTPSWSW.js";
 import "../chunk-KRVXD6GZ.js";
