@@ -177,7 +177,7 @@ describe("record follow-up card", () => {
     expect(await navigator.clipboard.readText()).toBe("Dear Alex,\n\nTuesday at ten suits me.");
   });
 
-  it("has no email version without an email, and no subject without one", async () => {
+  it("shows a subject over the message when the draft is itself an email, and has no email version without an email", async () => {
     const user = userEvent.setup();
     const { rerender } = render(
       <RecordFollowUpCard {...CARD} draft={{ title: "Your draft", message: "Hi Alex.", subject: "A subject with no email" }} />,
@@ -185,7 +185,12 @@ describe("record follow-up card", () => {
     expect(slot("record-follow-up-draft")).toHaveTextContent(/^Your draft/);
     expect(slot("record-follow-up-draft")).not.toHaveTextContent("·");
     expect(screen.queryByRole("button", { name: "Email version" })).toBeNull();
-    expect(screen.queryByText("A subject with no email")).toBeNull();
+    // The draft is an email: its subject comes first, with a Copy of its own, and the message is shown once.
+    const subject = screen.getByText("A subject with no email");
+    const message = screen.getByText("Hi Alex.");
+    expect(subject.compareDocumentPosition(message) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Copy subject" })).toBeInTheDocument();
+    expect(screen.getAllByText("Hi Alex.")).toHaveLength(1);
 
     rerender(<RecordFollowUpCard {...CARD} draft={{ title: "Your draft", message: "Hi Alex.", email: "Dear Alex." }} />);
     await user.click(screen.getByRole("button", { name: "Email version" }));

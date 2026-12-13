@@ -3,7 +3,7 @@
 
 
 
-var _chunkIC2U36CNcjs = require('../chunk-IC2U36CN.cjs');
+var _chunk7JM24FMKcjs = require('../chunk-7JM24FMK.cjs');
 require('../chunk-F7ISE4HQ.cjs');
 require('../chunk-4SKM76FL.cjs');
 require('../chunk-VMUHDHJG.cjs');
@@ -15,4 +15,4 @@ require('../chunk-I7ZMBYGA.cjs');
 
 
 
-exports.RecordFollowUpCard = _chunkIC2U36CNcjs.RecordFollowUpCard; exports.RecordFollowUpRow = _chunkIC2U36CNcjs.RecordFollowUpRow;
+exports.RecordFollowUpCard = _chunk7JM24FMKcjs.RecordFollowUpCard; exports.RecordFollowUpRow = _chunk7JM24FMKcjs.RecordFollowUpRow;
