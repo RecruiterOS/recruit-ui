@@ -23,7 +23,7 @@ var _chunk2NNQPK5Ucjs = require('./chunk-2NNQPK5U.cjs');
 var _chunkI53Z6SAJcjs = require('./chunk-I53Z6SAJ.cjs');
 
 
-var _chunk5PC724SHcjs = require('./chunk-5PC724SH.cjs');
+var _chunk4SKM76FLcjs = require('./chunk-4SKM76FL.cjs');
 
 
 var _chunkD5BXTRVNcjs = require('./chunk-D5BXTRVN.cjs');
@@ -335,7 +335,7 @@ function ClientSearchPersonCard({
 }) {
   const text = { ...clientSearchLabels, ...labels };
   return /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-    _chunk5PC724SHcjs.CandidateReviewCard,
+    _chunk4SKM76FLcjs.CandidateReviewCard,
     {
       name: person.name,
       avatar: person.avatar,

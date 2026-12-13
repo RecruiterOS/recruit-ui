@@ -33,12 +33,14 @@ function RecordReviewCard({
   headerActions,
   beforeFacts,
   facts = [],
+  factsLayout = "spread",
   insight,
   actions,
   selected = false,
   subdued = false,
   onSelect,
   selectLabel = "Open record",
+  titleLevel = 3,
   "aria-expanded": ariaExpanded,
   className,
   ...props
@@ -103,7 +105,7 @@ function RecordReviewCard({
                           /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _stack.Stack, { direction: "horizontal", gap: "md", align: "start", minWidth: "zero", children: [
                             avatar,
                             /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _flexitem.FlexItem, { grow: true, minWidth: "zero", children: [
-                              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _heading.Heading, { id: nameId, level: 3, children: name }),
+                              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _heading.Heading, { id: nameId, level: 3, as: `h${titleLevel}`, children: name }),
                               headline != null ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { variant: "caption", size: "sm", marginTop: "xs", children: headline }) : null
                             ] })
                           ] }),
@@ -131,7 +133,7 @@ function RecordReviewCard({
                       padding: "none",
                       paddingX: "lg",
                       className: "border-y",
-                      children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _definitionlist.DefinitionList, { children: facts.map((fact, index) => /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _definitionlist.DefinitionItem, { label: fact.label, children: fact.value }, index)) })
+                      children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _definitionlist.DefinitionList, { layout: factsLayout, children: facts.map((fact, index) => /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _definitionlist.DefinitionItem, { label: fact.label, children: fact.value }, index)) })
                     }
                   )
                 ) : null,
@@ -139,7 +141,7 @@ function RecordReviewCard({
                   /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _spacer.Spacer, { size: "xs" }),
                   /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _panelsection.PanelSection, { "data-slot": "candidate-review-card-insight", border: endsOnInsight ? "none" : "bottom", surface: "muted", padding: "default", children: [
                     /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { variant: "eyebrow", marginBottom: "sm", children: insight.label }),
-                    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { variant: "muted", size: "sm", children: insight.value })
+                    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { as: "div", variant: "muted", size: "sm", children: insight.value })
                   ] })
                 ] }) : null
               ] }),

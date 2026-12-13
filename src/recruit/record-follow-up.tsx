@@ -1,22 +1,23 @@
 "use client";
 
+import { Anchor } from "@epicbagel/saas-kit/primitives/anchor";
 import { Button } from "@epicbagel/saas-kit/primitives/button";
-import { Card } from "@epicbagel/saas-kit/primitives/card";
 import { CollapsibleSection } from "@epicbagel/saas-kit/primitives/collapsible-section";
 import { CopyBlock } from "@epicbagel/saas-kit/primitives/copy-block";
-import { Heading } from "@epicbagel/saas-kit/primitives/heading";
+import { CopyButton } from "@epicbagel/saas-kit/primitives/copy-button";
 import { Icon } from "@epicbagel/saas-kit/primitives/icon";
+import { PanelSection } from "@epicbagel/saas-kit/primitives/panel-section";
 import { PersonAvatar } from "@epicbagel/saas-kit/primitives/person-avatar";
 import { Stack } from "@epicbagel/saas-kit/primitives/stack";
 import { Text } from "@epicbagel/saas-kit/primitives/text";
 import { Loader2, Pencil } from "lucide-react";
-import { useId, type HTMLAttributes, type MouseEvent, type ReactNode } from "react";
+import { useState, type HTMLAttributes, type MouseEvent, type ReactNode } from "react";
 
-import {
-  LeadContactChannels,
-  type LeadContactChannel,
-  type LeadContactChannelsLabels,
-} from "./lead-header";
+import { CandidateHeaderActions } from "./candidate-header-actions";
+import type { CandidateCoverImageSize, CandidateCoverSeed } from "./candidate-cover-header";
+import { CandidateReviewActionRow } from "./candidate-review-action-row";
+import { RecordReviewCard, type CandidateReviewFact } from "./candidate-review-card";
+import type { LeadContactChannel, LeadContactChannelsLabels } from "./lead-header";
 import { useLatestCall } from "./pending-action";
 import {
   RecordNextStep,
@@ -28,8 +29,10 @@ import { COARSE_POINTER_TOUCH_TARGET, COARSE_POINTER_TOUCH_TARGETS_WITHIN } from
 /** A long name, address or message breaks where it must, so it never widens its card. */
 const WRAP = "[overflow-wrap:anywhere]";
 
-/** What a click must land in to count as a click on a control, not on the card. */
-const CONTROL = "button, a, input, select, textarea, summary, label, [role='button'], [role='link']";
+/** A click inside a part that holds controls stays there: it never opens the card or reaches a clickable parent. */
+const stay = (event: MouseEvent<HTMLElement>) => event.stopPropagation();
+
+const isWebLink = (href: string) => /^https?:\/\//i.test(href);
 
 function shown(node: ReactNode): boolean {
   return node != null && node !== false && node !== "";
@@ -68,10 +71,16 @@ export type RecordFollowUpReason = Pick<RecordNextStepProps, "step" | "urgency" 
 
 /** Host-owned wording for the follow-up card's fixed parts. */
 export interface RecordFollowUpCardLabels {
-  /** The Open button's words. */
-  open: ReactNode;
-  /** The Open button's accessible name, from the person's name. */
+  /** The card's accessible name as something to open, from the person's name. */
   openName: (name: string) => string;
+  /** The label of the row saying what they are on: the job or deal and its stage. */
+  about: ReactNode;
+  /** The label of the row about the last contact. */
+  lastContact: ReactNode;
+  /** The heading over why to contact them now. */
+  why: ReactNode;
+  /** An icon link's accessible name and tooltip, from the channel's label and the person's name. */
+  reach: (label: string, name: string) => string;
   /** The list of the last things said, for a screen reader. */
   messages: string;
   /** The draft's edit button. */
@@ -88,13 +97,23 @@ export interface RecordFollowUpCardLabels {
   copyEmail: ReactNode;
   /** The reason's wording, passed to `RecordNextStep`. */
   reason: RecordNextStepLabelOverrides;
-  /** The contact channels' wording, passed to `LeadContactChannels`. */
+  /** The contact channels' wording: the icon links' group, and each Copy. */
   channels: Partial<LeadContactChannelsLabels>;
 }
 
+const CHANNEL_LABELS: LeadContactChannelsLabels = {
+  group: "Contact",
+  copy: (label) => `Copy ${label}`,
+  copied: (label) => `Copied ${label}`,
+  copyFailed: (label) => `Couldn't copy ${label}. Select it to copy it by hand.`,
+};
+
 const CARD_LABELS: RecordFollowUpCardLabels = {
-  open: "Open",
   openName: (name) => `Open ${name}`,
+  about: "On",
+  lastContact: "Last contact",
+  why: "Why now",
+  reach: (label, name) => `${label}: ${name}`,
   messages: "Last messages",
   editDraft: "Edit draft",
   copyMessage: "Copy message",
@@ -106,30 +125,45 @@ const CARD_LABELS: RecordFollowUpCardLabels = {
   channels: {},
 };
 
-export interface RecordFollowUpCardProps extends Omit<HTMLAttributes<HTMLElement>, "children" | "about"> {
-  /** The person's name: the card's heading, and what its Open button is named for. */
+export interface RecordFollowUpCardProps extends Omit<HTMLAttributes<HTMLElement>, "children" | "about" | "title" | "onClick"> {
+  /** The person's name: the card's heading, and what the card is named for. */
   name: string;
   /** Their face. Left out, the kit PersonAvatar is drawn from `name` and `photoUrl`, at 40px. */
   avatar?: ReactNode;
   /** Their photo, for the default avatar. Without one it shows their initials. */
   photoUrl?: string | null;
+  /**
+   * The person's own cover, as media the host owns. Left out, the kit's
+   * stock banner is drawn, as on a review card; `null` draws no cover.
+   */
+  cover?: ReactNode | null;
+  /** Deals the stock banner its design, the same one every time: the person's id, say. Left out, the name is the seed. */
+  coverSeed?: CandidateCoverSeed;
+  /** The cover's size. `compact`, the default, caps it at 96px on a card wider than 384px. */
+  coverSize?: CandidateCoverImageSize;
   /** Their title and company, in a line, such as "VP Sales at Northwind Example". */
   headline?: string;
-  /** What they are on, in a line: the job or deal, its stage, and how many more. */
+  /** What they are on: the job or deal, its stage, and how many more. A row of the details. */
   about?: ReactNode;
   /** Why to contact them now, with how pressing it is: `RecordNextStep`'s display values. */
   reason: RecordFollowUpReason;
-  /** A muted line about the last contact when it is not among `messages`. */
+  /** The last contact when it is not among `messages`, such as "Marked as contacted, last quarter". A row of the details. */
   lastContact?: ReactNode;
-  /** The last things said, newest first. The host passes as many as it wants shown (usually two). */
+  /** More rows of the details, after the two above and before the contact details: a location, an owner. */
+  facts?: readonly CandidateReviewFact[];
+  /** The last things said, newest first, under the reason. The host passes as many as it wants shown (usually two). */
   messages?: readonly RecordFollowUpMessage[];
-  /** The ways to reach them: `LeadContactChannels`' values. */
+  /**
+   * The ways to reach them. One with an `href` is an icon link in the
+   * header; one with a `value` (an address, a number) is also a row of the
+   * details, with a Copy when it has `copyText`.
+   */
   channels?: readonly LeadContactChannel[];
   /** A drafted message to copy, with an email version if there is one. */
   draft?: RecordFollowUpDraft;
-  /** The host's buttons for this person, such as Set next step, Write a draft and Skip. */
+  /** The host's quieter buttons for this person, such as Set next step and Skip, at the far end of the foot. */
   actions?: ReactNode;
-  /** The host's one-tap logging, such as `RecordQuickActions`. */
+  /** The host's one-tap logging, such as `RecordQuickActions`: the foot's main buttons. */
   log?: ReactNode;
   /**
    * Once the person is dealt with (a contact logged, a skip): shown in place
@@ -137,7 +171,7 @@ export interface RecordFollowUpCardProps extends Omit<HTMLAttributes<HTMLElement
    * a `RecordActivityUndo`. The card is then marked `data-done`.
    */
   notice?: ReactNode;
-  /** Opens the person or the deal. Left out, there is no Open button. */
+  /** Opens the person or the deal, from a press anywhere on the card that is not on a control. */
   onOpen?: () => void;
   /**
    * The name heading's level, 3 by default, to fit the page's outline. It
@@ -148,42 +182,52 @@ export interface RecordFollowUpCardProps extends Omit<HTMLAttributes<HTMLElement
 }
 
 /**
- * One person a recruiter should contact today, and why, as a card on a
- * to-do list: who they are and what they are on, the reason with how
- * pressing it is (`RecordNextStep`), the last things said, the ways to reach
- * them (`LeadContactChannels`), a drafted message to copy, with its email
- * version folded under it, and the host's own controls: its buttons
- * (`actions`) and its one-tap logging (`log`). Once the person is dealt
- * with, the host's `notice` takes the place of the draft and the controls.
- * Every part but the name and the reason is optional and shows only when
- * given.
+ * One person a recruiter should contact today, and why, laid out as a
+ * review card is (`RecordReviewCard`), so a to-do list reads like every
+ * other list of people: the cover, their face, name and headline with icon
+ * links to reach them (`CandidateHeaderActions`); the details as rows
+ * (what they are on, the last contact, the host's own `facts`, each address
+ * or number with a Copy); why to contact them now, with how pressing it is
+ * (`RecordNextStep`) and the last things said under it; a drafted message
+ * to copy, with its email version folded under it; and at the foot the
+ * host's controls (`CandidateReviewActionRow`): its one-tap logging (`log`)
+ * first, its quieter buttons (`actions`) at the far end. Once the person is
+ * dealt with, the host's `notice` takes the place of the draft and the
+ * controls. Every part but the name and the reason is optional and shows
+ * only when given.
  *
  * The host owns the list, who is on it and why, every word and date, the
  * draft and what each control does: the card holds no state of its own
- * beyond its Copy buttons and the email version's toggle. A long name,
- * address or message wraps inside the card. Every control is at least 44px
- * tall on a coarse pointer (a touchscreen), the host's included, and a
- * click on a control inside the card never reaches the card's own `onClick`
- * or a clickable parent.
+ * beyond its Copy buttons and the email version's toggle. With `onOpen`, a
+ * press anywhere on the card that is not on a control opens the person, and
+ * a keyboard reaches the same through the card's own button, named "Open"
+ * and the person. A long name, address or message wraps inside the card.
+ * Every control is at least 44px tall on a coarse pointer (a touchscreen),
+ * the host's included, and a click on a control inside the card never
+ * opens the card or reaches a clickable parent.
  *
  * The root is an `article` named by the person and marked
  * `data-slot="record-follow-up-card"`, with the reason's urgency in
- * `data-urgency` and `data-done` once there is a `notice`; the card inside
- * it is the kit's Card, which keeps its own `data-slot`. The last things
- * said are a list marked `data-slot="record-follow-up-messages"`, the draft
- * `record-follow-up-draft`, and the notice, the actions and the logging
- * `record-follow-up-notice`, `record-follow-up-actions` and
- * `record-follow-up-log`; the two lines of the host's own words are
- * `record-follow-up-about` and `record-follow-up-last-contact`.
+ * `data-urgency` and `data-done` once there is a `notice`. The reason is
+ * `RecordNextStep`'s own `record-next-step`, the last things said a list
+ * marked `record-follow-up-messages`, the draft `record-follow-up-draft`, and the
+ * notice, the actions and the logging `record-follow-up-notice`,
+ * `record-follow-up-actions` and `record-follow-up-log`. A row of contact
+ * details is `record-follow-up-channel`, with the channel's `kind` in
+ * `data-channel`.
  */
 export function RecordFollowUpCard({
   name,
   avatar,
   photoUrl,
+  cover,
+  coverSeed,
+  coverSize = "compact",
   headline,
   about,
   reason,
   lastContact,
+  facts = [],
   messages = [],
   channels = [],
   draft,
@@ -193,183 +237,265 @@ export function RecordFollowUpCard({
   onOpen,
   titleLevel = 3,
   labels,
-  onClick,
   ...props
 }: RecordFollowUpCardProps) {
   const text = { ...CARD_LABELS, ...labels };
-  const nameId = useId();
+  const channelText = { ...CHANNEL_LABELS, ...text.channels };
+  // What the last Copy did, said once. A new object each time, so the same
+  // words are said again when the same channel is copied again.
+  const [said, setSaid] = useState<{ words: string; count: number } | null>(null);
   const done = shown(notice);
 
-  return (
-    <Stack
-      as="article"
-      data-slot="record-follow-up-card"
-      data-urgency={reason.urgency ?? "none"}
-      data-done={done || undefined}
-      aria-labelledby={nameId}
-      gap="none"
-      minWidth="zero"
-      {...props}
-      onClick={(event: MouseEvent<HTMLElement>) => {
-        // A click on a control stays with it: Copy and the email toggle are
-        // the kit's, and the actions the host's, so it is stopped here once.
-        const control = event.target instanceof Element ? event.target.closest(CONTROL) : null;
-        if (control && control !== event.currentTarget && event.currentTarget.contains(control)) {
-          event.stopPropagation();
-          return;
-        }
-        onClick?.(event);
-      }}
-    >
-      <Card padding="lg">
-        <Stack gap="md" minWidth="zero">
-          <Stack direction="horizontal" justify="between" align="start" gap="sm" minWidth="zero">
-            <Stack direction="horizontal" gap="sm" align="start" minWidth="zero">
-              {shown(avatar) ? avatar : <PersonAvatar name={name} photoUrl={photoUrl} size={40} decorative />}
-              <Stack gap="xs" minWidth="zero">
-                <Heading id={nameId} level={4} as={`h${titleLevel}`} className={WRAP}>
-                  {name}
-                </Heading>
-                {headline ? (
-                  <Text size="sm" tone="muted" className={WRAP}>
-                    {headline}
-                  </Text>
-                ) : null}
-                {shown(about) ? (
-                  <Text size="sm" className={WRAP} data-slot="record-follow-up-about">
-                    {about}
-                  </Text>
-                ) : null}
-              </Stack>
+  const reachable = channels.filter((channel) => channel.href);
+  const rows: CandidateReviewFact[] = [
+    ...(shown(about) ? [{ label: text.about, value: <span className={WRAP}>{about}</span> }] : []),
+    ...(shown(lastContact) ? [{ label: text.lastContact, value: <span className={WRAP}>{lastContact}</span> }] : []),
+    ...facts,
+    ...channels
+      .filter((channel) => shown(channel.value))
+      .map((channel) => {
+        const external = channel.external ?? (channel.href ? isWebLink(channel.href) : false);
+        return {
+          label: channel.label,
+          value: (
+            <Stack
+              data-slot="record-follow-up-channel"
+              data-channel={channel.kind}
+              direction="horizontal"
+              gap="xs"
+              align="center"
+              justify="between"
+              minWidth="zero"
+              onClick={stay}
+            >
+              {channel.href ? (
+                <Anchor
+                  href={channel.href}
+                  variant="text"
+                  className={`min-w-0 ${WRAP}`}
+                  {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                >
+                  {channel.value}
+                </Anchor>
+              ) : (
+                <span className={`min-w-0 ${WRAP}`}>{channel.value}</span>
+              )}
+              {channel.copyText ? (
+                <CopyButton
+                  text={channel.copyText}
+                  size="icon-sm"
+                  variant="ghost"
+                  shrink
+                  aria-label={channelText.copy(channel.label)}
+                  title={channelText.copy(channel.label)}
+                  className={COARSE_POINTER_TOUCH_TARGET}
+                  onCopied={(success) =>
+                    setSaid((current) => ({
+                      words: success ? channelText.copied(channel.label) : channelText.copyFailed(channel.label),
+                      count: (current?.count ?? 0) + 1,
+                    }))
+                  }
+                />
+              ) : null}
             </Stack>
-            {onOpen ? (
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                // The kit button's `shrink` keeps its width: the name gives way, not Open.
-                shrink
-                aria-label={text.openName(name)}
-                className={COARSE_POINTER_TOUCH_TARGET}
-                onClick={() => onOpen()}
+          ),
+        };
+      }),
+  ];
+
+  const controls = done ? (
+    <CandidateReviewActionRow isolateClicks>
+      <Stack
+        data-slot="record-follow-up-notice"
+        direction="horizontal"
+        gap="sm"
+        align="center"
+        wrap
+        minWidth="zero"
+        textSize="sm"
+        className={`${WRAP} ${COARSE_POINTER_TOUCH_TARGETS_WITHIN}`}
+      >
+        {notice}
+      </Stack>
+    </CandidateReviewActionRow>
+  ) : draft || shown(actions) || shown(log) ? (
+    <>
+      {draft ? (
+        // The card's inset is the section's; the draft inside it has none of its own,
+        // so its title, its Copy and its email version share one left edge.
+        <PanelSection
+          padding="none"
+          paddingX="lg"
+          paddingTop="md"
+          paddingBottom="md"
+          // The foot under it draws no rule of its own inside this card, so the draft ends on one.
+          border={shown(actions) || shown(log) ? "bottom" : "none"}
+          onClick={stay}
+        >
+          <Stack data-slot="record-follow-up-draft" gap="sm" minWidth="zero" className={WRAP}>
+            <Stack direction="horizontal" justify="between" align="center" gap="sm" wrap minWidth="zero">
+              <Text size="sm" weight="medium" minWidth="zero">
+                {draft.title}
+                {shown(draft.when) ? (
+                  <>
+                    <span aria-hidden> · </span>
+                    {draft.when}
+                  </>
+                ) : null}
+              </Text>
+              {draft.onEdit ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  className={COARSE_POINTER_TOUCH_TARGET}
+                  onClick={() => draft.onEdit?.()}
+                >
+                  <Icon icon={Pencil} size="sm" />
+                  {text.editDraft}
+                </Button>
+              ) : null}
+            </Stack>
+            <CopyBlock text={draft.message} label={text.copyMessage} copiedLabel={text.copied} emphasis="primary" />
+            {draft.email ? (
+              <CollapsibleSection
+                title={text.emailVersion}
+                density="compact"
+                inset="none"
+                triggerClassName={COARSE_POINTER_TOUCH_TARGET}
               >
-                {text.open}
-              </Button>
+                {draft.subject ? (
+                  <CopyBlock text={draft.subject} label={text.copySubject} copiedLabel={text.copied} emphasis="quiet" />
+                ) : null}
+                <CopyBlock text={draft.email} label={text.copyEmail} copiedLabel={text.copied} emphasis="quiet" />
+              </CollapsibleSection>
             ) : null}
           </Stack>
-
-          <RecordNextStep size="default" {...reason} labels={text.reason} />
-
-          {shown(lastContact) ? (
-            <Text size="sm" tone="muted" className={WRAP} data-slot="record-follow-up-last-contact">
-              {lastContact}
-            </Text>
-          ) : null}
-
-          {messages.length > 0 ? (
-            <Stack as="ul" data-slot="record-follow-up-messages" aria-label={text.messages} gap="md" minWidth="zero">
-              {messages.map((message) => (
-                <Stack as="li" key={message.id} gap="xs" minWidth="zero">
-                  <Text size="sm" tone="muted" className={WRAP}>
-                    {message.label}
-                    {shown(message.when) ? (
-                      <>
-                        <span aria-hidden> · </span>
-                        {message.when}
-                      </>
-                    ) : null}
-                  </Text>
-                  {message.body ? (
-                    <Text size="sm" whitespace="pre-wrap" className={`line-clamp-4 ${WRAP}`}>
-                      {message.body}
-                    </Text>
-                  ) : null}
-                </Stack>
-              ))}
+        </PanelSection>
+      ) : null}
+      {shown(actions) || shown(log) ? (
+        <CandidateReviewActionRow
+          isolateClicks
+          // With logging, the host's other buttons sit at the far end, as "Decide later" does beside Yes and No.
+          trailing={
+            shown(log) && shown(actions) ? (
+              <Stack
+                data-slot="record-follow-up-actions"
+                direction="horizontal"
+                gap="sm"
+                align="center"
+                wrap
+                minWidth="zero"
+                className={COARSE_POINTER_TOUCH_TARGETS_WITHIN}
+              >
+                {actions}
+              </Stack>
+            ) : undefined
+          }
+        >
+          {shown(log) ? (
+            <Stack data-slot="record-follow-up-log" gap="sm" minWidth="zero" className={COARSE_POINTER_TOUCH_TARGETS_WITHIN}>
+              {log}
             </Stack>
-          ) : null}
-
-          {channels.length > 0 ? <LeadContactChannels channels={channels} labels={text.channels} /> : null}
-
-          {done ? (
+          ) : (
             <Stack
-              data-slot="record-follow-up-notice"
+              data-slot="record-follow-up-actions"
               direction="horizontal"
               gap="sm"
               align="center"
               wrap
               minWidth="zero"
-              textSize="sm"
-              className={`${WRAP} ${COARSE_POINTER_TOUCH_TARGETS_WITHIN}`}
+              className={COARSE_POINTER_TOUCH_TARGETS_WITHIN}
             >
-              {notice}
+              {actions}
             </Stack>
-          ) : (
-            <>
-              {draft ? (
-                <Stack data-slot="record-follow-up-draft" gap="sm" minWidth="zero" className={WRAP}>
-                  <Stack direction="horizontal" justify="between" align="center" gap="sm" wrap minWidth="zero">
-                    <Text size="sm" weight="medium" minWidth="zero">
-                      {draft.title}
-                      {shown(draft.when) ? (
+          )}
+        </CandidateReviewActionRow>
+      ) : null}
+    </>
+  ) : undefined;
+
+  return (
+    <RecordReviewCard
+      data-slot="record-follow-up-card"
+      data-urgency={reason.urgency ?? "none"}
+      data-done={done || undefined}
+      aria-label={name}
+      {...props}
+      name={<span className={WRAP}>{name}</span>}
+      titleLevel={titleLevel}
+      avatar={shown(avatar) ? avatar : <PersonAvatar name={name} photoUrl={photoUrl} size={40} decorative />}
+      cover={cover}
+      coverSeed={coverSeed ?? name}
+      coverSize={coverSize}
+      headline={headline ? <span className={WRAP}>{headline}</span> : undefined}
+      headerActions={
+        reachable.length > 0 ? (
+          // Quiet glyphs, as a review card's header has: a link each, named for the channel and the person.
+          <CandidateHeaderActions role="group" aria-label={channelText.group}>
+            {reachable.map((channel, index) => {
+              const external = channel.external ?? isWebLink(channel.href!);
+              const label = text.reach(channel.label, name);
+              return (
+                // Two channels can share a kind (two phone numbers), so the position keys them.
+                <Button key={`${index}:${channel.kind}`} asChild variant="quiet" size="icon-sm" shrink className={COARSE_POINTER_TOUCH_TARGET}>
+                  <Anchor
+                    href={channel.href}
+                    data-channel={channel.kind}
+                    title={label}
+                    aria-label={label}
+                    {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    onClick={stay}
+                  >
+                    <Icon icon={channel.icon} size="md" />
+                  </Anchor>
+                </Button>
+              );
+            })}
+          </CandidateHeaderActions>
+        ) : undefined
+      }
+      facts={rows}
+      // The details here are words, and some run to a second line: each starts on one edge beside its label.
+      factsLayout="columns"
+      insight={{
+        label: text.why,
+        value: (
+          <Stack gap="md" minWidth="zero">
+            <RecordNextStep size="default" {...reason} labels={text.reason} />
+            {messages.length > 0 ? (
+              <Stack as="ul" data-slot="record-follow-up-messages" aria-label={text.messages} gap="md" minWidth="zero">
+                {messages.map((message) => (
+                  <Stack as="li" key={message.id} gap="xs" minWidth="zero">
+                    <Text size="sm" tone="muted" className={WRAP}>
+                      {message.label}
+                      {shown(message.when) ? (
                         <>
                           <span aria-hidden> · </span>
-                          {draft.when}
+                          {message.when}
                         </>
                       ) : null}
                     </Text>
-                    {draft.onEdit ? (
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="ghost"
-                        className={COARSE_POINTER_TOUCH_TARGET}
-                        onClick={() => draft.onEdit?.()}
-                      >
-                        <Icon icon={Pencil} size="sm" />
-                        {text.editDraft}
-                      </Button>
+                    {message.body ? (
+                      <Text size="sm" whitespace="pre-wrap" className={`line-clamp-4 ${WRAP}`}>
+                        {message.body}
+                      </Text>
                     ) : null}
                   </Stack>
-                  <CopyBlock text={draft.message} label={text.copyMessage} copiedLabel={text.copied} emphasis="primary" />
-                  {draft.email ? (
-                    <CollapsibleSection
-                      title={text.emailVersion}
-                      density="compact"
-                      inset="none"
-                      triggerClassName={COARSE_POINTER_TOUCH_TARGET}
-                    >
-                      {draft.subject ? (
-                        <CopyBlock text={draft.subject} label={text.copySubject} copiedLabel={text.copied} emphasis="quiet" />
-                      ) : null}
-                      <CopyBlock text={draft.email} label={text.copyEmail} copiedLabel={text.copied} emphasis="quiet" />
-                    </CollapsibleSection>
-                  ) : null}
-                </Stack>
-              ) : null}
-              {shown(actions) ? (
-                <Stack
-                  data-slot="record-follow-up-actions"
-                  direction="horizontal"
-                  gap="sm"
-                  align="center"
-                  wrap
-                  minWidth="zero"
-                  className={COARSE_POINTER_TOUCH_TARGETS_WITHIN}
-                >
-                  {actions}
-                </Stack>
-              ) : null}
-              {shown(log) ? (
-                <Stack data-slot="record-follow-up-log" gap="sm" minWidth="zero" className={COARSE_POINTER_TOUCH_TARGETS_WITHIN}>
-                  {log}
-                </Stack>
-              ) : null}
-            </>
-          )}
-        </Stack>
-      </Card>
-    </Stack>
+                ))}
+              </Stack>
+            ) : null}
+            <span role="status" className="sr-only">
+              {said ? <span key={said.count}>{said.words}</span> : null}
+            </span>
+          </Stack>
+        ),
+      }}
+      actions={controls}
+      // The host isn't handed the click.
+      onSelect={onOpen ? () => onOpen() : undefined}
+      selectLabel={text.openName(name)}
+    />
   );
 }
 

@@ -17,7 +17,7 @@ import {
 import {
   RecordFollowUpCard,
   RecordFollowUpRow
-} from "../chunk-DZXJE7TT.js";
+} from "../chunk-BF45PMCL.js";
 import {
   RecordNoticeList
 } from "../chunk-ZS27GPAU.js";
@@ -63,7 +63,7 @@ import {
 import {
   ClientProspectCard,
   ShortlistPreviewCard
-} from "../chunk-PAHQVGSX.js";
+} from "../chunk-QTETEWD4.js";
 import {
   CurrentCompanyPopover
 } from "../chunk-QXRY3PXD.js";
@@ -84,10 +84,10 @@ import {
 } from "../chunk-VYIPKB27.js";
 import {
   ClientSearchPage
-} from "../chunk-R54PVYN4.js";
+} from "../chunk-IVSIDJ37.js";
 import {
   ClientSearchConversation
-} from "../chunk-QSYFXVKA.js";
+} from "../chunk-JTBTFXWA.js";
 import {
   ClientSearchBriefPanel,
   ClientSearchCallButton,
@@ -99,7 +99,7 @@ import {
   ClientSearchProgressPanel,
   ClientSearchQuestion,
   clientSearchLabels
-} from "../chunk-ICMH2RKU.js";
+} from "../chunk-U6V2JPK6.js";
 import {
   SourcingTrace,
   sourcingStepShownStatus,
@@ -173,7 +173,7 @@ import {
 import {
   CandidateReviewCard,
   RecordReviewCard
-} from "../chunk-DA7P4WSV.js";
+} from "../chunk-TVTPSWSW.js";
 import {
   CandidateRoleMatchList,
   CandidateRoleMatchSummary
