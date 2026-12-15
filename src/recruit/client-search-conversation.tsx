@@ -26,7 +26,12 @@ import {
 import type { ClientSearchThreadItem, ClientSearchThreadTime } from "./client-search-thread";
 import { JobBriefCard } from "./job-brief-card";
 import { jobBriefView, type JobBriefContent, type JobBriefViewOptions } from "./job-brief-view";
-import type { SourcingTraceLabels } from "./sourcing-trace";
+import {
+  SourcingBlockerCard,
+  type SourcingBlockerCardProps,
+  type SourcingBlockerLabels,
+} from "./sourcing-blocker-card";
+import { SourcingTrace, type SourcingTraceLabels, type SourcingTraceStep } from "./sourcing-trace";
 
 // The thread builder lives in a module without a client boundary, so a server
 // can put a search in order too; it is re-exported here, beside the
@@ -70,11 +75,47 @@ export interface ClientSearchDeliveryItem
   deliveredAt: ClientSearchThreadTime;
 }
 
+/** One way through a blocker, as the conversation offers it. */
+export interface ClientSearchBlockerOption {
+  /** Tells the option from the others. */
+  id: string;
+  /** The button's words. */
+  label: string;
+  /**
+   * What picking it sends as the reader's reply, where the button's words
+   * are too short to stand as a message of their own. Left out, the label is
+   * sent.
+   */
+  reply?: string;
+}
+
+/**
+ * One blocker, as the conversation shows it: a run that stopped on a
+ * requirement nobody met, what `SourcingBlockerCard` says of it, a key, and
+ * when the run reported it.
+ */
+export interface ClientSearchBlockerItem
+  extends Pick<SourcingBlockerCardProps, "judged" | "confirmed" | "requirement" | "reason"> {
+  /** Tells the blocker from the others. */
+  id: string;
+  /** When the run reported it, which places it in the conversation. */
+  reportedAt: ClientSearchThreadTime;
+  /** The one change recommended. */
+  recommended: ClientSearchBlockerOption;
+  /** Other ways through: the first three show. */
+  alternatives?: readonly ClientSearchBlockerOption[];
+  /** The steps of the run that hit it, folded to one line over the card. */
+  runSteps?: readonly SourcingTraceStep[];
+  /** That line's own words after the run's name, such as "round 17 · 175 found · 19 read". */
+  runSummary?: string;
+}
+
 /** One thing in the conversation: `clientSearchThread`'s item, over what the conversation shows. */
 export type ClientSearchConversationItem = ClientSearchThreadItem<
   ClientSearchTurn,
   ClientSearchBriefVersion,
-  ClientSearchDeliveryItem
+  ClientSearchDeliveryItem,
+  ClientSearchBlockerItem
 >;
 
 /**
@@ -109,7 +150,7 @@ export interface ClientSearchConversationProps
   /**
    * The conversation in order, as `clientSearchThread` returns it: each turn,
    * each version of the brief under the turn that wrote it, each delivery
-   * where it landed.
+   * where it landed, each blocker where its run reported it.
    */
   thread: readonly ClientSearchConversationItem[];
   /** Who runs the search: names their turns, and a delivery's run ("How Scout searched"). */
@@ -158,6 +199,8 @@ export interface ClientSearchConversationProps
   decisionLabels?: Partial<CandidateClientDecisionLabels>;
   /** A run's wording, as `SourcingTrace` takes it. */
   traceLabels?: Partial<SourcingTraceLabels>;
+  /** A blocker's wording, as `SourcingBlockerCard` takes it. */
+  blockerLabels?: Partial<SourcingBlockerLabels>;
 }
 
 /**
@@ -177,8 +220,12 @@ const DEFAULT_MAX_FILES = 5;
 /**
  * A search's conversation, for the person it is run for: the kit's `Chat`
  * over the turns, with each version of the brief under the turn that wrote
- * it (`JobBriefCard`, badged with its version) and each delivery of people
- * where it landed (`ClientSearchDelivery`). It is how a brief is got ready:
+ * it (`JobBriefCard`, badged with its version), each delivery of people
+ * where it landed (`ClientSearchDelivery`) and each blocker where its run
+ * reported it (`SourcingBlockerCard`, under that run folded to one line). A
+ * blocker offers its ways through until the reader next replies: a pick
+ * sends that option as their reply, through `onReply`, and while one is open
+ * the suggested replies stand aside for it. It is how a brief is got ready:
  * the reader answers in their own words, with files, or with one tap on a
  * suggested reply.
  *
@@ -216,6 +263,7 @@ export function ClientSearchConversation({
   labels,
   decisionLabels,
   traceLabels,
+  blockerLabels,
   ...props
 }: ClientSearchConversationProps) {
   const text = { ...clientSearchLabels, ...labels };
@@ -228,6 +276,14 @@ export function ClientSearchConversation({
   // Nothing to send to is the same as nothing to send.
   const reply = readOnly ? undefined : onReply;
   const fileLimit = Math.max(0, Math.floor(maxFiles));
+
+  // A blocker waits on the reader: it is open until they next reply.
+  const lastReply = thread.reduce((last, item, index) => (item.kind === "turn" && item.turn.from === "client" ? index : last), -1);
+  const openBlocker = reply
+    ? thread.reduce<ClientSearchBlockerItem | null>((open, item, index) => (item.kind === "blocker" && index > lastReply ? item.blocker : open), null)
+    : null;
+  // Set once `send` exists, below: a pick is a reply like any other.
+  let pickOption: ((option: ClientSearchBlockerOption) => unknown) | undefined;
 
   const messages = thread.map((item): AuthoredChatMessage => {
     if (item.kind === "turn") {
@@ -256,6 +312,46 @@ export function ClientSearchConversation({
             presentation="preview"
             version={{ number: version.revision, current }}
           />
+        ),
+      };
+    }
+    if (item.kind === "blocker") {
+      const { blocker } = item;
+      const options = [blocker.recommended, ...(blocker.alternatives ?? [])];
+      const open = blocker === openBlocker;
+      return {
+        id: `blocker-${blocker.id}`,
+        role: "assistant",
+        width: "full",
+        createdAt: blocker.reportedAt,
+        actions: false,
+        content: (
+          <Stack gap="md">
+            {blocker.runSteps && blocker.runSteps.length > 0 ? (
+              <SourcingTrace
+                steps={blocker.runSteps}
+                agentName={agentName}
+                summary={blocker.runSummary}
+                labels={traceLabels}
+                markdownComponents={markdownComponents}
+              />
+            ) : null}
+            <SourcingBlockerCard
+              agentName={agentName}
+              judged={blocker.judged}
+              confirmed={blocker.confirmed}
+              requirement={blocker.requirement}
+              reason={blocker.reason}
+              recommended={blocker.recommended}
+              alternatives={blocker.alternatives}
+              held={awaitingReply || sending}
+              onPick={open ? (picked) => {
+                const option = options.find((candidate) => candidate.id === picked.id);
+                return option ? pickOption?.(option) : undefined;
+              } : undefined}
+              labels={blockerLabels}
+            />
+          </Stack>
         ),
       };
     }
@@ -346,6 +442,9 @@ export function ClientSearchConversation({
     }
   };
 
+  // The card holds its options while this is on its way; the failure shows under the composer.
+  pickOption = (option) => send(option.reply ?? option.label).catch(() => undefined);
+
   const stage = (files: File[]) => {
     const added = files.map((file) => ({ id: `file-${++fileIds.current}`, file }));
     // One reply takes so many: the first picked stay, and the reader is told.
@@ -370,7 +469,8 @@ export function ClientSearchConversation({
         error={failure ? text.failed(failure.cause) : notice}
         placeholder={text.replyPlaceholder}
         activePlaceholder={text.replyPlaceholder}
-        replySuggestions={suggestedReplies}
+        // An open blocker offers its own ways through: one set of answers at a time.
+        replySuggestions={openBlocker ? undefined : suggestedReplies}
         attachments={staged.map(({ id, file }) => ({
           id,
           name: file.name,

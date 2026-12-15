@@ -12,15 +12,29 @@ interface Turn {
 
 const turn = (id: string, from: Turn["from"], createdAt: string): Turn => ({ id, from, createdAt });
 
-/** Each item as one word: a turn's id, a brief's version, a delivery's id. */
-const names = (thread: ClientSearchThreadItem<{ id: string }, { revision: number }, object>[]) =>
+/** Each item as one word: a turn's id, a brief's version, a delivery's id, a blocker's id. */
+const names = (thread: ClientSearchThreadItem<{ id: string }, { revision: number }, object, object>[]) =>
   thread.map((item) => {
     if (item.kind === "turn") return item.turn.id;
     if (item.kind === "brief") return `v${item.version.revision}`;
+    if (item.kind === "blocker") return "id" in item.blocker ? String(item.blocker.id) : "blocker";
     return "id" in item.delivery ? String(item.delivery.id) : "delivery";
   });
 
 describe("clientSearchThread", () => {
+  it("puts a blocker where its run reported it, after a delivery of the same instant", () => {
+    const blockers = [{ id: "b1", reportedAt: "2026-01-02T09:00:00Z" }];
+    const thread = clientSearchThread({
+      turns: [turn("t1", "client", "2026-01-01T10:00:00Z"), turn("t2", "client", "2026-01-03T10:00:00Z")],
+      deliveries: [{ id: "d1", deliveredAt: "2026-01-02T09:00:00Z" }],
+      blockers,
+    });
+
+    expect(names(thread)).toEqual(["t1", "d1", "b1", "t2"]);
+    // The host's record passes through untouched.
+    expect(thread[2]?.kind === "blocker" && thread[2].blocker).toBe(blockers[0]);
+  });
+
   it("puts each brief under the turn that wrote it and each delivery where it landed", () => {
     const thread = clientSearchThread({
       turns: [

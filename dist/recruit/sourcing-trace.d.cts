@@ -52,6 +52,12 @@ interface SourcingTraceProps {
      * steps, a step it left pending or running shown stopped.
      */
     live?: boolean;
+    /**
+     * What a folded run's one line says after its name, in place of how far its
+     * steps got: the host's own count of the run, such as "round 17 · 175 found
+     * · 19 read". A step that failed still turns the line red.
+     */
+    summary?: string;
     labels?: Partial<SourcingTraceLabels>;
     /** Per-element overrides for the steps' Markdown detail, such as a host's heading face. */
     markdownComponents?: MarkdownComponents;
@@ -66,6 +72,6 @@ interface SourcingTraceProps {
  * holds no workflow and fetches nothing. A status is a glyph named for a
  * screen reader (`labels`), never colour alone.
  */
-declare function SourcingTrace({ steps, agentName, live, labels, markdownComponents }: SourcingTraceProps): react.JSX.Element | null;
+declare function SourcingTrace({ steps, agentName, live, summary: line, labels, markdownComponents }: SourcingTraceProps): react.JSX.Element | null;
 
 export { type SourcingStepShownStatus, type SourcingStepStatus, SourcingTrace, type SourcingTraceLabels, type SourcingTraceProps, type SourcingTraceStep, sourcingStepShownStatus, sourcingTraceLabels, sourcingTraceSummary };

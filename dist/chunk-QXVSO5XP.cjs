@@ -201,7 +201,7 @@ function SourcingStepItem({
     /* @__PURE__ */ _jsxruntime.jsx.call(void 0, ChainOfThoughtContent, { children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, ChainOfThoughtItem, { children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _lazymarkdown.LazyMarkdown, { size: "sm", tone: "muted", components: markdownComponents, children: step.detail }) }) })
   ] }) : /* @__PURE__ */ _jsxruntime.jsx.call(void 0, ChainOfThoughtStatic, { ...line, children: step.title }) });
 }
-function SourcingTrace({ steps, agentName, live = false, labels, markdownComponents }) {
+function SourcingTrace({ steps, agentName, live = false, summary: line, labels, markdownComponents }) {
   if (steps.length === 0) return null;
   const text = { ...sourcingTraceLabels, ...labels };
   const items = steps.map((step) => /* @__PURE__ */ _jsxruntime.jsx.call(void 0, SourcingStepItem, { step, live, labels: text, markdownComponents }, step.key));
@@ -211,7 +211,7 @@ function SourcingTrace({ steps, agentName, live = false, labels, markdownCompone
   const summary = sourcingTraceSummary(steps);
   const title = text.settled(agentName);
   return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _collapsible.Collapsible, { role: "group", "aria-label": title, children: [
-    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, ChainOfThoughtTrigger, { status: summary.failed ? "error" : void 0, description: summary.description, children: title }),
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, ChainOfThoughtTrigger, { status: summary.failed ? "error" : void 0, description: line || summary.description, children: title }),
     /* @__PURE__ */ _jsxruntime.jsx.call(void 0, ChainOfThoughtContent, { timeline: false, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, ChainOfThought, { children: items }) })
   ] });
 }

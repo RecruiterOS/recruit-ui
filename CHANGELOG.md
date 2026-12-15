@@ -5,6 +5,39 @@ from a GitHub commit, so pin the commit that carries the version you want.
 Until 1.0, a minor release may change the public API; each such change is
 listed under **Breaking**, with what to do instead.
 
+## 0.54.0
+
+- New `SourcingBlockerCard`: a search that has stopped on one requirement
+  nobody can meet, said plainly to the person it is run for. The no is its
+  heading (`labels.headline`), then how many people were judged and how many
+  can be sent, the requirement quoted, and one line of why. Under that, one
+  primary button with the change recommended, marked as the pick in words
+  (`labels.pick`, "Scout's pick"), and up to three quieter ones. `onPick`
+  takes the option picked, and every option is held while a promise it
+  returns is pending (or while `held`); without `onPick` the card states the
+  blocker and offers nothing. Every option is a real button, 44px at least
+  on a touchscreen, and the card names nobody who was judged. Also at
+  `@recruiteros/recruit-ui/recruit/sourcing-blocker-card`.
+- `clientSearchThread` takes `blockers` and places each where its run
+  reported it (`reportedAt`), after a delivery of the same instant, as an
+  item of a new kind, `{ kind: "blocker", blocker }`.
+- `ClientSearchConversation` draws a blocker full width, with no reply
+  actions, as it draws a brief or a delivery: the run that hit it folded to
+  one line (`runSteps`, `runSummary`) over the card. A blocker offers its
+  ways through until the reader next replies. A pick sends the option's
+  `reply`, else its `label`, through `onReply`, and while a blocker is open
+  the suggested replies stand aside for it. `blockerLabels` words the card.
+- `SourcingTrace` takes `summary`: what a folded run's line says after its
+  name, in place of how far its steps got, such as "round 17 · 175 found ·
+  19 read". A step that failed still turns the line red.
+
+**Breaking**
+
+- `ClientSearchThreadItem` has a fourth kind, `blocker`, and a fourth type
+  parameter for its record. A host that reads an item that is neither a turn
+  nor a brief as a delivery must now check `item.kind === "delivery"`.
+  Nothing changes for a search that is given no `blockers`.
+
 ## 0.53.1
 
 - `RecordFollowUpCard`: a `draft` with a `subject` and no `email` is itself

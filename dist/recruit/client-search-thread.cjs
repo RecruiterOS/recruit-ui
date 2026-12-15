@@ -1,6 +1,6 @@
 "use strict";Object.defineProperty(exports, "__esModule", {value: true});
 
-var _chunkZ4QKZA7Acjs = require('../chunk-Z4QKZA7A.cjs');
+var _chunkQJ3FMOVScjs = require('../chunk-QJ3FMOVS.cjs');
 
 
-exports.clientSearchThread = _chunkZ4QKZA7Acjs.clientSearchThread;
+exports.clientSearchThread = _chunkQJ3FMOVScjs.clientSearchThread;

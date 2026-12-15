@@ -11,6 +11,8 @@ import { SourcingTraceStep, SourcingTraceLabels } from './sourcing-trace.cjs';
 import './candidate-decision-reason-sheet.cjs';
 import '@epicbagel/saas-kit/primitives/chat';
 import './client-search-thread.cjs';
+import './sourcing-blocker-card.cjs';
+import '@epicbagel/saas-kit/primitives/heading';
 import './candidate-cover-header.cjs';
 import '../candidate-empty-copy-CZmg2ZoX.cjs';
 import './candidate-review-card.cjs';

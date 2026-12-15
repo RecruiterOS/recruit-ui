@@ -82,6 +82,7 @@ const clientEntryBases = [
   "recruit/company-logo",
   "recruit/relative-date",
   "recruit/sourcing-trace",
+  "recruit/sourcing-blocker-card",
 ];
 const clientEntries = clientEntryBases.flatMap((entry) => [
   `dist/${entry}.js`,

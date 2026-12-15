@@ -1,6 +1,6 @@
 "use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _nullishCoalesce(lhs, rhsFn) { if (lhs != null) { return lhs; } else { return rhsFn(); } } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }
 
-var _chunkTAFMPPOTcjs = require('./chunk-TAFMPPOT.cjs');
+var _chunkQXVSO5XPcjs = require('./chunk-QXVSO5XP.cjs');
 
 
 var _chunkWSPL3WKEcjs = require('./chunk-WSPL3WKE.cjs');
@@ -218,7 +218,7 @@ function ClientSearchLive({
       children: [
         present(words) ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { tone: "muted", children: words }) : null,
         steps && steps.length > 0 ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-          _chunkTAFMPPOTcjs.SourcingTrace,
+          _chunkQXVSO5XPcjs.SourcingTrace,
           {
             steps,
             agentName,
@@ -313,7 +313,7 @@ function ClientSearchDelivery({
       }
     ),
     runSteps && runSteps.length > 0 ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-      _chunkTAFMPPOTcjs.SourcingTrace,
+      _chunkQXVSO5XPcjs.SourcingTrace,
       {
         steps: runSteps,
         agentName,
