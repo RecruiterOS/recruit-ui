@@ -5,6 +5,31 @@ from a GitHub commit, so pin the commit that carries the version you want.
 Until 1.0, a minor release may change the public API; each such change is
 listed under **Breaking**, with what to do instead.
 
+## 0.55.0
+
+- `SourcingBlockerCard` is redesigned as a question the reader answers in one
+  tap. Its heading is the question itself (`headline`, worded by the host
+  with the number of people it is about: "Remove this must-have? It's
+  blocking 13 strong people."). The requirement sits in its own box under a
+  label (`labels.requirement`, "Your must-have"), with a line or two of why
+  under it. The recommended change is the primary button and the
+  alternatives sit beside it, one under another on a phone.
+- New `resolution`: once the reader has answered, the card gives way to one
+  quiet line saying what was done, led by a tick ("Must-have removed"), with
+  Undo (`labels.undo`) while the host passes `onUndo`. The control is held
+  while a promise `onUndo` returns is pending.
+- `ClientSearchConversation`: a blocker item takes `headline` and, once
+  answered, `resolved` (the line the card gives way to).
+
+**Breaking**
+
+- `SourcingBlockerCard` no longer takes `agentName`, `judged` or
+  `confirmed`, and draws no counts sentence or "pick" mark: pass the
+  question, with its number, as `headline`. `labels.headline`, `judged`,
+  `confirmed`, `lead` and `pick` are gone; `labels.requirement` and
+  `labels.undo` are new, and `labels.options` now defaults to "Your answer".
+  A blocker item of `ClientSearchConversation` changes the same way.
+
 ## 0.54.0
 
 - New `SourcingBlockerCard`: a search that has stopped on one requirement

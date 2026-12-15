@@ -6,20 +6,16 @@ import { SourcingBlockerCard, type SourcingBlockerCardProps } from "./sourcing-b
 
 // A fictional search only: nobody is named.
 
+const HEADLINE = "Remove this must-have? It’s blocking 13 strong people.";
+
 function card(overrides: Partial<SourcingBlockerCardProps> = {}) {
   return (
     <SourcingBlockerCard
-      agentName="Scout"
-      judged={13}
-      confirmed={0}
+      headline={HEADLINE}
       requirement="Fictional requirement nobody writes down"
-      reason="Nobody writes that on a profile, so I can only check it by asking."
-      recommended={{ id: "ask", label: "Ask on the first call" }}
-      alternatives={[
-        { id: "strict", label: "Keep it strict" },
-        { id: "loosen", label: "Loosen it" },
-        { id: "pause", label: "Pause the search" },
-      ]}
+      reason="Nobody writes that on a profile, so I can’t check it."
+      recommended={{ id: "remove", label: "Remove it, send me the 13" }}
+      alternatives={[{ id: "keep", label: "Keep it strict" }]}
       onPick={vi.fn()}
       {...overrides}
     />
@@ -29,31 +25,30 @@ function card(overrides: Partial<SourcingBlockerCardProps> = {}) {
 const root = (container: HTMLElement) => container.querySelector<HTMLElement>("[data-slot='sourcing-blocker-card']")!;
 
 describe("sourcing blocker card", () => {
-  it("leads with the no, then the numbers, the requirement quoted and why", () => {
+  it("asks its question as the heading, with the requirement in its own labelled box and why under it", () => {
     const { container } = render(card());
 
-    const region = screen.getByRole("region", { name: "I’ve hit a wall, so I’ve stopped until you pick a way through." });
+    const region = screen.getByRole("region", { name: HEADLINE });
     expect(region).toBe(root(container));
-    expect(within(region).getByRole("heading", { level: 3 })).toHaveTextContent("I’ve hit a wall");
-    expect(container.querySelector("[data-slot='sourcing-blocker-counts']")).toHaveTextContent(
-      "13 strong people, 0 I can send you. Every one falls on the same line:",
-    );
-    expect(container.querySelector("blockquote")).toHaveTextContent("“Fictional requirement nobody writes down”");
-    expect(region).toHaveTextContent("Nobody writes that on a profile, so I can only check it by asking.");
+    expect(within(region).getByRole("heading", { level: 3 })).toHaveTextContent(HEADLINE);
+    const requirement = container.querySelector<HTMLElement>("[data-slot='sourcing-blocker-requirement']")!;
+    expect(requirement).toHaveTextContent("Your must-have");
+    expect(requirement.querySelector("blockquote")).toHaveTextContent("Fictional requirement nobody writes down");
+    expect(region).toHaveTextContent("Nobody writes that on a profile, so I can’t check it.");
   });
 
-  it("offers one recommended change, marked as the pick in words, and up to three quieter ones", () => {
+  it("offers the recommended change first, as the primary button, with up to three alternatives beside it", () => {
     render(card({ alternatives: [1, 2, 3, 4].map((n) => ({ id: `alt-${n}`, label: `Alternative ${n}` })) }));
 
-    const options = screen.getByRole("group", { name: "Ways through" });
+    const options = screen.getByRole("group", { name: "Your answer" });
     const buttons = within(options).getAllByRole("button");
     expect(buttons.map((button) => button.textContent)).toEqual([
-      "Ask on the first callScout’s pick",
+      "Remove it, send me the 13",
       "Alternative 1",
       "Alternative 2",
       "Alternative 3",
     ]);
-    // The pick is told by its mark, not by its colour alone.
+    // The recommended one is told by its place and its mark, not by its colour alone.
     expect(buttons[0]).toHaveAttribute("data-recommended");
     expect(buttons.slice(1).every((button) => !button.hasAttribute("data-recommended"))).toBe(true);
     for (const button of buttons) expect(button).toHaveAttribute("type", "button");
@@ -66,32 +61,27 @@ describe("sourcing blocker card", () => {
     render(card({ onPick }));
 
     await user.click(screen.getByRole("button", { name: "Keep it strict" }));
-    expect(onPick.mock.calls).toEqual([[{ id: "strict", label: "Keep it strict" }]]);
+    expect(onPick.mock.calls).toEqual([[{ id: "keep", label: "Keep it strict" }]]);
     for (const button of screen.getAllByRole("button")) expect(button).toHaveAttribute("aria-disabled", "true");
-    await user.click(screen.getByRole("button", { name: /Ask on the first call/ }));
+    await user.click(screen.getByRole("button", { name: "Remove it, send me the 13" }));
     expect(onPick).toHaveBeenCalledTimes(1);
 
     await act(async () => settle());
     for (const button of screen.getAllByRole("button")) expect(button).not.toHaveAttribute("aria-disabled");
   });
 
-  it("offers the options again when the host's pick fails", async () => {
+  it("offers the options again when the host's pick fails, and takes none while the host holds it", async () => {
     const user = userEvent.setup();
     const onPick = vi.fn().mockRejectedValue(new Error("fictional failure"));
-    render(card({ onPick }));
-
-    await user.click(screen.getByRole("button", { name: "Pause the search" }));
-    await act(async () => undefined);
-    for (const button of screen.getAllByRole("button")) expect(button).not.toHaveAttribute("aria-disabled");
-  });
-
-  it("holds every option while the host says so, and takes no pick", async () => {
-    const user = userEvent.setup();
-    const onPick = vi.fn();
-    render(card({ onPick, held: true }));
+    const { rerender } = render(card({ onPick }));
 
     await user.click(screen.getByRole("button", { name: "Keep it strict" }));
-    expect(onPick).not.toHaveBeenCalled();
+    await act(async () => undefined);
+    for (const button of screen.getAllByRole("button")) expect(button).not.toHaveAttribute("aria-disabled");
+
+    rerender(card({ onPick, held: true }));
+    await user.click(screen.getByRole("button", { name: "Keep it strict" }));
+    expect(onPick).toHaveBeenCalledTimes(1);
   });
 
   it("states the blocker and offers nothing once there is nothing to pick", () => {
@@ -99,22 +89,43 @@ describe("sourcing blocker card", () => {
 
     expect(root(container)).toHaveAttribute("data-answered");
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
-    expect(root(container)).toHaveTextContent("13 strong people");
+    expect(root(container)).toHaveTextContent(HEADLINE);
   });
 
-  it("words its fixed parts as the host asks, counts one person as one, and leaves out a reason it isn't given", () => {
+  it("gives way to one line saying what was done, with Undo while the host can take it back", async () => {
+    const user = userEvent.setup();
+    let settle: () => void = () => undefined;
+    const onUndo = vi.fn().mockReturnValue(new Promise<void>((done) => { settle = done; }));
+    const { container, rerender } = render(card({ resolution: { label: "Must-have removed", onUndo } }));
+
+    expect(root(container)).toHaveAttribute("data-resolved");
+    expect(root(container)).toHaveTextContent("Must-have removed");
+    // The question and its options are gone.
+    expect(screen.queryByRole("heading")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual(["Undo"]);
+
+    await user.click(screen.getByRole("button", { name: "Undo" }));
+    expect(onUndo).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("button", { name: "Undo" })).toHaveAttribute("aria-disabled", "true");
+    await user.click(screen.getByRole("button", { name: "Undo" }));
+    expect(onUndo).toHaveBeenCalledTimes(1);
+    await act(async () => settle());
+    expect(screen.getByRole("button", { name: "Undo" })).not.toHaveAttribute("aria-disabled");
+
+    // Nothing to take back: the line alone.
+    rerender(card({ resolution: { label: "Kept as a must-have" } }));
+    expect(root(container)).toHaveTextContent("Kept as a must-have");
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("words its fixed parts as the host asks, and leaves out a reason it isn't given", () => {
     const { container } = render(
-      card({
-        judged: 1,
-        reason: undefined,
-        headingLevel: 2,
-        labels: { headline: "Stopped, over to you.", pick: () => "Recommended", options: "Choices" },
-      }),
+      card({ reason: undefined, headingLevel: 2, labels: { requirement: "The requirement", options: "Choices" } }),
     );
 
-    expect(screen.getByRole("heading", { level: 2, name: "Stopped, over to you." })).toBeInTheDocument();
-    expect(container.querySelector("[data-slot='sourcing-blocker-counts']")).toHaveTextContent("1 strong person, 0 I can send you.");
-    expect(within(screen.getByRole("group", { name: "Choices" })).getAllByRole("button")[0]).toHaveTextContent("Recommended");
+    expect(screen.getByRole("heading", { level: 2, name: HEADLINE })).toBeInTheDocument();
+    expect(container.querySelector("[data-slot='sourcing-blocker-requirement']")).toHaveTextContent("The requirement");
+    expect(screen.getByRole("group", { name: "Choices" })).toBeInTheDocument();
     expect(root(container)).not.toHaveTextContent("Nobody writes that");
   });
 });

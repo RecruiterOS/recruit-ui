@@ -75,7 +75,7 @@ export { MatchedCallCard, MatchedCallCardLabels, MatchedCallCardProps, MatchedCa
 export { MemoryCard, MemoryCardProps } from './memory-card.cjs';
 export { CompanyLogo, CompanyLogoProps, companyDomain, companyLogoSources } from './company-logo.cjs';
 export { RelativeDate, RelativeDateProps, RelativeDateValue, exactDateLabel, parseDateValue, relativeDateLabel } from './relative-date.cjs';
-export { SOURCING_BLOCKER_MAX_ALTERNATIVES, SourcingBlockerCard, SourcingBlockerCardProps, SourcingBlockerLabels, SourcingBlockerOption, sourcingBlockerLabels } from './sourcing-blocker-card.cjs';
+export { SOURCING_BLOCKER_MAX_ALTERNATIVES, SourcingBlockerCard, SourcingBlockerCardProps, SourcingBlockerLabels, SourcingBlockerOption, SourcingBlockerResolution, sourcingBlockerLabels } from './sourcing-blocker-card.cjs';
 export { SourcingStepShownStatus, SourcingStepStatus, SourcingTrace, SourcingTraceLabels, SourcingTraceProps, SourcingTraceStep, sourcingStepShownStatus, sourcingTraceLabels, sourcingTraceSummary } from './sourcing-trace.cjs';
 export { AutomationRunStatus, AutomationStatusItem, AutomationStatusList, AutomationStatusListLabelOverrides, AutomationStatusListLabels, AutomationStatusListProps } from './automation-status-list.cjs';
 export { CandidateRankBadge, CandidateRankBadgeLabels, CandidateRankBadgeProps } from './candidate-rank-badge.cjs';

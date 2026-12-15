@@ -76,7 +76,7 @@ export { MatchedCallCard, MatchedCallCardLabels, MatchedCallCardProps, MatchedCa
 export { MemoryCard, MemoryCardProps } from './recruit/memory-card.js';
 export { CompanyLogo, CompanyLogoProps, companyDomain, companyLogoSources } from './recruit/company-logo.js';
 export { RelativeDate, RelativeDateProps, RelativeDateValue, exactDateLabel, parseDateValue, relativeDateLabel } from './recruit/relative-date.js';
-export { SOURCING_BLOCKER_MAX_ALTERNATIVES, SourcingBlockerCard, SourcingBlockerCardProps, SourcingBlockerLabels, SourcingBlockerOption, sourcingBlockerLabels } from './recruit/sourcing-blocker-card.js';
+export { SOURCING_BLOCKER_MAX_ALTERNATIVES, SourcingBlockerCard, SourcingBlockerCardProps, SourcingBlockerLabels, SourcingBlockerOption, SourcingBlockerResolution, sourcingBlockerLabels } from './recruit/sourcing-blocker-card.js';
 export { SourcingStepShownStatus, SourcingStepStatus, SourcingTrace, SourcingTraceLabels, SourcingTraceProps, SourcingTraceStep, sourcingStepShownStatus, sourcingTraceLabels, sourcingTraceSummary } from './recruit/sourcing-trace.js';
 export { AutomationRunStatus, AutomationStatusItem, AutomationStatusList, AutomationStatusListLabelOverrides, AutomationStatusListLabels, AutomationStatusListProps } from './recruit/automation-status-list.js';
 export { CandidateRankBadge, CandidateRankBadgeLabels, CandidateRankBadgeProps } from './recruit/candidate-rank-badge.js';

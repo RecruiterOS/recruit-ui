@@ -1,5 +1,5 @@
 import * as react from 'react';
-import { HTMLAttributes } from 'react';
+import { ReactNode, HTMLAttributes } from 'react';
 import { ChatProps } from '@epicbagel/saas-kit/primitives/chat';
 import { MarkdownComponents } from '@epicbagel/saas-kit/primitives/markdown';
 import { CandidateClientDecisionLabels } from './candidate-client-decision.js';
@@ -70,7 +70,7 @@ interface ClientSearchBlockerOption {
  * requirement nobody met, what `SourcingBlockerCard` says of it, a key, and
  * when the run reported it.
  */
-interface ClientSearchBlockerItem extends Pick<SourcingBlockerCardProps, "judged" | "confirmed" | "requirement" | "reason"> {
+interface ClientSearchBlockerItem extends Pick<SourcingBlockerCardProps, "headline" | "requirement" | "reason"> {
     /** Tells the blocker from the others. */
     id: string;
     /** When the run reported it, which places it in the conversation. */
@@ -81,8 +81,10 @@ interface ClientSearchBlockerItem extends Pick<SourcingBlockerCardProps, "judged
     alternatives?: readonly ClientSearchBlockerOption[];
     /** The steps of the run that hit it, folded to one line over the card. */
     runSteps?: readonly SourcingTraceStep[];
-    /** That line's own words after the run's name, such as "round 17 · 175 found · 19 read". */
+    /** That line's own words after the run's name, such as "17 rounds · 175 found · 19 read". */
     runSummary?: string;
+    /** What was done about it, once the host knows the reader's answer took effect: "Must-have removed". The card gives way to that one line. */
+    resolved?: ReactNode;
 }
 /** One thing in the conversation: `clientSearchThread`'s item, over what the conversation shows. */
 type ClientSearchConversationItem = ClientSearchThreadItem<ClientSearchTurn, ClientSearchBriefVersion, ClientSearchDeliveryItem, ClientSearchBlockerItem>;
