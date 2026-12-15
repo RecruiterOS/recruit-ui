@@ -28,19 +28,28 @@ export interface ClientSearchThreadDelivery {
   deliveredAt: ClientSearchThreadTime;
 }
 
+/** What the thread needs of one blocker: a run that stopped on a requirement nobody met. */
+export interface ClientSearchThreadBlocker {
+  /** When the run reported it. */
+  reportedAt: ClientSearchThreadTime;
+}
+
 /**
  * One thing in a search's conversation, in the order it happened: a turn, a
- * version of the brief (`current` on the one in force now), or a delivery of
- * people. Each carries the host's own record, as it was given.
+ * version of the brief (`current` on the one in force now), a delivery of
+ * people, or a blocker (a run that stopped and waits on the reader). Each
+ * carries the host's own record, as it was given.
  */
 export type ClientSearchThreadItem<
   TTurn = ClientSearchThreadTurn,
   TBriefVersion = ClientSearchThreadBriefVersion,
   TDelivery = ClientSearchThreadDelivery,
+  TBlocker = ClientSearchThreadBlocker,
 > =
   | { kind: "turn"; turn: TTurn }
   | { kind: "brief"; version: TBriefVersion; current: boolean }
-  | { kind: "delivery"; delivery: TDelivery };
+  | { kind: "delivery"; delivery: TDelivery }
+  | { kind: "blocker"; blocker: TBlocker };
 
 /**
  * The parts of a search `clientSearchThread` puts in order. A part left out
@@ -50,6 +59,7 @@ export interface ClientSearchThreadInput<
   TTurn extends ClientSearchThreadTurn,
   TBriefVersion extends ClientSearchThreadBriefVersion = never,
   TDelivery extends ClientSearchThreadDelivery = never,
+  TBlocker extends ClientSearchThreadBlocker = never,
 > {
   /** The turns of the conversation, oldest first. */
   turns: readonly TTurn[];
@@ -57,6 +67,8 @@ export interface ClientSearchThreadInput<
   briefVersions?: readonly TBriefVersion[] | null;
   /** Each delivery of people, oldest first. */
   deliveries?: readonly TDelivery[] | null;
+  /** Each blocker a run reported, oldest first. */
+  blockers?: readonly TBlocker[] | null;
 }
 
 /** A time as a number to order by. One that can't be read comes last. */
@@ -67,10 +79,11 @@ function timeValue(time: ClientSearchThreadTime): number {
 
 /**
  * A search as one conversation: each turn, each version of the brief under
- * the turn that wrote it, and each delivery of people where it landed.
+ * the turn that wrote it, each delivery of people where it landed, and each
+ * blocker where its run reported it.
  *
  * Everything is ordered by time. At the same instant a turn comes first, then
- * a version of the brief, then a delivery; within each kind the order given
+ * a version of the brief, then a delivery, then a blocker; within each kind the order given
  * holds, so turns the host already has in order stay in it. A version of the
  * brief that names its turn (`replyTurnId`) sits straight under that turn,
  * whatever its own time, and several written by one turn keep the order
@@ -87,13 +100,15 @@ export function clientSearchThread<
   TTurn extends ClientSearchThreadTurn,
   TBriefVersion extends ClientSearchThreadBriefVersion = never,
   TDelivery extends ClientSearchThreadDelivery = never,
+  TBlocker extends ClientSearchThreadBlocker = never,
 >(
-  search: ClientSearchThreadInput<TTurn, TBriefVersion, TDelivery>,
-): ClientSearchThreadItem<TTurn, TBriefVersion, TDelivery>[] {
-  type Item = ClientSearchThreadItem<TTurn, TBriefVersion, TDelivery>;
+  search: ClientSearchThreadInput<TTurn, TBriefVersion, TDelivery, TBlocker>,
+): ClientSearchThreadItem<TTurn, TBriefVersion, TDelivery, TBlocker>[] {
+  type Item = ClientSearchThreadItem<TTurn, TBriefVersion, TDelivery, TBlocker>;
   const turns = search.turns;
   const versions = search.briefVersions ?? [];
   const deliveries = search.deliveries ?? [];
+  const blockers = search.blockers ?? [];
 
   const latest = versions.reduce((highest, version) => (version.revision > highest ? version.revision : highest), -Infinity);
   const brief = (version: TBriefVersion): Item => ({ kind: "brief", version, current: version.revision === latest });
@@ -113,6 +128,9 @@ export function clientSearchThread<
   }
   for (const delivery of deliveries) {
     timed.push({ at: timeValue(delivery.deliveredAt), rank: 2, item: { kind: "delivery", delivery } });
+  }
+  for (const blocker of blockers) {
+    timed.push({ at: timeValue(blocker.reportedAt), rank: 3, item: { kind: "blocker", blocker } });
   }
 
   // The sort is stable, so within one instant and one kind the order given holds.

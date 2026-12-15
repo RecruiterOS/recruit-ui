@@ -154,6 +154,13 @@ describe("SourcingTrace", () => {
       .toEqual(["done", "done", "done", "done", "done"]);
   });
 
+  it("says the host's own count of a folded run in place of how far its steps got, and still reddens a failure", () => {
+    const view = render(<SourcingTrace steps={working.steps} agentName="Scout" summary="round 17 · 175 found · 19 read" />);
+    const toggle = view.querySelector("button")!;
+    expect(toggle.textContent).toBe("How Scout searchedround 17 · 175 found · 19 read");
+    expect(toggle.getAttribute("data-status")).toBe("error");
+  });
+
   it("folds a stale run, its unfinished steps stopped rather than shimmering, their detail closed", () => {
     const view = render(<SourcingTrace steps={(run(working.steps, true)).steps} agentName="Scout" />);
     expect(view.querySelector("button")!.textContent).toBe("How Scout searched1 of 5 steps done · 1 failed · 1 skipped · stopped");

@@ -99,7 +99,8 @@ export default defineConfig({
     "src/recruit/record-touch-timeline.tsx",
     "src/recruit/company-logo.tsx",
     "src/recruit/relative-date.tsx",
-    "src/recruit/sourcing-trace.tsx"
+    "src/recruit/sourcing-trace.tsx",
+    "src/recruit/sourcing-blocker-card.tsx"
   ],
   format: ["esm", "cjs"],
   dts: true,

@@ -1,5 +1,5 @@
 "use client";
-import "./chunk-CTAH7TE4.js";
+import "./chunk-V4YCHJQT.js";
 import {
   RelativeDate,
   exactDateLabel,
@@ -84,10 +84,15 @@ import {
 } from "./chunk-VYIPKB27.js";
 import {
   ClientSearchPage
-} from "./chunk-IVSIDJ37.js";
+} from "./chunk-ZLKNMMEQ.js";
 import {
   ClientSearchConversation
-} from "./chunk-JTBTFXWA.js";
+} from "./chunk-TBYPCW2A.js";
+import {
+  SOURCING_BLOCKER_MAX_ALTERNATIVES,
+  SourcingBlockerCard,
+  sourcingBlockerLabels
+} from "./chunk-W5V74F4O.js";
 import {
   ClientSearchBriefPanel,
   ClientSearchCallButton,
@@ -99,13 +104,13 @@ import {
   ClientSearchProgressPanel,
   ClientSearchQuestion,
   clientSearchLabels
-} from "./chunk-U6V2JPK6.js";
+} from "./chunk-ZHEW576N.js";
 import {
   SourcingTrace,
   sourcingStepShownStatus,
   sourcingTraceLabels,
   sourcingTraceSummary
-} from "./chunk-JVTDFZNJ.js";
+} from "./chunk-3I4IO5EB.js";
 import {
   JobSearchProgress
 } from "./chunk-TPB2PWPX.js";
@@ -127,7 +132,7 @@ import {
 } from "./chunk-6H2BWV35.js";
 import {
   clientSearchThread
-} from "./chunk-5OU6GGD4.js";
+} from "./chunk-CYKXMHPX.js";
 import {
   CompanyLogo,
   companyDomain,
@@ -515,7 +520,9 @@ export {
   RecordTouchTimeline,
   RelativeDate,
   SHORTLIST_SWIPE_DISTANCE,
+  SOURCING_BLOCKER_MAX_ALTERNATIVES,
   ShortlistPreviewCard,
+  SourcingBlockerCard,
   SourcingTrace,
   candidateCoverSeed,
   candidateGradeDisplay,
@@ -566,6 +573,7 @@ export {
   recordTouchIcon,
   recordTouchTitle,
   relativeDateLabel,
+  sourcingBlockerLabels,
   sourcingStepShownStatus,
   sourcingTraceLabels,
   sourcingTraceSummary,

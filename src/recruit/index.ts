@@ -77,6 +77,7 @@ export * from "./matched-call-card";
 export * from "./memory-card";
 export * from "./company-logo";
 export * from "./relative-date";
+export * from "./sourcing-blocker-card";
 export * from "./sourcing-trace";
 export * from "./automation-status-list";
 export * from "./candidate-rank-badge";

@@ -623,6 +623,11 @@
           "type": "registry:ui"
         },
         {
+          "path": "src/recruit/sourcing-blocker-card.tsx",
+          "target": "components/recruit-ui/recruit/sourcing-blocker-card.tsx",
+          "type": "registry:ui"
+        },
+        {
           "path": "src/recruit/sourcing-trace.tsx",
           "target": "components/recruit-ui/recruit/sourcing-trace.tsx",
           "type": "registry:ui"

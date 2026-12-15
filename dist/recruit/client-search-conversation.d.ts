@@ -6,9 +6,10 @@ import { CandidateClientDecisionLabels } from './candidate-client-decision.js';
 import { CandidateDecisionChoice } from './candidate-decision-buttons.js';
 import { ClientSearchDeliveryProps, ClientSearchPerson, ClientSearchLabels } from './client-search-sections.js';
 import { ClientSearchThreadTime, ClientSearchThreadItem } from './client-search-thread.js';
-export { ClientSearchThreadBriefVersion, ClientSearchThreadDelivery, ClientSearchThreadInput, ClientSearchThreadTurn, clientSearchThread } from './client-search-thread.js';
+export { ClientSearchThreadBlocker, ClientSearchThreadBriefVersion, ClientSearchThreadDelivery, ClientSearchThreadInput, ClientSearchThreadTurn, clientSearchThread } from './client-search-thread.js';
 import { JobBriefContent, JobBriefViewOptions } from './job-brief-view.js';
-import { SourcingTraceLabels } from './sourcing-trace.js';
+import { SourcingBlockerCardProps, SourcingBlockerLabels } from './sourcing-blocker-card.js';
+import { SourcingTraceStep, SourcingTraceLabels } from './sourcing-trace.js';
 import './candidate-decision-reason-sheet.js';
 import './candidate-cover-header.js';
 import '../candidate-empty-copy-CZmg2ZoX.js';
@@ -16,6 +17,7 @@ import './candidate-review-card.js';
 import './candidate-shortlist-review.js';
 import './candidate-shortlist-card.js';
 import './job-search-progress.js';
+import '@epicbagel/saas-kit/primitives/heading';
 
 /** One turn of a search's conversation, as it is shown. */
 interface ClientSearchTurn {
@@ -50,8 +52,40 @@ interface ClientSearchDeliveryItem extends Pick<ClientSearchDeliveryProps, "titl
     /** When the people were delivered, which places it in the conversation. */
     deliveredAt: ClientSearchThreadTime;
 }
+/** One way through a blocker, as the conversation offers it. */
+interface ClientSearchBlockerOption {
+    /** Tells the option from the others. */
+    id: string;
+    /** The button's words. */
+    label: string;
+    /**
+     * What picking it sends as the reader's reply, where the button's words
+     * are too short to stand as a message of their own. Left out, the label is
+     * sent.
+     */
+    reply?: string;
+}
+/**
+ * One blocker, as the conversation shows it: a run that stopped on a
+ * requirement nobody met, what `SourcingBlockerCard` says of it, a key, and
+ * when the run reported it.
+ */
+interface ClientSearchBlockerItem extends Pick<SourcingBlockerCardProps, "judged" | "confirmed" | "requirement" | "reason"> {
+    /** Tells the blocker from the others. */
+    id: string;
+    /** When the run reported it, which places it in the conversation. */
+    reportedAt: ClientSearchThreadTime;
+    /** The one change recommended. */
+    recommended: ClientSearchBlockerOption;
+    /** Other ways through: the first three show. */
+    alternatives?: readonly ClientSearchBlockerOption[];
+    /** The steps of the run that hit it, folded to one line over the card. */
+    runSteps?: readonly SourcingTraceStep[];
+    /** That line's own words after the run's name, such as "round 17 · 175 found · 19 read". */
+    runSummary?: string;
+}
 /** One thing in the conversation: `clientSearchThread`'s item, over what the conversation shows. */
-type ClientSearchConversationItem = ClientSearchThreadItem<ClientSearchTurn, ClientSearchBriefVersion, ClientSearchDeliveryItem>;
+type ClientSearchConversationItem = ClientSearchThreadItem<ClientSearchTurn, ClientSearchBriefVersion, ClientSearchDeliveryItem, ClientSearchBlockerItem>;
 /**
  * The kit Chat's own props a host may still set on the conversation: its
  * voice and file settings, its Markdown overrides, how a message's file
@@ -64,7 +98,7 @@ interface ClientSearchConversationProps extends Omit<HTMLAttributes<HTMLElement>
     /**
      * The conversation in order, as `clientSearchThread` returns it: each turn,
      * each version of the brief under the turn that wrote it, each delivery
-     * where it landed.
+     * where it landed, each blocker where its run reported it.
      */
     thread: readonly ClientSearchConversationItem[];
     /** Who runs the search: names their turns, and a delivery's run ("How Scout searched"). */
@@ -112,12 +146,18 @@ interface ClientSearchConversationProps extends Omit<HTMLAttributes<HTMLElement>
     decisionLabels?: Partial<CandidateClientDecisionLabels>;
     /** A run's wording, as `SourcingTrace` takes it. */
     traceLabels?: Partial<SourcingTraceLabels>;
+    /** A blocker's wording, as `SourcingBlockerCard` takes it. */
+    blockerLabels?: Partial<SourcingBlockerLabels>;
 }
 /**
  * A search's conversation, for the person it is run for: the kit's `Chat`
  * over the turns, with each version of the brief under the turn that wrote
- * it (`JobBriefCard`, badged with its version) and each delivery of people
- * where it landed (`ClientSearchDelivery`). It is how a brief is got ready:
+ * it (`JobBriefCard`, badged with its version), each delivery of people
+ * where it landed (`ClientSearchDelivery`) and each blocker where its run
+ * reported it (`SourcingBlockerCard`, under that run folded to one line). A
+ * blocker offers its ways through until the reader next replies: a pick
+ * sends that option as their reply, through `onReply`, and while one is open
+ * the suggested replies stand aside for it. It is how a brief is got ready:
  * the reader answers in their own words, with files, or with one tap on a
  * suggested reply.
  *
@@ -138,6 +178,6 @@ interface ClientSearchConversationProps extends Omit<HTMLAttributes<HTMLElement>
  * `data-read-only` where nothing can be written; the kit's Chat inside keeps
  * its own.
  */
-declare function ClientSearchConversation({ thread, agentName, awaitingReply, suggestedReplies, onReply, maxFiles, readOnly, onDecide, reasonOptional, reasonSuggestions, briefOptions, markdownComponents, chat, labels, decisionLabels, traceLabels, ...props }: ClientSearchConversationProps): react.JSX.Element;
+declare function ClientSearchConversation({ thread, agentName, awaitingReply, suggestedReplies, onReply, maxFiles, readOnly, onDecide, reasonOptional, reasonSuggestions, briefOptions, markdownComponents, chat, labels, decisionLabels, traceLabels, blockerLabels, ...props }: ClientSearchConversationProps): react.JSX.Element;
 
-export { type ClientSearchBriefVersion, type ClientSearchChatProps, ClientSearchConversation, type ClientSearchConversationItem, type ClientSearchConversationProps, type ClientSearchDeliveryItem, ClientSearchThreadItem, ClientSearchThreadTime, type ClientSearchTurn };
+export { type ClientSearchBlockerItem, type ClientSearchBlockerOption, type ClientSearchBriefVersion, type ClientSearchChatProps, ClientSearchConversation, type ClientSearchConversationItem, type ClientSearchConversationProps, type ClientSearchDeliveryItem, ClientSearchThreadItem, ClientSearchThreadTime, type ClientSearchTurn };

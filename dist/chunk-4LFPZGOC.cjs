@@ -1,7 +1,13 @@
 "use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _nullishCoalesce(lhs, rhsFn) { if (lhs != null) { return lhs; } else { return rhsFn(); } } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }
 
+var _chunkUDTKIGVUcjs = require('./chunk-UDTKIGVU.cjs');
 
-var _chunkNTH7JWO2cjs = require('./chunk-NTH7JWO2.cjs');
+
+
+var _chunkJE6HIB6Xcjs = require('./chunk-JE6HIB6X.cjs');
+
+
+var _chunkQXVSO5XPcjs = require('./chunk-QXVSO5XP.cjs');
 
 
 var _chunkZYMQ5ZY5cjs = require('./chunk-ZYMQ5ZY5.cjs');
@@ -38,9 +44,10 @@ function ClientSearchConversation({
   labels,
   decisionLabels,
   traceLabels,
+  blockerLabels,
   ...props
 }) {
-  const text = { ..._chunkNTH7JWO2cjs.clientSearchLabels, ...labels };
+  const text = { ..._chunkJE6HIB6Xcjs.clientSearchLabels, ...labels };
   const [staged, setStaged] = _react.useState.call(void 0, []);
   const [sending, setSending] = _react.useState.call(void 0, false);
   const [failure, setFailure] = _react.useState.call(void 0, null);
@@ -48,6 +55,9 @@ function ClientSearchConversation({
   const fileIds = _react.useRef.call(void 0, 0);
   const reply = readOnly ? void 0 : onReply;
   const fileLimit = Math.max(0, Math.floor(maxFiles));
+  const lastReply = thread.reduce((last, item, index) => item.kind === "turn" && item.turn.from === "client" ? index : last, -1);
+  const openBlocker = reply ? thread.reduce((open, item, index) => item.kind === "blocker" && index > lastReply ? item.blocker : open, null) : null;
+  let pickOption;
   const messages = thread.map((item) => {
     if (item.kind === "turn") {
       const { turn } = item;
@@ -79,6 +89,48 @@ function ClientSearchConversation({
         )
       };
     }
+    if (item.kind === "blocker") {
+      const { blocker } = item;
+      const options = [blocker.recommended, ..._nullishCoalesce(blocker.alternatives, () => ( []))];
+      const open = blocker === openBlocker;
+      return {
+        id: `blocker-${blocker.id}`,
+        role: "assistant",
+        width: "full",
+        createdAt: blocker.reportedAt,
+        actions: false,
+        content: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _stack.Stack, { gap: "md", children: [
+          blocker.runSteps && blocker.runSteps.length > 0 ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
+            _chunkQXVSO5XPcjs.SourcingTrace,
+            {
+              steps: blocker.runSteps,
+              agentName,
+              summary: blocker.runSummary,
+              labels: traceLabels,
+              markdownComponents
+            }
+          ) : null,
+          /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
+            _chunkUDTKIGVUcjs.SourcingBlockerCard,
+            {
+              agentName,
+              judged: blocker.judged,
+              confirmed: blocker.confirmed,
+              requirement: blocker.requirement,
+              reason: blocker.reason,
+              recommended: blocker.recommended,
+              alternatives: blocker.alternatives,
+              held: awaitingReply || sending,
+              onPick: open ? (picked) => {
+                const option = options.find((candidate) => candidate.id === picked.id);
+                return option ? _optionalChain([pickOption, 'optionalCall', _ => _(option)]) : void 0;
+              } : void 0,
+              labels: blockerLabels
+            }
+          )
+        ] })
+      };
+    }
     const { delivery } = item;
     return {
       id: `delivery-${delivery.id}`,
@@ -87,7 +139,7 @@ function ClientSearchConversation({
       createdAt: delivery.deliveredAt,
       actions: false,
       content: /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-        _chunkNTH7JWO2cjs.ClientSearchDelivery,
+        _chunkJE6HIB6Xcjs.ClientSearchDelivery,
         {
           title: delivery.title,
           description: delivery.description,
@@ -136,13 +188,13 @@ function ClientSearchConversation({
               pendingLabel: text.reading,
               appearance: "workspace",
               maxHeight: "none",
-              markdownComponents: _nullishCoalesce(_optionalChain([chat, 'optionalAccess', _ => _.markdownComponents]), () => ( markdownComponents)),
-              onOpenAttachment: _optionalChain([chat, 'optionalAccess', _2 => _2.onOpenAttachment]),
-              attachmentAction: _optionalChain([chat, 'optionalAccess', _3 => _3.attachmentAction]),
-              messageActions: _optionalChain([chat, 'optionalAccess', _4 => _4.messageActions]),
-              scrollButtonLabel: _optionalChain([chat, 'optionalAccess', _5 => _5.scrollButtonLabel]),
-              uploadingLabel: _optionalChain([chat, 'optionalAccess', _6 => _6.uploadingLabel]),
-              footer: _optionalChain([chat, 'optionalAccess', _7 => _7.threadFooter])
+              markdownComponents: _nullishCoalesce(_optionalChain([chat, 'optionalAccess', _2 => _2.markdownComponents]), () => ( markdownComponents)),
+              onOpenAttachment: _optionalChain([chat, 'optionalAccess', _3 => _3.onOpenAttachment]),
+              attachmentAction: _optionalChain([chat, 'optionalAccess', _4 => _4.attachmentAction]),
+              messageActions: _optionalChain([chat, 'optionalAccess', _5 => _5.messageActions]),
+              scrollButtonLabel: _optionalChain([chat, 'optionalAccess', _6 => _6.scrollButtonLabel]),
+              uploadingLabel: _optionalChain([chat, 'optionalAccess', _7 => _7.uploadingLabel]),
+              footer: _optionalChain([chat, 'optionalAccess', _8 => _8.threadFooter])
             }
           ) })
         )
@@ -164,6 +216,7 @@ function ClientSearchConversation({
       setSending(false);
     }
   };
+  pickOption = (option) => send(_nullishCoalesce(option.reply, () => ( option.label))).catch(() => void 0);
   const stage = (files) => {
     const added = files.map((file) => ({ id: `file-${++fileIds.current}`, file }));
     setStaged((now) => [...now, ...added].slice(0, fileLimit));
@@ -185,7 +238,7 @@ function ClientSearchConversation({
       error: failure ? text.failed(failure.cause) : notice,
       placeholder: text.replyPlaceholder,
       activePlaceholder: text.replyPlaceholder,
-      replySuggestions: suggestedReplies,
+      replySuggestions: openBlocker ? void 0 : suggestedReplies,
       attachments: staged.map(({ id, file }) => ({
         id,
         name: file.name,

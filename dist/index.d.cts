@@ -61,7 +61,7 @@ export { CandidateStageActions, CandidateStageActionsLabels, CandidateStageActio
 export { CandidateStageOption, CandidateStageSelect, CandidateStageSelectProps } from './recruit/candidate-stage-select.cjs';
 export { CandidateSuggestedRolesPanel, CandidateSuggestedRolesPanelProps } from './recruit/candidate-suggested-roles-panel.cjs';
 export { CandidateVoiceNote, UseCandidateVoiceNoteOptions, useCandidateVoiceNote } from './recruit/candidate-voice-note.cjs';
-export { ClientSearchBriefVersion, ClientSearchChatProps, ClientSearchConversation, ClientSearchConversationItem, ClientSearchConversationProps, ClientSearchDeliveryItem, ClientSearchTurn } from './recruit/client-search-conversation.cjs';
+export { ClientSearchBlockerItem, ClientSearchBlockerOption, ClientSearchBriefVersion, ClientSearchChatProps, ClientSearchConversation, ClientSearchConversationItem, ClientSearchConversationProps, ClientSearchDeliveryItem, ClientSearchTurn } from './recruit/client-search-conversation.cjs';
 export { ClientSearchPage, ClientSearchPageProps, ClientSearchRun } from './recruit/client-search-page.cjs';
 export { ClientSearchAction, ClientSearchBriefPanel, ClientSearchBriefPanelProps, ClientSearchCall, ClientSearchCallButton, ClientSearchCallButtonProps, ClientSearchCallPrompt, ClientSearchCallPromptProps, ClientSearchDelivery, ClientSearchDeliveryProps, ClientSearchDeliveryReview, ClientSearchDeliveryReviewProps, ClientSearchLabels, ClientSearchLive, ClientSearchLiveProps, ClientSearchNextActions, ClientSearchNextActionsProps, ClientSearchPerson, ClientSearchProgressPanel, ClientSearchProgressPanelProps, ClientSearchQuestion, ClientSearchQuestionProps, ClientSearchTitleLevel, clientSearchLabels } from './recruit/client-search-sections.cjs';
 export { CurrentCompanyLabel, CurrentCompanyLabelProps } from './recruit/current-company-label.cjs';
@@ -76,6 +76,7 @@ export { MatchedCallCard, MatchedCallCardLabels, MatchedCallCardProps, MatchedCa
 export { MemoryCard, MemoryCardProps } from './recruit/memory-card.cjs';
 export { CompanyLogo, CompanyLogoProps, companyDomain, companyLogoSources } from './recruit/company-logo.cjs';
 export { RelativeDate, RelativeDateProps, RelativeDateValue, exactDateLabel, parseDateValue, relativeDateLabel } from './recruit/relative-date.cjs';
+export { SOURCING_BLOCKER_MAX_ALTERNATIVES, SourcingBlockerCard, SourcingBlockerCardProps, SourcingBlockerLabels, SourcingBlockerOption, sourcingBlockerLabels } from './recruit/sourcing-blocker-card.cjs';
 export { SourcingStepShownStatus, SourcingStepStatus, SourcingTrace, SourcingTraceLabels, SourcingTraceProps, SourcingTraceStep, sourcingStepShownStatus, sourcingTraceLabels, sourcingTraceSummary } from './recruit/sourcing-trace.cjs';
 export { AutomationRunStatus, AutomationStatusItem, AutomationStatusList, AutomationStatusListLabelOverrides, AutomationStatusListLabels, AutomationStatusListProps } from './recruit/automation-status-list.cjs';
 export { CandidateRankBadge, CandidateRankBadgeLabels, CandidateRankBadgeProps } from './recruit/candidate-rank-badge.cjs';
@@ -91,7 +92,7 @@ export { RecordTaskCallback, RecordTaskItem, RecordTaskList, RecordTaskListLabel
 export { RecordTouchItem, RecordTouchTimeline, RecordTouchTimelineLabelOverrides, RecordTouchTimelineLabels, RecordTouchTimelineProps } from './recruit/record-touch-timeline.cjs';
 export { CallInsights, CallInsightsStatus, CallPerson, CallTranscript, SearchCallPeople, normalizeCallParticipants, normalizeCallSegments } from './recruit/call-data.cjs';
 export { CallParticipant, CallSegment } from '@epicbagel/saas-kit/primitives/call-card';
-export { ClientSearchThreadBriefVersion, ClientSearchThreadDelivery, ClientSearchThreadInput, ClientSearchThreadItem, ClientSearchThreadTime, ClientSearchThreadTurn, clientSearchThread } from './recruit/client-search-thread.cjs';
+export { ClientSearchThreadBlocker, ClientSearchThreadBriefVersion, ClientSearchThreadDelivery, ClientSearchThreadInput, ClientSearchThreadItem, ClientSearchThreadTime, ClientSearchThreadTurn, clientSearchThread } from './recruit/client-search-thread.cjs';
 export { JobBriefChange, JobBriefChangeKind, JobBriefChangeLabels, JobBriefChangeValue, JobBriefCompanyOverview, JobBriefContent, JobBriefInterviewStep, JobBriefLabels, JobBriefPersona, JobBriefRoleDetails, JobBriefRuleKind, JobBriefRuleLabels, JobBriefTitleStyle, JobBriefVersion, JobBriefVersionLabels, JobBriefView, JobBriefViewFact, JobBriefViewOptions, JobBriefViewSection, formatJobBriefSalary, groupJobBriefChanges, jobBriefChangeLabels, jobBriefChangeText, jobBriefLabels, jobBriefSummary, jobBriefTitle, jobBriefVersionLabel, jobBriefVersionLabels, jobBriefVersionParts, jobBriefView } from './recruit/job-brief-view.cjs';
 export { RecordTouchChannel, RecordTouchDirection, RecordTouchLabelOverrides, RecordTouchLabels, RecordTouchSummary, recordTouchChannelLabels, recordTouchChannels, recordTouchIcon, recordTouchTitle } from './recruit/record-touch.cjs';
 import 'react';
@@ -107,4 +108,5 @@ import '@epicbagel/saas-kit/primitives/connection-status-bar';
 import '@epicbagel/saas-kit/primitives/notes';
 import '@epicbagel/saas-kit/primitives/chat';
 import '@epicbagel/saas-kit/primitives/markdown';
+import '@epicbagel/saas-kit/primitives/heading';
 import '@epicbagel/saas-kit/primitives/document-preview';

@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   ClientSearchConversation,
   clientSearchThread,
+  type ClientSearchBlockerItem,
   type ClientSearchBriefVersion,
   type ClientSearchConversationProps,
   type ClientSearchDeliveryItem,
@@ -55,6 +56,22 @@ const DELIVERY: ClientSearchDeliveryItem = {
     { id: "p1", name: "Mei Example", decision: "yes", reason: "Right level for us" },
     { id: "p2", name: "Tomas Example" },
   ],
+};
+
+const BLOCKER: ClientSearchBlockerItem = {
+  id: "b1",
+  reportedAt: "2026-01-02T09:00:00Z",
+  judged: 13,
+  confirmed: 0,
+  requirement: "Fictional requirement nobody writes down",
+  reason: "Nobody writes that on a profile, so I can only check it by asking.",
+  recommended: { id: "ask", label: "Ask on the first call", reply: "Treat it as something to confirm on the first call" },
+  alternatives: [
+    { id: "strict", label: "Keep it strict" },
+    { id: "pause", label: "Pause the search" },
+  ],
+  runSteps: [{ key: "search", title: "Searched the fictional market", status: "done" }],
+  runSummary: "round 17 · 175 found · 19 read",
 };
 
 const THREAD = clientSearchThread({ turns: TURNS, briefVersions: BRIEFS });
@@ -314,6 +331,71 @@ describe("client search conversation", () => {
     await user.click(within(tomas).getByRole("button", { name: "No" }));
     await user.click(within(screen.getByRole("dialog", { name: "No to Tomas Example" })).getByRole("button", { name: "Save No" }));
     expect(onDecide.mock.calls).toEqual([[DELIVERY.people[1], "no", ""]]);
+  });
+
+  it("shows a blocker where its run reported it, under that run, and sends a pick as the reader's reply", async () => {
+    const user = userEvent.setup();
+    const sent = deferred();
+    const onReply = vi.fn().mockReturnValue(sent.promise);
+    const { container } = render(
+      conversation({
+        thread: clientSearchThread({ turns: TURNS, briefVersions: BRIEFS, blockers: [BLOCKER] }),
+        onReply,
+        suggestedReplies: ["Example City"],
+      }),
+    );
+
+    expect(rows(container).at(-1)).toBe("blocker-b1");
+    const card = screen.getByRole("region", { name: "I’ve hit a wall, so I’ve stopped until you pick a way through." });
+    expect(card).toHaveTextContent("13 strong people, 0 I can send you. Every one falls on the same line:");
+    expect(card).toHaveTextContent("“Fictional requirement nobody writes down”");
+    // The run that hit it is folded over the card, under the host's own count of it.
+    expect(screen.getByRole("group", { name: "How Scout searched" })).toHaveTextContent("round 17 · 175 found · 19 read");
+    // One set of answers at a time: the blocker's own.
+    expect(screen.queryByRole("group", { name: "Suggested replies" })).not.toBeInTheDocument();
+
+    const options = within(card).getByRole("group", { name: "Ways through" });
+    expect(within(options).getAllByRole("button").map((button) => button.textContent)).toEqual([
+      "Ask on the first callScout’s pick",
+      "Keep it strict",
+      "Pause the search",
+    ]);
+    await user.click(within(options).getByRole("button", { name: /Ask on the first call/ }));
+    // The option's own reply is sent, where it has one, with no files.
+    expect(onReply.mock.calls).toEqual([["Treat it as something to confirm on the first call", []]]);
+    // Every option is held while the reply is on its way.
+    for (const button of within(options).getAllByRole("button")) expect(button).toHaveAttribute("aria-disabled", "true");
+    await user.click(within(options).getByRole("button", { name: "Keep it strict" }));
+    expect(onReply).toHaveBeenCalledTimes(1);
+
+    await act(async () => sent.resolve());
+    await waitFor(() => expect(within(options).getByRole("button", { name: "Keep it strict" })).not.toHaveAttribute("aria-disabled"));
+  });
+
+  it("sends an option's label where it has no reply of its own", async () => {
+    const user = userEvent.setup();
+    const onReply = vi.fn().mockResolvedValue(undefined);
+    render(conversation({ thread: clientSearchThread({ turns: TURNS, blockers: [BLOCKER] }), onReply }));
+
+    await user.click(screen.getByRole("button", { name: "Pause the search" }));
+    expect(onReply.mock.calls).toEqual([["Pause the search", []]]);
+  });
+
+  it("states a blocker the reader has answered, or can't answer, and offers nothing under it", () => {
+    const answered = clientSearchThread({
+      turns: [...TURNS, { id: "t5", from: "client" as const, body: "Keep it strict", createdAt: "2026-01-03T09:00:00Z" }],
+      blockers: [BLOCKER],
+    });
+    const { rerender } = render(conversation({ thread: answered, suggestedReplies: ["Example City"] }));
+    const card = () => screen.getByRole("region", { name: /hit a wall/ });
+    expect(card()).toHaveAttribute("data-answered");
+    expect(within(card()).queryByRole("button")).not.toBeInTheDocument();
+    // The blocker is answered, so the suggested replies are offered again.
+    expect(screen.getByRole("group", { name: "Suggested replies" })).toBeInTheDocument();
+
+    rerender(conversation({ thread: clientSearchThread({ turns: TURNS, blockers: [BLOCKER] }), readOnly: true }));
+    expect(card()).toHaveTextContent("13 strong people");
+    expect(within(card()).queryByRole("button")).not.toBeInTheDocument();
   });
 
   it("shows the thread alone where the page is only read: nothing to write, pick, attach or decide", () => {

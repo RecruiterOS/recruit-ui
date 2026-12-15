@@ -1,7 +1,13 @@
 import {
+  SourcingBlockerCard
+} from "./chunk-W5V74F4O.js";
+import {
   ClientSearchDelivery,
   clientSearchLabels
-} from "./chunk-U6V2JPK6.js";
+} from "./chunk-ZHEW576N.js";
+import {
+  SourcingTrace
+} from "./chunk-3I4IO5EB.js";
 import {
   JobBriefCard
 } from "./chunk-ZJB5BSCR.js";
@@ -19,7 +25,7 @@ import { FlexItem } from "@epicbagel/saas-kit/primitives/flex-item";
 import { Stack } from "@epicbagel/saas-kit/primitives/stack";
 import { MessagesSquare } from "lucide-react";
 import { useRef, useState } from "react";
-import { jsx } from "react/jsx-runtime";
+import { jsx, jsxs } from "react/jsx-runtime";
 var DEFAULT_MAX_FILES = 5;
 function ClientSearchConversation({
   thread,
@@ -38,6 +44,7 @@ function ClientSearchConversation({
   labels,
   decisionLabels,
   traceLabels,
+  blockerLabels,
   ...props
 }) {
   const text = { ...clientSearchLabels, ...labels };
@@ -48,6 +55,9 @@ function ClientSearchConversation({
   const fileIds = useRef(0);
   const reply = readOnly ? void 0 : onReply;
   const fileLimit = Math.max(0, Math.floor(maxFiles));
+  const lastReply = thread.reduce((last, item, index) => item.kind === "turn" && item.turn.from === "client" ? index : last, -1);
+  const openBlocker = reply ? thread.reduce((open, item, index) => item.kind === "blocker" && index > lastReply ? item.blocker : open, null) : null;
+  let pickOption;
   const messages = thread.map((item) => {
     if (item.kind === "turn") {
       const { turn } = item;
@@ -77,6 +87,48 @@ function ClientSearchConversation({
             version: { number: version.revision, current }
           }
         )
+      };
+    }
+    if (item.kind === "blocker") {
+      const { blocker } = item;
+      const options = [blocker.recommended, ...blocker.alternatives ?? []];
+      const open = blocker === openBlocker;
+      return {
+        id: `blocker-${blocker.id}`,
+        role: "assistant",
+        width: "full",
+        createdAt: blocker.reportedAt,
+        actions: false,
+        content: /* @__PURE__ */ jsxs(Stack, { gap: "md", children: [
+          blocker.runSteps && blocker.runSteps.length > 0 ? /* @__PURE__ */ jsx(
+            SourcingTrace,
+            {
+              steps: blocker.runSteps,
+              agentName,
+              summary: blocker.runSummary,
+              labels: traceLabels,
+              markdownComponents
+            }
+          ) : null,
+          /* @__PURE__ */ jsx(
+            SourcingBlockerCard,
+            {
+              agentName,
+              judged: blocker.judged,
+              confirmed: blocker.confirmed,
+              requirement: blocker.requirement,
+              reason: blocker.reason,
+              recommended: blocker.recommended,
+              alternatives: blocker.alternatives,
+              held: awaitingReply || sending,
+              onPick: open ? (picked) => {
+                const option = options.find((candidate) => candidate.id === picked.id);
+                return option ? pickOption?.(option) : void 0;
+              } : void 0,
+              labels: blockerLabels
+            }
+          )
+        ] })
       };
     }
     const { delivery } = item;
@@ -164,6 +216,7 @@ function ClientSearchConversation({
       setSending(false);
     }
   };
+  pickOption = (option) => send(option.reply ?? option.label).catch(() => void 0);
   const stage = (files) => {
     const added = files.map((file) => ({ id: `file-${++fileIds.current}`, file }));
     setStaged((now) => [...now, ...added].slice(0, fileLimit));
@@ -185,7 +238,7 @@ function ClientSearchConversation({
       error: failure ? text.failed(failure.cause) : notice,
       placeholder: text.replyPlaceholder,
       activePlaceholder: text.replyPlaceholder,
-      replySuggestions: suggestedReplies,
+      replySuggestions: openBlocker ? void 0 : suggestedReplies,
       attachments: staged.map(({ id, file }) => ({
         id,
         name: file.name,
