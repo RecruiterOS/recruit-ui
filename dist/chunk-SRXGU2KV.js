@@ -1,6 +1,6 @@
 import {
   SourcingBlockerCard
-} from "./chunk-GH7ZO3BF.js";
+} from "./chunk-TW3V3JTV.js";
 import {
   ClientSearchDelivery,
   clientSearchLabels
@@ -113,9 +113,8 @@ function ClientSearchConversation({
           /* @__PURE__ */ jsx(
             SourcingBlockerCard,
             {
-              agentName,
-              judged: blocker.judged,
-              confirmed: blocker.confirmed,
+              headline: blocker.headline,
+              resolution: blocker.resolved != null && blocker.resolved !== false && blocker.resolved !== "" ? { label: blocker.resolved } : void 0,
               requirement: blocker.requirement,
               reason: blocker.reason,
               recommended: blocker.recommended,

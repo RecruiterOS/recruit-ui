@@ -84,15 +84,15 @@ import {
 } from "./chunk-VYIPKB27.js";
 import {
   ClientSearchPage
-} from "./chunk-LVHP7O4L.js";
+} from "./chunk-AA3WB2IS.js";
 import {
   ClientSearchConversation
-} from "./chunk-ZAD4IBU3.js";
+} from "./chunk-SRXGU2KV.js";
 import {
   SOURCING_BLOCKER_MAX_ALTERNATIVES,
   SourcingBlockerCard,
   sourcingBlockerLabels
-} from "./chunk-GH7ZO3BF.js";
+} from "./chunk-TW3V3JTV.js";
 import {
   ClientSearchBriefPanel,
   ClientSearchCallButton,

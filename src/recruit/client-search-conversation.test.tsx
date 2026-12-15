@@ -61,17 +61,13 @@ const DELIVERY: ClientSearchDeliveryItem = {
 const BLOCKER: ClientSearchBlockerItem = {
   id: "b1",
   reportedAt: "2026-01-02T09:00:00Z",
-  judged: 13,
-  confirmed: 0,
+  headline: "Remove this must-have? It’s blocking 13 strong people.",
   requirement: "Fictional requirement nobody writes down",
-  reason: "Nobody writes that on a profile, so I can only check it by asking.",
-  recommended: { id: "ask", label: "Ask on the first call", reply: "Treat it as something to confirm on the first call" },
-  alternatives: [
-    { id: "strict", label: "Keep it strict" },
-    { id: "pause", label: "Pause the search" },
-  ],
+  reason: "Nobody writes that on a profile, so I can’t check it.",
+  recommended: { id: "remove", label: "Remove it, send me the 13", reply: "Remove that must-have and send me the 13 people" },
+  alternatives: [{ id: "strict", label: "Keep it strict" }],
   runSteps: [{ key: "search", title: "Searched the fictional market", status: "done" }],
-  runSummary: "round 17 · 175 found · 19 read",
+  runSummary: "17 rounds · 175 found · 19 read",
 };
 
 const THREAD = clientSearchThread({ turns: TURNS, briefVersions: BRIEFS });
@@ -346,23 +342,22 @@ describe("client search conversation", () => {
     );
 
     expect(rows(container).at(-1)).toBe("blocker-b1");
-    const card = screen.getByRole("region", { name: "I’ve hit a wall, so I’ve stopped until you pick a way through." });
-    expect(card).toHaveTextContent("13 strong people, 0 I can send you. Every one falls on the same line:");
-    expect(card).toHaveTextContent("“Fictional requirement nobody writes down”");
+    const card = screen.getByRole("region", { name: "Remove this must-have? It’s blocking 13 strong people." });
+    expect(card).toHaveTextContent("Your must-have");
+    expect(card).toHaveTextContent("Fictional requirement nobody writes down");
     // The run that hit it is folded over the card, under the host's own count of it.
-    expect(screen.getByRole("group", { name: "How Scout searched" })).toHaveTextContent("round 17 · 175 found · 19 read");
+    expect(screen.getByRole("group", { name: "How Scout searched" })).toHaveTextContent("17 rounds · 175 found · 19 read");
     // One set of answers at a time: the blocker's own.
     expect(screen.queryByRole("group", { name: "Suggested replies" })).not.toBeInTheDocument();
 
-    const options = within(card).getByRole("group", { name: "Ways through" });
+    const options = within(card).getByRole("group", { name: "Your answer" });
     expect(within(options).getAllByRole("button").map((button) => button.textContent)).toEqual([
-      "Ask on the first callScout’s pick",
+      "Remove it, send me the 13",
       "Keep it strict",
-      "Pause the search",
     ]);
-    await user.click(within(options).getByRole("button", { name: /Ask on the first call/ }));
+    await user.click(within(options).getByRole("button", { name: "Remove it, send me the 13" }));
     // The option's own reply is sent, where it has one, with no files.
-    expect(onReply.mock.calls).toEqual([["Treat it as something to confirm on the first call", []]]);
+    expect(onReply.mock.calls).toEqual([["Remove that must-have and send me the 13 people", []]]);
     // Every option is held while the reply is on its way.
     for (const button of within(options).getAllByRole("button")) expect(button).toHaveAttribute("aria-disabled", "true");
     await user.click(within(options).getByRole("button", { name: "Keep it strict" }));
@@ -377,8 +372,8 @@ describe("client search conversation", () => {
     const onReply = vi.fn().mockResolvedValue(undefined);
     render(conversation({ thread: clientSearchThread({ turns: TURNS, blockers: [BLOCKER] }), onReply }));
 
-    await user.click(screen.getByRole("button", { name: "Pause the search" }));
-    expect(onReply.mock.calls).toEqual([["Pause the search", []]]);
+    await user.click(screen.getByRole("button", { name: "Keep it strict" }));
+    expect(onReply.mock.calls).toEqual([["Keep it strict", []]]);
   });
 
   it("states a blocker the reader has answered, or can't answer, and offers nothing under it", () => {
@@ -387,7 +382,7 @@ describe("client search conversation", () => {
       blockers: [BLOCKER],
     });
     const { rerender } = render(conversation({ thread: answered, suggestedReplies: ["Example City"] }));
-    const card = () => screen.getByRole("region", { name: /hit a wall/ });
+    const card = () => screen.getByRole("region", { name: /Remove this must-have/ });
     expect(card()).toHaveAttribute("data-answered");
     expect(within(card()).queryByRole("button")).not.toBeInTheDocument();
     // The blocker is answered, so the suggested replies are offered again.
@@ -396,6 +391,11 @@ describe("client search conversation", () => {
     rerender(conversation({ thread: clientSearchThread({ turns: TURNS, blockers: [BLOCKER] }), readOnly: true }));
     expect(card()).toHaveTextContent("13 strong people");
     expect(within(card()).queryByRole("button")).not.toBeInTheDocument();
+
+    // Once the host says what was done, the card gives way to that one line.
+    rerender(conversation({ thread: clientSearchThread({ turns: TURNS, blockers: [{ ...BLOCKER, resolved: "Must-have removed" }] }) }));
+    expect(screen.queryByRole("region", { name: /Remove this must-have/ })).not.toBeInTheDocument();
+    expect(screen.getByText("Must-have removed")).toBeInTheDocument();
   });
 
   it("shows the thread alone where the page is only read: nothing to write, pick, attach or decide", () => {

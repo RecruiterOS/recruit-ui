@@ -12,7 +12,7 @@ import { FlexItem } from "@epicbagel/saas-kit/primitives/flex-item";
 import type { MarkdownComponents } from "@epicbagel/saas-kit/primitives/markdown";
 import { Stack } from "@epicbagel/saas-kit/primitives/stack";
 import { MessagesSquare } from "lucide-react";
-import { useRef, useState, type HTMLAttributes } from "react";
+import { useRef, useState, type HTMLAttributes, type ReactNode } from "react";
 
 import type { CandidateClientDecisionLabels } from "./candidate-client-decision";
 import type { CandidateDecisionChoice } from "./candidate-decision-buttons";
@@ -95,7 +95,7 @@ export interface ClientSearchBlockerOption {
  * when the run reported it.
  */
 export interface ClientSearchBlockerItem
-  extends Pick<SourcingBlockerCardProps, "judged" | "confirmed" | "requirement" | "reason"> {
+  extends Pick<SourcingBlockerCardProps, "headline" | "requirement" | "reason"> {
   /** Tells the blocker from the others. */
   id: string;
   /** When the run reported it, which places it in the conversation. */
@@ -106,8 +106,10 @@ export interface ClientSearchBlockerItem
   alternatives?: readonly ClientSearchBlockerOption[];
   /** The steps of the run that hit it, folded to one line over the card. */
   runSteps?: readonly SourcingTraceStep[];
-  /** That line's own words after the run's name, such as "round 17 · 175 found · 19 read". */
+  /** That line's own words after the run's name, such as "17 rounds · 175 found · 19 read". */
   runSummary?: string;
+  /** What was done about it, once the host knows the reader's answer took effect: "Must-have removed". The card gives way to that one line. */
+  resolved?: ReactNode;
 }
 
 /** One thing in the conversation: `clientSearchThread`'s item, over what the conversation shows. */
@@ -337,9 +339,8 @@ export function ClientSearchConversation({
               />
             ) : null}
             <SourcingBlockerCard
-              agentName={agentName}
-              judged={blocker.judged}
-              confirmed={blocker.confirmed}
+              headline={blocker.headline}
+              resolution={blocker.resolved != null && blocker.resolved !== false && blocker.resolved !== "" ? { label: blocker.resolved } : undefined}
               requirement={blocker.requirement}
               reason={blocker.reason}
               recommended={blocker.recommended}

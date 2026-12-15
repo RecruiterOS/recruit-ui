@@ -1,8 +1,8 @@
 "use client";
 import {
   ClientSearchConversation
-} from "../chunk-ZAD4IBU3.js";
-import "../chunk-GH7ZO3BF.js";
+} from "../chunk-SRXGU2KV.js";
+import "../chunk-TW3V3JTV.js";
 import "../chunk-ZHEW576N.js";
 import "../chunk-3I4IO5EB.js";
 import "../chunk-TPB2PWPX.js";
