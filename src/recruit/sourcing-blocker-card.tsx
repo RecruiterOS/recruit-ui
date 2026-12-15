@@ -3,6 +3,7 @@
 import { Badge } from "@epicbagel/saas-kit/primitives/badge";
 import { Button } from "@epicbagel/saas-kit/primitives/button";
 import { Card } from "@epicbagel/saas-kit/primitives/card";
+import { Grid } from "@epicbagel/saas-kit/primitives/grid";
 import { Heading, type HeadingLevel } from "@epicbagel/saas-kit/primitives/heading";
 import { Stack } from "@epicbagel/saas-kit/primitives/stack";
 import { Text } from "@epicbagel/saas-kit/primitives/text";
@@ -74,9 +75,11 @@ export interface SourcingBlockerCardProps extends Omit<HTMLAttributes<HTMLDivEle
   labels?: Partial<SourcingBlockerLabels>;
 }
 
+// An option takes its words' height rather than cut a long one off or run
+// past the card on a phone, and keeps a 44px touch target on a touchscreen.
 // A held option looks as a disabled one does, and still takes focus, which a
 // browser takes from a control that is disabled outright while it has it.
-const HELD_OPTION = "aria-disabled:pointer-events-none aria-disabled:opacity-50";
+const OPTION = `h-auto whitespace-normal py-2 aria-disabled:pointer-events-none aria-disabled:opacity-50 ${COARSE_POINTER_TOUCH_TARGET}`;
 
 function shown(node: ReactNode): boolean {
   return node != null && node !== false && node !== "";
@@ -93,8 +96,9 @@ function shown(node: ReactNode): boolean {
  * The host words the requirement, the reason and every option, and decides
  * what a pick does (`onPick`): the component holds no search. It names nobody
  * who was judged. Every option is a real button, 44px at least on a
- * touchscreen, in a group named by `labels.options`; nothing is told by
- * colour alone.
+ * touchscreen, that grows with its words; the alternatives sit side by side
+ * where there is room and one under another on a phone. They are in a group
+ * named by `labels.options`, and nothing is told by colour alone.
  *
  * The root is a region named by its heading, marked
  * `data-slot="sourcing-blocker-card"`, with `data-answered` once it offers
@@ -149,14 +153,12 @@ export function SourcingBlockerCard({
       {...props}
     >
       <Stack gap="lg">
-        <Heading id={headingId} level={headingLevel} appearance="section" spacing="none">
+        <Heading id={headingId} level={headingLevel} spacing="none">
           {text.headline}
         </Heading>
         <Stack gap="sm">
           <Text data-slot="sourcing-blocker-counts">
-            <Text as="span" variant="inherit" weight="semibold">{text.judged(judged)}, </Text>
-            <Badge as="span" variant="warning" shape="rounded" weight="semibold">{text.confirmed(confirmed)}</Badge>
-            <Text as="span" variant="inherit" weight="semibold">.</Text>
+            <Text as="span" variant="inherit" weight="semibold">{text.judged(judged)}, {text.confirmed(confirmed)}.</Text>
             {" "}
             {text.lead}
           </Text>
@@ -176,30 +178,31 @@ export function SourcingBlockerCard({
               data-option={recommended.id}
               data-recommended=""
               aria-disabled={waiting || undefined}
-              className={HELD_OPTION}
+              className={`min-h-12 ${OPTION}`}
               onClick={() => pick(recommended)}
             >
-              <Text as="span" variant="inherit" grow minWidth="zero">{recommended.label}</Text>
+              <Text as="span" variant="inherit" weight="medium" grow minWidth="zero">{recommended.label}</Text>
               <Badge as="span" variant="secondary" size="compact" shrink={false}>{text.pick(agentName)}</Badge>
             </Button>
             {others.length > 0 ? (
-              <Stack direction="horizontal" gap="sm" wrap>
+              // Side by side where there is room, one under another on a phone.
+              <Grid columns={others.length as 1 | 2 | 3} gap="sm" responsive>
                 {others.map((option) => (
                   <Button
                     key={option.id}
                     type="button"
                     variant="outline"
                     size="sm"
-                    grow
+                    width="full"
                     data-option={option.id}
                     aria-disabled={waiting || undefined}
-                    className={`${HELD_OPTION} ${COARSE_POINTER_TOUCH_TARGET}`}
+                    className={`min-h-11 ${OPTION}`}
                     onClick={() => pick(option)}
                   >
                     {option.label}
                   </Button>
                 ))}
-              </Stack>
+              </Grid>
             ) : null}
           </Stack>
         ) : null}

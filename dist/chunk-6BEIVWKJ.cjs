@@ -6,6 +6,7 @@ var _chunkD5BXTRVNcjs = require('./chunk-D5BXTRVN.cjs');
 var _badge = require('@epicbagel/saas-kit/primitives/badge');
 var _button = require('@epicbagel/saas-kit/primitives/button');
 var _card = require('@epicbagel/saas-kit/primitives/card');
+var _grid = require('@epicbagel/saas-kit/primitives/grid');
 var _heading = require('@epicbagel/saas-kit/primitives/heading');
 var _stack = require('@epicbagel/saas-kit/primitives/stack');
 var _text = require('@epicbagel/saas-kit/primitives/text');
@@ -20,7 +21,7 @@ var sourcingBlockerLabels = Object.freeze({
   options: "Ways through"
 });
 var SOURCING_BLOCKER_MAX_ALTERNATIVES = 3;
-var HELD_OPTION = "aria-disabled:pointer-events-none aria-disabled:opacity-50";
+var OPTION = `h-auto whitespace-normal py-2 aria-disabled:pointer-events-none aria-disabled:opacity-50 ${_chunkD5BXTRVNcjs.COARSE_POINTER_TOUCH_TARGET}`;
 function shown(node) {
   return node != null && node !== false && node !== "";
 }
@@ -70,15 +71,15 @@ function SourcingBlockerCard({
       width: "full",
       ...props,
       children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _stack.Stack, { gap: "lg", children: [
-        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _heading.Heading, { id: headingId, level: headingLevel, appearance: "section", spacing: "none", children: text.headline }),
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _heading.Heading, { id: headingId, level: headingLevel, spacing: "none", children: text.headline }),
         /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _stack.Stack, { gap: "sm", children: [
           /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _text.Text, { "data-slot": "sourcing-blocker-counts", children: [
             /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _text.Text, { as: "span", variant: "inherit", weight: "semibold", children: [
               text.judged(judged),
-              ", "
+              ", ",
+              text.confirmed(confirmed),
+              "."
             ] }),
-            /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _badge.Badge, { as: "span", variant: "warning", shape: "rounded", weight: "semibold", children: text.confirmed(confirmed) }),
-            /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { as: "span", variant: "inherit", weight: "semibold", children: "." }),
             " ",
             text.lead
           ] }),
@@ -101,29 +102,32 @@ function SourcingBlockerCard({
               "data-option": recommended.id,
               "data-recommended": "",
               "aria-disabled": waiting || void 0,
-              className: HELD_OPTION,
+              className: `min-h-12 ${OPTION}`,
               onClick: () => pick(recommended),
               children: [
-                /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { as: "span", variant: "inherit", grow: true, minWidth: "zero", children: recommended.label }),
+                /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _text.Text, { as: "span", variant: "inherit", weight: "medium", grow: true, minWidth: "zero", children: recommended.label }),
                 /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _badge.Badge, { as: "span", variant: "secondary", size: "compact", shrink: false, children: text.pick(agentName) })
               ]
             }
           ),
-          others.length > 0 ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _stack.Stack, { direction: "horizontal", gap: "sm", wrap: true, children: others.map((option) => /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
-            _button.Button,
-            {
-              type: "button",
-              variant: "outline",
-              size: "sm",
-              grow: true,
-              "data-option": option.id,
-              "aria-disabled": waiting || void 0,
-              className: `${HELD_OPTION} ${_chunkD5BXTRVNcjs.COARSE_POINTER_TOUCH_TARGET}`,
-              onClick: () => pick(option),
-              children: option.label
-            },
-            option.id
-          )) }) : null
+          others.length > 0 ? (
+            // Side by side where there is room, one under another on a phone.
+            /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _grid.Grid, { columns: others.length, gap: "sm", responsive: true, children: others.map((option) => /* @__PURE__ */ _jsxruntime.jsx.call(void 0,
+              _button.Button,
+              {
+                type: "button",
+                variant: "outline",
+                size: "sm",
+                width: "full",
+                "data-option": option.id,
+                "aria-disabled": waiting || void 0,
+                className: `min-h-11 ${OPTION}`,
+                onClick: () => pick(option),
+                children: option.label
+              },
+              option.id
+            )) })
+          ) : null
         ] }) : null
       ] })
     }

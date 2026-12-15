@@ -65,8 +65,9 @@ interface SourcingBlockerCardProps extends Omit<HTMLAttributes<HTMLDivElement>, 
  * The host words the requirement, the reason and every option, and decides
  * what a pick does (`onPick`): the component holds no search. It names nobody
  * who was judged. Every option is a real button, 44px at least on a
- * touchscreen, in a group named by `labels.options`; nothing is told by
- * colour alone.
+ * touchscreen, that grows with its words; the alternatives sit side by side
+ * where there is room and one under another on a phone. They are in a group
+ * named by `labels.options`, and nothing is told by colour alone.
  *
  * The root is a region named by its heading, marked
  * `data-slot="sourcing-blocker-card"`, with `data-answered` once it offers

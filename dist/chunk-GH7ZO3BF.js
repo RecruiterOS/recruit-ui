@@ -6,6 +6,7 @@ import {
 import { Badge } from "@epicbagel/saas-kit/primitives/badge";
 import { Button } from "@epicbagel/saas-kit/primitives/button";
 import { Card } from "@epicbagel/saas-kit/primitives/card";
+import { Grid } from "@epicbagel/saas-kit/primitives/grid";
 import { Heading } from "@epicbagel/saas-kit/primitives/heading";
 import { Stack } from "@epicbagel/saas-kit/primitives/stack";
 import { Text } from "@epicbagel/saas-kit/primitives/text";
@@ -20,7 +21,7 @@ var sourcingBlockerLabels = Object.freeze({
   options: "Ways through"
 });
 var SOURCING_BLOCKER_MAX_ALTERNATIVES = 3;
-var HELD_OPTION = "aria-disabled:pointer-events-none aria-disabled:opacity-50";
+var OPTION = `h-auto whitespace-normal py-2 aria-disabled:pointer-events-none aria-disabled:opacity-50 ${COARSE_POINTER_TOUCH_TARGET}`;
 function shown(node) {
   return node != null && node !== false && node !== "";
 }
@@ -70,15 +71,15 @@ function SourcingBlockerCard({
       width: "full",
       ...props,
       children: /* @__PURE__ */ jsxs(Stack, { gap: "lg", children: [
-        /* @__PURE__ */ jsx(Heading, { id: headingId, level: headingLevel, appearance: "section", spacing: "none", children: text.headline }),
+        /* @__PURE__ */ jsx(Heading, { id: headingId, level: headingLevel, spacing: "none", children: text.headline }),
         /* @__PURE__ */ jsxs(Stack, { gap: "sm", children: [
           /* @__PURE__ */ jsxs(Text, { "data-slot": "sourcing-blocker-counts", children: [
             /* @__PURE__ */ jsxs(Text, { as: "span", variant: "inherit", weight: "semibold", children: [
               text.judged(judged),
-              ", "
+              ", ",
+              text.confirmed(confirmed),
+              "."
             ] }),
-            /* @__PURE__ */ jsx(Badge, { as: "span", variant: "warning", shape: "rounded", weight: "semibold", children: text.confirmed(confirmed) }),
-            /* @__PURE__ */ jsx(Text, { as: "span", variant: "inherit", weight: "semibold", children: "." }),
             " ",
             text.lead
           ] }),
@@ -101,29 +102,32 @@ function SourcingBlockerCard({
               "data-option": recommended.id,
               "data-recommended": "",
               "aria-disabled": waiting || void 0,
-              className: HELD_OPTION,
+              className: `min-h-12 ${OPTION}`,
               onClick: () => pick(recommended),
               children: [
-                /* @__PURE__ */ jsx(Text, { as: "span", variant: "inherit", grow: true, minWidth: "zero", children: recommended.label }),
+                /* @__PURE__ */ jsx(Text, { as: "span", variant: "inherit", weight: "medium", grow: true, minWidth: "zero", children: recommended.label }),
                 /* @__PURE__ */ jsx(Badge, { as: "span", variant: "secondary", size: "compact", shrink: false, children: text.pick(agentName) })
               ]
             }
           ),
-          others.length > 0 ? /* @__PURE__ */ jsx(Stack, { direction: "horizontal", gap: "sm", wrap: true, children: others.map((option) => /* @__PURE__ */ jsx(
-            Button,
-            {
-              type: "button",
-              variant: "outline",
-              size: "sm",
-              grow: true,
-              "data-option": option.id,
-              "aria-disabled": waiting || void 0,
-              className: `${HELD_OPTION} ${COARSE_POINTER_TOUCH_TARGET}`,
-              onClick: () => pick(option),
-              children: option.label
-            },
-            option.id
-          )) }) : null
+          others.length > 0 ? (
+            // Side by side where there is room, one under another on a phone.
+            /* @__PURE__ */ jsx(Grid, { columns: others.length, gap: "sm", responsive: true, children: others.map((option) => /* @__PURE__ */ jsx(
+              Button,
+              {
+                type: "button",
+                variant: "outline",
+                size: "sm",
+                width: "full",
+                "data-option": option.id,
+                "aria-disabled": waiting || void 0,
+                className: `min-h-11 ${OPTION}`,
+                onClick: () => pick(option),
+                children: option.label
+              },
+              option.id
+            )) })
+          ) : null
         ] }) : null
       ] })
     }
